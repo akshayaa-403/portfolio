@@ -33,13 +33,14 @@ var hobbies = {
   "artwork": {
     "label": "Artwork",
     "note": "graphite, ink, and color",
-    "n": 4,
+    "n": 5,
     "blurb": "Drawing is the one thing I do that has no undo. Doodles from the margins of notebooks, and sketches made to understand a subject.",
     "captions": [
       "Unravelling Blue Lotus",
       "Connecting with Nature",
       "Dissolution of Self",
-      "Eye study, graphite"
+      "Eye study, graphite",
+      "Holding the Thread"
     ]
   }
 };
