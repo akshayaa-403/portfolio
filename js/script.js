@@ -379,12 +379,90 @@
     for (var k = 0; k < sections.length; k++) io.observe(sections[k]);
   }
 
+  /* ---------- experience badges ----------
+     Pressing a badge opens its description beside it; one at a time. CSS
+     rescales the tape and slides the cards (css/experience.css): this
+     flips the state on the badge and on its stretch of tape. Sliding moves
+     a card without swinging it (owner's request); pointing at a card gives
+     it a small nudge, and it swings back as a damped pendulum. */
+  function initExperience() {
+    var list = document.querySelector('.xp__roles');
+    if (!list) return;
+    var items = [].slice.call(list.querySelectorAll('.xp__item'));
+    var segs = [].slice.call(document.querySelectorAll('.xp__seg'));
+    var buttons = items.map(function (it) { return it.querySelector('.xp__open'); });
+    var badges = items.map(function (it) { return it.querySelector('.xp__badge'); });
+    var open = -1;
+
+    // One pendulum per card: angle th (rad) and speed om.
+    var pend = badges.map(function () { return { th: 0, om: 0 }; });
+    var W2 = 42, DAMP = 5, MAX = 0.06;
+
+    function step(dt) {
+      var busy = false;
+      badges.forEach(function (b, i) {
+        var p = pend[i];
+        if (!dt || (!p.th && !p.om)) return;
+        p.om += (-W2 * p.th - DAMP * p.om) * dt;
+        p.th = Math.max(-MAX, Math.min(MAX, p.th + p.om * dt));
+        if (Math.abs(p.th) < 0.0008 && Math.abs(p.om) < 0.002) p.th = p.om = 0;
+        else busy = true;
+        b.style.rotate = p.th.toFixed(4) + 'rad';
+      });
+      return busy;
+    }
+
+    // Runs while anything moves or swings, then stops.
+    var raf = 0, last = 0;
+    function run() {
+      if (raf) return;
+      last = 0;
+      raf = requestAnimationFrame(function tick(now) {
+        var dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+        last = now;
+        if (step(dt) || !dt) raf = requestAnimationFrame(tick);
+        else raf = 0;
+      });
+    }
+
+    function set(n) {
+      open = n;
+      items.forEach(function (it, i) {
+        it.classList.toggle('is-open', i === n);
+        if (segs[i]) segs[i].classList.toggle('is-open', i === n);
+        buttons[i].setAttribute('aria-expanded', String(i === n));
+        buttons[i].setAttribute('data-cue', i === n ? 'Close' : 'Read more');
+      });
+    }
+
+    buttons.forEach(function (b, i) {
+      b.addEventListener('click', function () { set(open === i ? -1 : i); });
+    });
+    badges.forEach(function (b, i) {
+      b.addEventListener('pointerenter', function () {
+        if (reduceMotion) return;
+        pend[i].om += 0.25;
+        run();
+      });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || open < 0) return;
+      var b = buttons[open];
+      set(-1);
+      b.focus();
+    });
+    document.addEventListener('click', function (e) {
+      if (open >= 0 && !list.contains(e.target)) set(-1);
+    });
+  }
+
   /* ---------- boot ---------- */
   function init() {
     // The phone home screen's widget: today's date, like a lock screen.
     var today = document.querySelector('[data-today]');
     if (today) today.textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
     renderReadings();
+    initExperience();
     initReveal();
     initActiveNav();
   }

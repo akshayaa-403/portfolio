@@ -436,12 +436,12 @@
             '<li><a href="' + safeUrl(c.resume) + '" target="_blank" rel="noopener noreferrer">Résumé (PDF)</a></li>' +
           '</ul></div>' +
           // The QR is a link: scanning it on a phone or pressing it here opens
-          // LinkedIn. It stands as a tree (js/qr-tree.js) and lies flat into
+          // the résumé. It stands as a tree (js/qr-tree.js) and lies flat into
           // the code on hover; the buttons under it change the season.
           '<div class="bizcard__tree">' +
-          '<a class="bizcard__qr" href="' + safeUrl(c.urls[1]) + '" target="_blank" rel="noopener noreferrer" ' +
-            'aria-label="LinkedIn profile, opens in a new tab"><canvas class="qt" aria-hidden="true"></canvas>' +
-            '<span class="bizcard__qrcap">LinkedIn ↗</span></a>' +
+          '<a class="bizcard__qr" href="' + safeUrl(c.resume) + '" target="_blank" rel="noopener noreferrer" ' +
+            'aria-label="Résumé (PDF), opens in a new tab"><canvas class="qt" aria-hidden="true"></canvas>' +
+            '<span class="bizcard__qrcap">Résumé ↗</span></a>' +
           '<div class="qt__seasons" role="group" aria-label="Season of the tree">' +
             ['spring', 'summer', 'autumn', 'winter'].map(function (s) {
               return '<button type="button" data-season="' + s + '" aria-pressed="false">' + s + '</button>';

@@ -710,7 +710,7 @@
       var petal = sea.kind === 'flower';
       f.x0 = src.x; f.y0 = src.y; f.D = 0;
       f.z = fresh ? 0.6 + Math.random() * (src.z - 0.6) : src.z - 0.3;
-      f.t = 0; f.land = 0;
+      f.age = 0; f.land = 0;
       f.psi = fresh ? Math.random() * TAU : -Math.PI / 2;           // lets go from the end of a swing, at rest
       f.w = TAU / (petal ? 1.5 + 0.7 * Math.random() : 2.4 + 1.0 * Math.random());
       f.A = (petal ? 0.45 + 0.4 * Math.random() : 0.9 + 0.7 * Math.random()) * k33;
@@ -722,7 +722,7 @@
       return f;
     }
     function fall(f, dt) {
-      f.t += dt;
+      f.age += dt;
       if (f.land > 0) { f.land -= dt; if (f.land <= 0) spawn(f); return; }
       f.psi += f.w * dt;
       var c = Math.cos(f.psi);
@@ -740,7 +740,7 @@
       return [f.x0 + s * Math.cos(f.dir) + GUST[0] * f.D, f.y0 + s * Math.sin(f.dir) + GUST[1] * f.D];
     }
     function drawFaller(f, u) {
-      var a = (1 - smooth(0.3, 0.7, u)) * Math.min(1, f.t / 0.4) * (f.land > 0 ? Math.min(1, f.land) : 1);
+      var a = (1 - smooth(0.3, 0.7, u)) * Math.min(1, f.age / 0.4) * (f.land > 0 ? Math.min(1, f.land) : 1);
       if (a <= 0) return;
       var petal = sea.kind === 'flower', size = 1.19 * k33 * (petal ? 0.5 : 0.62);
       // Bank into the swing (narrows the leaf), plus a whole turn while tumbling.

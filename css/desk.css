@@ -1033,9 +1033,9 @@
 .bizcard__name { margin: 0; font-family: var(--font-serif); font-size: 26px; line-height: 1.1; }
 .bizcard__role { margin: 4px 0 14px; color: var(--paper-ink-soft, #4a443b); font-size: 13px; letter-spacing: 0.04em; }
 .bizcard__lines { margin: 0; padding: 0; list-style: none; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.75; }
-/* The card's body: the details on the left, the LinkedIn QR on the right,
-   both sitting on the card's bottom edge. */
-.bizcard__body { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; }
+/* The card's body: the details on the left, centred against the résumé QR
+   on the right. */
+.bizcard__body { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .bizcard__text { min-width: 0; }
 /* The QR is a link, drawn as a tree (js/desk-objects.js qrTree). */
 .bizcard__qr {
@@ -1048,7 +1048,6 @@
   border-radius: 4px;
   background: var(--paper);
   color: var(--paper-ink);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
   text-decoration: none;
   overflow: hidden;
 }
@@ -1058,12 +1057,8 @@
   letter-spacing: 0.04em;
   color: var(--paper-ink-soft);
 }
-.bizcard__qr:hover,
-.bizcard__qr:focus-visible { box-shadow: 0 0 0 2px var(--biz-accent, var(--accent-deep)); }
+/* No frame: the tree lying flat into the code is the hover cue. */
 .bizcard__qr:focus-visible { outline: 2px solid var(--biz-accent, var(--accent-deep)); outline-offset: 3px; }
-@media (prefers-reduced-motion: no-preference) {
-  .bizcard__qr { transition: box-shadow 0.25s ease; }
-}
 
 /* The tree (js/qr-tree.js draws it). Its season buttons sit under it,
    outside the link. */

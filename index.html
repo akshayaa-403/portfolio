@@ -387,9 +387,9 @@
   <!-- ===================== Experience =====================
        Two drafts from .claude/experience-drafts/ combined: the tape measure
        (to scale) and the lanyard badges. The tape runs newest first, one
-       tick a month from Sep 2026 back to Jan 2025, with each role's span in
+       tick a month from Jan 2025 to Sep 2026, oldest on the left, with each role's span in
        its colour; each badge hangs from its own span on one straight
-       string. Static: css/experience.css, no script.
+       string. css/experience.css; js/script.js opens a badge's description.
        The tape is aria-hidden; every date it draws is in the badge's text.
        Roles follow the résumé except where the site disagrees: no
        locations, InnovyQ claims only her parts of IVY, PaddleOCR is
@@ -400,46 +400,69 @@
         <h2 id="experience-h">Experience</h2>
       </div>
 
+      <!-- One segment per role, oldest first, each --m months long. The
+           segments and the badges' columns share one flex sizing, so opening
+           a badge rescales the tape with it (css/experience.css). -->
       <div class="xp__tape reveal" aria-hidden="true">
-        <div class="xp__rule"><span style="flex-grow: 9">2026</span><span style="flex-grow: 12">2025</span></div>
-        <div class="xp__spans"><span style="flex-grow: 4; --c: var(--graph-projects)"></span><span style="flex-grow: 11; --c: var(--graph-hobbies)"></span><span style="flex-grow: 6; --c: var(--graph-name)"></span></div>
+        <span class="xp__seg" style="--m: 6; --q: 0; --c: var(--graph-name)"><i class="xp__year">2025</i></span>
+        <span class="xp__seg" style="--m: 11; --q: 0; --c: var(--graph-hobbies)"><i class="xp__year" style="left: calc(600% / 11)">2026</i></span>
+        <span class="xp__seg" style="--m: 4; --q: 1; --c: var(--graph-projects)"></span>
       </div>
 
-      <ol class="xp__roles" aria-label="Roles, newest first">
-        <li class="xp__badge reveal" style="--c: var(--graph-projects)">
-          <h3 class="xp__co">InnovyQ Solutions</h3>
-          <p class="xp__role">DevOps Engineer</p>
-          <p class="xp__when"><time datetime="2026-06">Jun</time> – <time datetime="2026-09">Sep 2026</time> · 4 months</p>
-          <ul class="xp__lines">
-            <li>Built the escalation ladder in Project IVY, a Slack support agent on AWS: Lex answers first, then a knowledge base, then a language model, then a person.</li>
-            <li>Wrote the local knowledge base and its matcher over 330 exported intents, and the dedupe that lets a Lex V2 build accept them.</li>
-            <li>Rewrote the language-model fallback prompt to lead with the likeliest fix, and built a learning loop that proposes new intents from closed tickets.</li>
-            <li>Benchmarked four OCR engines on ticket screenshots and packaged PaddleOCR for Lambda; IVY’s OCR is Textract.</li>
-          </ul>
-          <a class="xp__case" href="work/ivy-slack-agent.html">Project IVY case study</a>
+<!-- Each badge shows company, role and dates; its button opens the
+           description beside it, in a speech bubble (js/script.js
+           initExperience). -->
+      <ol class="xp__roles" aria-label="Roles, oldest first">
+        <li class="xp__item reveal" style="--m: 6; --c: var(--graph-name)">
+          <div class="xp__badge">
+            <h3 class="xp__co"><button class="xp__open" type="button" aria-expanded="false" aria-controls="xp-sygnius" data-cue="Read more">Sygnius Digital</button></h3>
+            <p class="xp__role">AI Specialist</p>
+            <p class="xp__when"><time datetime="2025-01">Jan</time> – <time datetime="2025-06">Jun 2025</time> · 6 months</p>
+          </div>
+          <div class="xp__more" id="xp-sygnius">
+            <div class="xp__more-in">
+              <ul class="xp__lines">
+              <li>Built a Python lead pipeline on Google Places, Selenium and BeautifulSoup: 600+ qualified leads.</li>
+              <li>Deployed Bland AI and Retell AI voice agents with live transfer; re-tuning their tone lifted transfers by 12%.</li>
+              <li>Set up SPF, DKIM and DMARC for the email campaigns.</li>
+              </ul>
+              <a class="xp__case" href="work/outbound-pipeline.html">Outbound Sales Pipeline case study</a>
+            </div>
+          </div>
         </li>
-        <li class="xp__badge reveal" style="--c: var(--graph-hobbies)">
-          <h3 class="xp__co">Artenos Network</h3>
-          <p class="xp__role">Software Engineer</p>
-          <p class="xp__when"><time datetime="2025-07">Jul 2025</time> – <time datetime="2026-05">May 2026</time> · 11 months</p>
-          <ul class="xp__lines">
-            <li>Rebuilt this work in public, on invented data, as Ask the CRM: a sales team’s plain-English questions become read-only SQL, with the query and rows shown beside every answer.</li>
-            <li>Scored five prompt versions on 155 questions, 22 of them ones the data can’t answer, against a test split frozen before the first prompt; CI is wired to re-score it on every push.</li>
-            <li>Checked every number in a generated Monday sales summary against the data: no false alarms on 36 clean summaries, and all 84 planted wrong numbers caught. The 34 real numbers moved under the wrong label got through, and it says so.</li>
-            <li>Shipped it on Render as one Docker container, Next.js over FastAPI, tracing latency, cost and feedback on every request.</li>
-          </ul>
-          <a class="xp__case" href="work/ask-the-crm.html">Ask the CRM case study</a>
+        <li class="xp__item reveal" style="--m: 11; --c: var(--graph-hobbies)">
+          <div class="xp__badge">
+            <h3 class="xp__co"><button class="xp__open" type="button" aria-expanded="false" aria-controls="xp-artenos" data-cue="Read more">Artenos Network</button></h3>
+            <p class="xp__role">Software Engineer</p>
+            <p class="xp__when"><time datetime="2025-07">Jul 2025</time> – <time datetime="2026-05">May 2026</time> · 11 months</p>
+          </div>
+          <div class="xp__more" id="xp-artenos">
+            <div class="xp__more-in">
+              <ul class="xp__lines">
+              <li>Rebuilt in public, on invented data, as Ask the CRM: plain-English sales questions become read-only SQL.</li>
+              <li>Scored five prompt versions on 155 questions against a test split frozen in advance.</li>
+              <li>Its number checker caught all 84 planted wrong numbers, with no false alarms.</li>
+              </ul>
+              <a class="xp__case" href="work/ask-the-crm.html">Ask the CRM case study</a>
+            </div>
+          </div>
         </li>
-        <li class="xp__badge reveal" style="--c: var(--graph-name)">
-          <h3 class="xp__co">Sygnius Digital</h3>
-          <p class="xp__role">AI Specialist</p>
-          <p class="xp__when"><time datetime="2025-01">Jan</time> – <time datetime="2025-06">Jun 2025</time> · 6 months</p>
-          <ul class="xp__lines">
-            <li>Wrote a lead pipeline in Python: the Google Maps Places API finds the businesses, and Selenium and BeautifulSoup find the contacts their listings leave out. 600+ qualified leads.</li>
-            <li>Deployed Bland AI and Retell AI voice agents to call them, with live transfer to sales. Re-tuning the agent’s tone lifted successful transfers by 12%.</li>
-            <li>Set up SPF, DKIM, DMARC and domain warm-up for email campaigns, and prototyped an email generator by fine-tuning FLAN-T5 and DistilGPT2.</li>
-          </ul>
-          <a class="xp__case" href="work/outbound-pipeline.html">Outbound Sales Pipeline case study</a>
+        <li class="xp__item reveal" style="--m: 4; --c: var(--graph-projects)">
+          <div class="xp__badge">
+            <h3 class="xp__co"><button class="xp__open" type="button" aria-expanded="false" aria-controls="xp-innovyq" data-cue="Read more">InnovyQ Solutions</button></h3>
+            <p class="xp__role">DevOps Engineer</p>
+            <p class="xp__when"><time datetime="2026-06">Jun</time> – <time datetime="2026-09">Sep 2026</time> · 4 months</p>
+          </div>
+          <div class="xp__more" id="xp-innovyq">
+            <div class="xp__more-in">
+              <ul class="xp__lines">
+              <li>Built Project IVY’s escalation ladder on AWS: Lex, then a knowledge base, then a language model, then a person.</li>
+              <li>Wrote the knowledge base and its matcher over 330 exported intents.</li>
+              <li>Benchmarked four OCR engines on ticket screenshots.</li>
+              </ul>
+              <a class="xp__case" href="work/ivy-slack-agent.html">Project IVY case study</a>
+            </div>
+          </div>
         </li>
       </ol>
     </div>

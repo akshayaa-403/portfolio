@@ -17,8 +17,8 @@ I'm an AI engineer. For nearly two years, across three roles, I've built LLM age
 ## Skills
 
 - **Languages:** Python, SQL, TypeScript, JavaScript
-- **AI / LLM:** LLM agents, RAG, prompt engineering, LLM benchmarking, Hugging Face Transformers, FLAN-T5, DistilGPT2, Bland AI, Retell AI, PaddleOCR, Mistral OCR
-- **ML & data:** PyTorch, scikit-learn, OpenCV, Pandas, NumPy, Matplotlib, Plotly, Streamlit, Power BI
+- **AI / LLM:** LLM agents, RAG, prompt engineering, LLM benchmarking, Hugging Face Transformers, Bland AI, Retell AI, PaddleOCR, Mistral OCR
+- **ML & data:** PyTorch, scikit-learn, OpenCV, Pandas, NumPy, Matplotlib, Plotly, Streamlit
 - **Cloud & DevOps:** AWS (Lambda, SQS, DynamoDB, Cognito, Lex, Bedrock), Google Cloud, Docker, Git, Vercel
 - **Web:** Next.js, React, React Native, Vite, Tailwind, Supabase, REST APIs, OAuth 2.0
 - **Automation & outreach:** Google Maps Places API, Selenium, BeautifulSoup, Instantly.ai, Woodpecker, email deliverability (SPF, DKIM, DMARC)

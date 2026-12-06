@@ -21,11 +21,11 @@
     { name: 'Languages', hue: 212, items: [['Python', 'snake'], ['SQL', 'db'], ['TypeScript', 'TS'], ['JavaScript', '{ }']] },
     { name: 'AI / LLM', hue: 275, on: true, items: [
       ['LLM agents', 'robot'], ['RAG', 'search'], ['Prompt engineering', 'prompt'], ['LLM benchmarking', 'gauge'],
-      ['Hugging Face Transformers', 'hug'], ['FLAN-T5', 'sparkle'], ['DistilGPT2', 'drop'], ['Bland AI', 'phone'],
+      ['Hugging Face Transformers', 'hug'], ['Bland AI', 'phone'],
       ['Retell AI', 'mic'], ['PaddleOCR', 'scan'], ['Mistral OCR', 'wind']] },
     { name: 'ML & Data', hue: 150, items: [
       ['PyTorch', 'flame'], ['scikit-learn', 'scatter'], ['OpenCV', 'eye'], ['Pandas', 'grid'], ['NumPy', 'cube'],
-      ['Matplotlib', 'line'], ['Plotly', 'bars'], ['Streamlit', 'stream'], ['Power BI', 'pie']] },
+      ['Matplotlib', 'line'], ['Plotly', 'bars'], ['Streamlit', 'stream']] },
     { name: 'Cloud & DevOps', hue: 28, items: [
       ['AWS Lambda', 'λ'], ['SQS', 'queue'], ['DynamoDB', 'bolt'], ['Cognito', 'key'], ['Lex', 'bubble'],
       ['Bedrock', 'rock'], ['Google Cloud', 'cloud'], ['Docker', 'boxes'], ['Git', 'branch'], ['Vercel', 'tri']] },
@@ -61,8 +61,6 @@
     prompt: 'M4 5h16v11H9l-4 4v-4H4zM8 9l2 2-2 2M12 13h4',
     gauge: 'M4 17a8 8 0 1 1 16 0M12 17l4-5M7 17h.01M17 17h.01M12 9h.01',
     hug: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M9 10h.01M15 10h.01M8.5 14c2 2 5 2 7 0',
-    sparkle: 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4',
-    drop: 'M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11zM9.5 15a2.5 2.5 0 0 0 2.5 2.5',
     phone: 'M6 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L16 12l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 4 5a2 2 0 0 1 2-2z',
     mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6',
     scan: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 9h10M7 12h10M7 15h6',
@@ -75,7 +73,6 @@
     line: 'M4 20h16M4 20V4M7 15l4-5 3 3 5-7',
     bars: 'M4 20h16M7 20v-6M11 20V8M15 20v-9M19 20V5',
     stream: 'M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0',
-    pie: 'M11 4a8 8 0 1 0 9 9h-9zM14 3v7h7a7 7 0 0 0-7-7z',
     queue: 'M3 6h11v4H3zM3 14h11v4H3zM19 7v10M17 15l2 2 2-2',
     bolt: 'M13 3L5 13h6l-1 8 8-10h-6z',
     key: 'M8 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 12h9M17 12v3M20 12v2',

@@ -1,137 +1,280 @@
 /* --------------------------------------------------------------------------
-   Experience (index.html #experience): a tape measure with the roles' lanyard
-   badges clipped to it. Two of the drafts in .claude/experience-drafts/
-   combined (the tape to scale, the badges), static, no script.
+   Experience (index.html #experience): a tape measure with the roles'
+   badges hanging from it on lanyards.
 
-   The tape runs newest first, one tick a month from Sep 2026 back to
-   Jan 2025, so reading order and drawing order agree. Under it, each role's
-   span in its colour, and each badge hangs from its own span on one straight
-   string (the badge's ::after). The badges sit in equal thirds with no grid
-   gap (their spacing is margin), so each string drops at 3.5, 10.5 and 17.5
-   months of the 21, inside its role's span. Below 760px the badges stack
-   and the strings go; the coloured spans stay to scale.
+   The tape runs oldest first, one tick a month from Jan 2025 to Sep 2026,
+   one segment per role with its span in its colour under it. Each badge is
+   a tall ID card whose lanyard (a stitched ribbon, the badge's ::after)
+   drops straight from its role's span to a clip through the card's slot.
+
+   A badge shows company, role and dates. Pressing it opens its description
+   to its right (js/script.js initExperience). The cards never change size;
+   the tape rescales instead: the open role's months spread out to make
+   room, the others close up, and each lanyard slides along the tape with
+   its span like a curtain ring on a rod. The script swings each card like
+   a pendulum as it moves. Below 900px the badges are a swipe row, the lanyards go and a
+   description opens under its badge.
 
    Each role wears one of the day's three --graph-* colours, which
    js/palette.js measures to 4.5:1 against the page ground, so --bg text on
    them clears 4.5:1 too.
    -------------------------------------------------------------------------- */
-.xp__tape { margin: 8px 0 0; }
-.xp__rule {
-  display: flex;
-  height: 30px;
-  border: 1px solid var(--line-strong);
-  border-radius: 3px;
-  /* A tick a month along the top edge, a long one every three months. */
-  background:
-    repeating-linear-gradient(90deg, var(--ink-soft) 0 1px, transparent 1px calc(100% / 7)) 0 0 / 100% 12px no-repeat,
-    repeating-linear-gradient(90deg, var(--ink-muted) 0 1px, transparent 1px calc(100% / 21)) 0 0 / 100% 7px no-repeat,
-    var(--surface);
+
+/* Shared by the tape and the badges. --xp-drop: tape to card top, the
+   lanyard's length. --xp-min: the least a role's column may be, a card and
+   its margin. The panel is what is left once two closed columns and the
+   open card are placed. cqw is the section's width, so that is known before
+   the panel has finished opening and its text never reflows on the way. */
+.xp > .wrap {
+  --xp-drop: 84px;
+  --xp-w: clamp(190px, 21cqw, 236px);
+  --xp-h: calc(var(--xp-w) * 1.4);
+  --xp-min: calc(var(--xp-w) + 20px);
+  --xp-panel: min(360px, calc(100cqw - 2 * var(--xp-min) - var(--xp-w) - 34px));
+  --xp-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  container-type: inline-size;
 }
-.xp__rule span {
+
+/* The tape and the row of badges are the same three columns: flex-grow is
+   the role's months (--m), so at rest the tape is to scale, except that no
+   column is narrower than a card. Opening a role gives its column the room
+   it needs (--g: 60), on the tape and under it alike, so its months spread
+   out, the others close up, and every lanyard still hangs straight down
+   from its own role's span. */
+.xp__seg,
+.xp__item { --g: var(--m); flex: var(--g) 1 0; min-width: var(--xp-min); }
+.xp__seg.is-open,
+.xp__item.is-open { --g: 60; }
+
+.xp__tape { display: flex; margin: 8px 0 0; padding-bottom: 9px; }
+/* One role's stretch of tape: a tick a month along the top edge, a long one
+   every quarter (--q: months to the first quarter after the role starts).
+   The outline is box-shadow so it takes no width from the columns. */
+.xp__seg {
+  position: relative;
+  height: 30px;
+  background:
+    repeating-linear-gradient(90deg,
+      transparent 0 calc(var(--q) * 100% / var(--m)),
+      var(--ink-soft) calc(var(--q) * 100% / var(--m)) calc(var(--q) * 100% / var(--m) + 1px),
+      transparent calc(var(--q) * 100% / var(--m) + 1px) calc(300% / var(--m))) 0 0 / 100% 12px no-repeat,
+    repeating-linear-gradient(90deg, var(--ink-muted) 0 1px, transparent 1px calc(100% / var(--m))) 0 0 / 100% 7px no-repeat,
+    var(--surface);
+  box-shadow: inset 0 1px var(--line-strong), inset 0 -1px var(--line-strong);
+}
+.xp__seg:first-child { border-radius: 3px 0 0 3px; box-shadow: inset 1px 1px var(--line-strong), inset 0 -1px var(--line-strong); }
+.xp__seg:last-child { border-radius: 0 3px 3px 0; box-shadow: inset -1px 1px var(--line-strong), inset 0 -1px var(--line-strong); }
+/* The role's span, in its colour, under its stretch of tape. */
+.xp__seg::after {
+  content: '';
+  position: absolute;
+  left: 1.5px;
+  right: 1.5px;
+  top: calc(100% + 3px);
+  height: 6px;
+  border-radius: 3px;
+  background: var(--c);
+}
+.xp__year {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
   display: flex;
-  flex-basis: 0;
   align-items: flex-end;
   padding: 0 0 4px 6px;
   color: var(--ink-muted);
   font: 500 11px/1 var(--font-mono);
+  font-style: normal;
   letter-spacing: 0.08em;
 }
-.xp__rule span + span { border-left: 2px solid var(--ink); }
-.xp__spans { display: flex; gap: 3px; height: 6px; margin-top: 3px; }
-.xp__spans span { flex-basis: 0; border-radius: 3px; background: var(--c); }
+/* The year line inside a role's stretch. */
+.xp__seg + .xp__seg .xp__year { border-left: 2px solid var(--ink); }
 
 .xp__roles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
   margin: var(--xp-drop) 0 0;
   padding: 0;
   list-style: none;
 }
-.xp__roles { --xp-drop: 56px; }
+.xp__item { position: relative; display: flex; justify-content: center; align-items: flex-start; gap: 14px; }
+
+/* The card: a tall ID badge, with a faint barcode at its foot. */
 .xp__badge {
   position: relative;
+  flex: none;
   display: flex;
   flex-direction: column;
-  margin: 0 12px;
-  padding: 0 20px 20px;
+  width: calc(var(--xp-w));
+  min-height: calc(var(--xp-h));
+  padding: 0 18px 46px;
   border: 1px solid var(--line-strong);
-  border-radius: 14px;
-  background: var(--surface);
+  border-radius: 16px;
+  background:
+    repeating-linear-gradient(90deg, var(--ink-muted) 0 2px, transparent 2px 4px, var(--ink-muted) 4px 5px, transparent 5px 7px, var(--ink-muted) 7px 10px, transparent 10px 12px)
+      18px calc(100% - 16px) / 52% 18px no-repeat,
+    var(--surface);
   box-shadow: var(--shadow-card);
 }
-.xp__badge:first-child { margin-left: 0; }
-.xp__badge:last-child { margin-right: 0; }
 /* The punched slot the clip goes through. */
 .xp__badge::before {
   content: '';
   align-self: center;
   width: 46px;
   height: 8px;
-  margin: 12px 0 0;
+  margin: 14px 0 0;
   border-radius: 4px;
   background: var(--bg-sunken);
   box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.3);
 }
-/* The string: straight down from the role's span to the slot's middle. */
+/* The lanyard: a stitched ribbon from the role's span straight down to the
+   clip. Its column is its span's width, so it never needs to slant. */
 .xp__badge::after {
   content: '';
   position: absolute;
   left: 50%;
-  top: calc(-1 * var(--xp-drop) - 1px);
-  width: 2px;
-  height: calc(var(--xp-drop) + 17px);
+  top: calc(1px - var(--xp-drop));
+  width: 12px;
+  height: calc(var(--xp-drop) - 13px);
   translate: -50% 0;
-  border-radius: 1px;
-  background: var(--c);
+  border-radius: 2px 2px 0 0;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 2.5px, rgb(255 255 255 / 0.28) 2.5px 3.5px, transparent 3.5px calc(100% - 3.5px), rgb(255 255 255 / 0.28) calc(100% - 3.5px) calc(100% - 2.5px), transparent calc(100% - 2.5px) calc(100% - 1px), rgb(0 0 0 / 0.22) calc(100% - 1px)),
+    var(--c);
+}
+/* The clip: from the ribbon's end down through the slot. */
+.xp__co::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  width: 16px;
+  height: 32px;
+  translate: -50% 0;
+  border: 2px solid var(--ink-muted);
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--line-strong), var(--surface) 45%, var(--line-strong));
+  pointer-events: none;
 }
 .xp__co {
-  margin: 14px -20px 16px;
-  padding: 10px 20px;
+  margin: 28px -18px 18px;
+  padding: 10px 18px;
   background: var(--c);
   color: var(--bg);
-  font: 600 13px/1.3 var(--font-mono);
+  font: 600 12.5px/1.3 var(--font-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.xp__role { margin: 0; color: var(--ink); font: 400 22px/1.2 var(--font-serif); }
-.xp__when { margin: 6px 0 14px; color: var(--ink-muted); font: 400 12px/1.4 var(--font-mono); }
+/* The company's name is the button; its ::after covers the whole card. */
+.xp__open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.xp__open::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }
+.xp__open:focus-visible { outline: none; }
+.xp__badge:has(.xp__open:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.xp__role { margin: 0; color: var(--ink); font: 400 25px/1.15 var(--font-serif); }
+.xp__when { margin: 10px 0 0; color: var(--ink-muted); font: 400 12px/1.45 var(--font-mono); }
+
+/* --- the description --- */
 .xp__lines {
   margin: 0;
   padding-left: 1em;
   list-style: disc;
   color: var(--ink-body);
-  font: 400 14.5px/1.5 var(--font-serif);
+  font: 400 13.5px/1.5 var(--font-serif);
 }
-.xp__lines li + li { margin-top: 6px; }
+.xp__lines li + li { margin-top: 5px; }
 .xp__lines li::marker { color: var(--c); }
 .xp__case {
-  align-self: flex-start;
   display: inline-flex;
   align-items: center;
   min-height: 28px;
-  margin-top: auto;
-  padding-top: 14px;
+  margin-top: 8px;
   color: var(--link);
-  font: 500 13px/1.3 var(--font-mono);
+  font: 500 12.5px/1.3 var(--font-mono);
   text-underline-offset: 0.2em;
 }
 .xp__case::after { content: ' \2192'; white-space: pre; }
 .xp__case:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-
-/* A badge swings once on its string, from the tape, when pointed at. */
-@media (prefers-reduced-motion: no-preference) {
-  .js .xp__badge { transform-origin: 50% calc(-1 * var(--xp-drop)); }
-  .js .xp__badge:hover { animation: xp-swing 1.4s ease-in-out; }
+/* With the script, a description is hidden until its card is pressed. The
+   outer box grows to the panel's width while the inner one is already that
+   wide, so the text is uncovered rather than reflowed, and the inner one
+   slides out from behind the card. The 14px of padding is room for the
+   bubble's point and the note's tilt and shadow. */
+.js .xp__more {
+  flex: none;
+  width: 0;
+  margin: -14px;
+  padding: 14px;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
 }
-@keyframes xp-swing { 25% { rotate: 1.5deg; } 60% { rotate: -1deg; } 85% { rotate: 0.3deg; } }
+.js .xp__item.is-open .xp__more {
+  width: calc(var(--xp-panel) + 28px);
+  visibility: visible;
+  opacity: 1;
+}
+.js .xp__more-in { width: var(--xp-panel); translate: -32px 0; }
+.js .xp__item.is-open .xp__more-in { translate: 0 0; }
+/* A closed panel takes no room: its padding is cancelled by its margin and
+   the gap before it closes. */
+.js .xp__item:not(.is-open) { gap: 0; }
+
+/* The description: a speech bubble pointing at its card. */
+.xp__more-in {
+  position: relative;
+  margin-top: 40px;
+  padding: 14px 18px;
+  border: 1.5px solid var(--c);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.xp__more-in::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 30px;
+  width: 13px;
+  height: 13px;
+  border-left: 1.5px solid var(--c);
+  border-bottom: 1.5px solid var(--c);
+  background: var(--surface);
+  rotate: 45deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .xp__item { transition: gap 0.65s var(--xp-ease), flex-grow 0.65s var(--xp-ease); }
+  .js .xp__seg { transition: flex-grow 0.65s var(--xp-ease); }
+  .js .xp__more {
+    transition: width 0.65s var(--xp-ease), opacity 0.2s ease, visibility 0s linear 0.2s;
+  }
+  .js .xp__item.is-open .xp__more {
+    transition: width 0.65s var(--xp-ease), opacity 0.4s ease 0.15s, visibility 0s;
+  }
+  .js .xp__more-in { transition: translate 0.55s var(--xp-ease) 0.1s; }
+  /* The card hangs from the top of its lanyard: the script swings it. */
+  .js .xp__badge { transform-origin: 50% calc(-1 * var(--xp-drop)); }
+}
 
 /* Below 900px the badges are a row you swipe under the tape (as the
-   project tiles, css/style.css §7); the strings no longer line up, so go. */
+   project tiles, css/style.css §7); the lanyards no longer line up, so go,
+   and a description opens under its badge. */
 @media (max-width: 899.98px) {
-  .xp__badge::after { display: none; }
+  .xp__badge::after,
+  .xp__co::before { display: none; }
   .xp__roles {
     display: flex;
+    align-items: flex-start;
     gap: 14px;
     margin: 20px calc(-1 * var(--gap-lg)) 0;
     padding: 2px var(--gap-lg) 12px;
@@ -140,5 +283,17 @@
     scroll-padding-inline: var(--gap-lg);
     scrollbar-width: none;
   }
-  .xp__badge { flex: 0 0 min(84%, 360px); margin: 0; scroll-snap-align: start; }
+  .xp__seg { min-width: 0; }
+  .xp__seg.is-open { --g: var(--m); }
+  .xp__item { flex: 0 0 min(84%, 320px); min-width: 0; flex-direction: column; align-items: stretch; gap: 14px; margin: 0; scroll-snap-align: start; }
+  .xp__badge { width: 100%; min-height: 250px; }
+  .js .xp__more,
+  .js .xp__item.is-open .xp__more { width: auto; margin: -14px; display: none; }
+  .js .xp__item.is-open .xp__more { display: block; }
+  .js .xp__more-in,
+  .js .xp__item.is-open .xp__more-in { width: auto; translate: none; margin-top: 0; }
+  .xp__more-in::before { left: 34px; top: -8px; rotate: 135deg; }
 }
+
+/* Without the script every description shows under its badge. */
+html:not(.js) .xp__item { flex-direction: column; align-items: center; gap: 14px; }
