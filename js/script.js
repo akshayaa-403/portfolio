@@ -56,10 +56,12 @@
     var asOf = document.querySelector('[data-readings-asof]');
     if (asOf && readings.asOf) asOf.textContent = 'Updated ' + readings.asOf;
 
-    var books = [];
+    // The book being read now (`current`) stands last, face out.
+    var books = [], now = [];
     readings.groups.forEach(function (g) {
-      g.books.forEach(function (b) { books.push(b); });
+      g.books.forEach(function (b) { (b.current ? now : books).push(b); });
     });
+    books = books.concat(now);
     if (!books.length) return;
 
     /* Every book is drawn at its real size. PX_PER_MM is the one scale on the
@@ -67,12 +69,14 @@
        the spine's thickness comes from the page count rather than from a
        number picked to look nice. A leaf of book paper is about 0.115mm, so a
        page is half that, plus a few mm for the boards. */
-    var PX_PER_MM = 0.9;
+    // The largest scale at which the current book and a turned one both fit
+    // the 645px column; re-measure when books are added or removed.
+    var PX_PER_MM = 0.83;
     var mm = function (v) { return Math.round(v * PX_PER_MM); };
-    // The board's length: every spine and the gaps between them, plus room
-    // for the widest cover to open, so a turning book never pushes past the
-    // end of the shelf (or shoves the caption standing beside it).
-    var spineSum = 0, grow = 0, GAP = 5;
+    // The board's length: every spine and the gaps between them, the current
+    // book's open cover, plus room for the widest other cover to open, so a
+    // turning book never pushes past the end of the shelf. GAP matches the CSS.
+    var spineSum = 0, grow = 0, GAP = 2;
 
     var spines = books.map(function (b, i) {
       var thickMm = (b.pages || 300) * 0.0575 + (b.hardback ? 5 : 2.5);
@@ -95,10 +99,11 @@
       if (author && room / (title.length * CHAR) < 9) { author = ''; room = h - 34; }
       var fs = Math.max(9, Math.min(12, room / (title.length * CHAR)));
       spineSum += t;
-      grow = Math.max(grow, w - t);
+      if (b.current) spineSum += w - t; else grow = Math.max(grow, w - t);
 
-      return '<li class="book-slot" style="--bt:' + t + 'px;--bw:' + w +
-          'px;--bh:' + h + 'px">' +
+      return '<li class="book-slot' + (b.current ? ' book-slot--current' : '') +
+          '" style="--bt:' + t + 'px;--bw:' + w + 'px;--bh:' + h + 'px">' +
+        (b.current ? '<span class="book-slot__label">Now reading</span>' : '') +
         '<button class="book" type="button" data-book="' + i + '"' +
           ' aria-haspopup="dialog"' +
           ' data-cue="Take it off the shelf"' +
@@ -118,15 +123,16 @@
             // alt="": the button already announces the title and author, and
             // the caption below announces the rest. The cover is a picture of
             // information the page has already given.
-            '<span class="book__cover">' + front(b, true) + '</span>' +
+            // The current book is face out from the start, so its cover loads now.
+            '<span class="book__cover">' + front(b, !b.current) + '</span>' +
           '</span>' +
         '</button>' +
       '</li>';
     }).join('');
 
     host.insertAdjacentHTML('afterbegin',
-      '<ul class="shelf__books" role="list" style="--shelf-w:' +
-        (spineSum + GAP * (books.length - 1) + grow + 24) + 'px">' + spines + '</ul>' +
+      '<ul class="shelf__books' + (now.length ? ' has-current' : '') + '" role="list" style="--shelf-w:' +
+        (spineSum + GAP * (books.length - 1) + grow) + 'px">' + spines + '</ul>' +
       '<p class="shelf__caption" data-shelf-caption aria-live="polite"></p>');
 
     var caption = host.querySelector('[data-shelf-caption]');

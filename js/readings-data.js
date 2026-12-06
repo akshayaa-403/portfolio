@@ -23,7 +23,10 @@
 
    Shape: { asOf, groups: [{ topic, books: [{ title, author, cover?, spine?,
                               heightMm, widthMm, pages, hardback?,
-                              note?, url? }] }] }
+                              current?, note?, url? }] }] }
+
+   `current: true` marks the book being read now: it stands last on the
+   shelf, face out, under "Currently reading".
 
    `note` is one line, shown under the shelf.
 
@@ -58,17 +61,6 @@ var readings = {
           hardback: true,
           url: 'https://www.goodreads.com/book/show/39101777-surrounded-by-idiots',
           note: 'Four behaviour types, and the uncomfortable business of working out which one you are.'
-        },
-        {
-          title: 'Learned Excellence',
-          author: 'Eric Potterat & Alan Eagle',
-          cover: 'public/assets/readings/learned-excellence.webp',
-          spine: '#c69231',
-          heightMm: 240,
-          widthMm: 158,
-          pages: 256,
-          hardback: true,
-          note: 'A Navy SEAL psychologist’s mental drills, written down for people who will never go near a SEAL team.'
         },
         {
           title: 'The Courage to Be Disliked',
@@ -116,6 +108,7 @@ var readings = {
           widthMm: 157,
           pages: 224,
           hardback: true,
+          current: true,
           note: 'Economics through seventeen dishes, each one a way into an argument the textbooks would rather skip.'
         },
         {
@@ -128,17 +121,6 @@ var readings = {
           pages: 288,
           hardback: true,
           note: 'Long-Term Capital Management: two Nobel laureates, enormous leverage, and the 1998 rescue.'
-        },
-        {
-          title: 'Soros on Soros',
-          author: 'George Soros',
-          cover: 'public/assets/readings/soros-on-soros.webp',
-          spine: '#f0d038',
-          heightMm: 238,
-          widthMm: 169,
-          pages: 336,
-          hardback: true,
-          note: 'Soros explaining reflexivity: markets act on what people believe about them, so the beliefs move the prices.'
         },
         {
           title: 'Liar’s Poker',
@@ -155,16 +137,6 @@ var readings = {
     {
       topic: 'History, politics and essays',
       books: [
-        {
-          title: 'Geopolitics in Health',
-          author: 'Eduardo J. Gómez',
-          cover: 'public/assets/readings/geopolitics-in-health.webp',
-          spine: '#b32429',
-          heightMm: 229,
-          widthMm: 151,
-          pages: 320,
-          note: 'How the BRICS governments handled obesity, AIDS and tuberculosis, and what their politics did to the answers.'
-        },
         {
           title: 'Messy Cities',
           author: 'Dylan Reid & Zahra Ebrahim (eds.)',
@@ -194,12 +166,32 @@ var readings = {
           widthMm: 111,
           pages: 128,
           note: 'Four essays, including the one that says good prose should be like a windowpane.'
+        },
+        {
+          title: 'The Human Use of Human Beings',
+          author: 'Norbert Wiener',
+          cover: 'public/assets/readings/human-use-of-human-beings-avon.webp',
+          spine: '#bd472f',
+          heightMm: 175,
+          widthMm: 108,
+          pages: 288,
+          note: 'The founder of cybernetics, writing for everyone else: messages, feedback, and what automatic machines will do to work.'
         }
       ]
     },
     {
       topic: 'Fiction',
       books: [
+        {
+          title: 'Zeno’s Conscience',
+          author: 'Italo Svevo',
+          cover: 'public/assets/readings/zenos-conscience-vintage.webp',
+          spine: '#2e65b8',
+          heightMm: 203,
+          widthMm: 132,
+          pages: 464,
+          note: 'Zeno writes his life down for his psychoanalyst, mostly to explain why he has still not smoked his last cigarette.'
+        },
         {
           title: 'Angels & Demons',
           author: 'Dan Brown',
@@ -209,16 +201,6 @@ var readings = {
           widthMm: 126,
           pages: 624,
           note: 'Robert Langdon’s first outing: a stolen antimatter canister, the Vatican, and one night to find it.'
-        },
-        {
-          title: 'Blue Sisters',
-          author: 'Coco Mellors',
-          cover: 'public/assets/readings/blue-sisters.webp',
-          spine: '#4c8bdb',
-          heightMm: 198,
-          widthMm: 129,
-          pages: 368,
-          note: 'Three sisters, a year after losing the fourth.'
         },
         {
           title: 'The Employees',

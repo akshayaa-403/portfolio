@@ -1274,7 +1274,7 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
 .shelf__books {
   display: flex;
   align-items: flex-end;
-  gap: 5px;
+  gap: 2px; /* GAP in js/script.js */
   list-style: none;
   margin: 0;
   padding: 0 0 10px;
@@ -1468,7 +1468,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
 }
 
 @media (max-width: 599.98px) {
-  .shelf__books { gap: 4px; }
   .shelf__caption { font-size: 13.5px; }
 }
 
@@ -2105,6 +2104,23 @@ body:has(dialog[open]) .cue { display: none; }
 .book-slot:has(.book:focus-visible) { width: var(--bw, 160px); }
 .book-slot:hover .book__turn,
 .book-slot:has(.book:focus-visible) .book__turn { transform: rotateY(-90deg); }
+
+/* The book being read now stands last, turned face out. The shelf is long
+   enough for it and one other open cover, so both show at once. */
+.shelf__books.has-current { padding-top: 26px; }
+.book-slot--current { position: relative; width: var(--bw, 160px); }
+.book-slot--current .book__turn { transform: rotateY(-90deg); }
+.book-slot__label {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--accent-ink); /* the "Readings" heading's colour */
+  font-family: var(--font-serif, serif);
+  font-size: 14px;
+  font-style: italic;
+  white-space: nowrap;
+}
 
 /* --- Taking one off the shelf ----------------------------------------
    The overlay is not a panel. The dialog fills the viewport, has no ground of

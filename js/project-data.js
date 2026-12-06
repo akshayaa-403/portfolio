@@ -31,7 +31,7 @@ const projects = [
     "id": "quantamental-screener",
     "title": "Quantamental Screener",
     "tagline": "Ranks 50 large US stocks on four factors, including the news, then checks the backtest against luck.",
-    "summary": "A Python and Streamlit screener that ranks the 50 largest liquid S&P 500 stocks each day on a weighted sum of four cross-sectional z-scores (12-minus-1 momentum, signed volume, volatility and VADER/TextBlob headline sentiment), then backtests the price-only ranking against SPY with a one-day signal lag, 10 bps costs and a 2,000-portfolio random-selection test. A four-page Streamlit dashboard (overview, rankings, backtest, stock detail) shows every factor and links each headline to its outlet.",
+    "summary": "A Python and Streamlit screener that ranks the 50 largest liquid S&P 500 stocks each day on a weighted sum of four cross-sectional z-scores (12-minus-1 momentum, signed volume, volatility and VADER/TextBlob headline sentiment), then backtests the price-only ranking against SPY with a one-day signal lag, 10 bps costs and a 2,000-portfolio random-selection test. A five-page Streamlit dashboard (overview, rankings, backtest, risk, stock detail) shows every factor, a Monte Carlo Value at Risk and Expected Shortfall for today's top picks, and links each headline to its outlet.",
     "context": "Solo project",
     "role": "Solo project",
     "year": "2026",
@@ -56,7 +56,7 @@ const projects = [
     "repo": "https://github.com/akshayaa-403/quantamental-screener",
     "demo": "https://quantamental-screener.streamlit.app",
     "created": "2025-09-22",
-    "updated": "2026-11-24",
+    "updated": "2026-12-06",
     "tags": [
       ["Factor investing", "https://en.wikipedia.org/wiki/Factor_investing"],
       ["Momentum (12-1)", "https://doi.org/10.1111/j.1540-6261.1993.tb04702.x"],
@@ -65,7 +65,7 @@ const projects = [
     ],
     "glance": {
       "problem": "I wanted one ranking that weighs price signals and the news together, and a backtest honest enough to tell me when that ranking is luck.",
-      "built": "A daily cross-sectional model: four factors z-scored per date, clipped to ±3 and summed with weights; a weekly backtest that trades yesterday's signal and resets to equal weight at each rebalance, at 10 bps; a 2,000-portfolio significance test; a 30% holdout; a four-page Streamlit dashboard; 78 tests.",
+      "built": "A daily cross-sectional model: four factors z-scored per date, clipped to ±3 and summed with weights; a weekly backtest that trades yesterday's signal and resets to equal weight at each rebalance, at 10 bps; a 2,000-portfolio significance test; a 30% holdout; a five-page Streamlit dashboard with Monte Carlo VaR and Expected Shortfall; 104 tests.",
       "result": "Re-run on 2026-11-14 at commit 6929fef, Nov 2025 to Nov 2026: +49.4% against SPY's +13.2% and the same 50 stocks' +32.9% at equal weight, but p = 0.07 against 2,000 random portfolios. On the last 30%, held out, it lost: −8.1% against +4.4%. Most of the beat is survivorship in the universe."
     },
     "nest": [
@@ -82,7 +82,7 @@ const projects = [
     "id": "anttodo",
     "title": "Ant Colony City Networks",
     "tagline": "Three cities' rail, today and planned, against a network an ant colony designs.",
-    "summary": "A static Leaflet page that draws three networks for Mumbai, Bengaluru and Delhi (current rail from OpenStreetMap, projected rail from its construction and proposed tags, and a network designed in the browser by a MAX-MIN Ant System) and scores all three on the same localities with the Tero et al. 2010 metrics: TL/MST for cost, MD/MST for efficiency, and fault tolerance.",
+    "summary": "A static Leaflet page that draws three networks for Mumbai, Bengaluru and Delhi (current rail from OpenStreetMap, projected rail from its construction and proposed tags, and a network designed in the browser by a MAX-MIN Ant System) and scores all three on the same localities with the Tero et al. 2010 metrics: TL/MST for cost, MD/MST for efficiency, and fault tolerance. Paste a TomTom key and it adds live traffic and an India-view base map.",
     "context": "Solo project",
     "role": "Solo project",
     "year": "2026",
@@ -99,7 +99,7 @@ const projects = [
     "repo": "https://github.com/akshayaa-403/ant-map",
     "demo": "https://akshayaa-403.github.io/ant-map/",
     "created": "2026-04-12",
-    "updated": "2026-11-25",
+    "updated": "2026-11-30",
     "tags": [
       ["Tero et al. 2010", "https://doi.org/10.1126/science.1177894"],
       ["Max-Min Ant System", "https://doi.org/10.1016/S0167-739X(00)00043-1"],
@@ -122,49 +122,41 @@ const projects = [
     "metric": "Links every locality for about half again the minimum length (1.42–1.54× MST)"
   },
   {
-    "id": "phase-contrast-denoising",
-    "title": "Phase-Contrast Clean-Up Pipeline",
-    "tagline": "Strips the halo and uneven light from microscope frames, so a simple threshold can find the cells.",
-    "summary": "A Python pipeline that cleans synthetic, seeded phase-contrast frames. It has an OpenCV front end (background flattening, difference of Gaussians, then CLAHE) and an optional 7.8M-parameter residual U-Net, plus a step-by-step browser demo whose classical half matches OpenCV bit for bit.",
-    "context": "Research tool",
+    "id": "pulse-map",
+    "title": "Pulse Map",
+    "tagline": "Measures how fast and how hard heart cells in a dish beat, from video, and tests drugs against predictions fixed in advance.",
+    "summary": "A Python package and results page that measure contraction of human stem-cell-derived heart tissue from video: dense optical flow against the latest resting frame, a drift-corrected displacement trace, and per-beat rate, amplitude, timing and velocity. Predictions and settings were frozen by SHA-256 before 130 public drug movies were downloaded; mavacamten cut contraction amplitude by 65% in all 20 tissues tested.",
+    "context": "Solo project",
     "role": "Solo project",
     "year": "2026",
-    "group": "experiments",
+    "group": "research",
     "archived": true,
-    "tech": ["Python", "PyTorch", "OpenCV", "Gradio", "JavaScript", "TensorBoard", "scikit-image"],
-    "repo": "https://github.com/akshayaa-403/phase-contrast-denoising",
-    "demo": "https://akshayaa-403.github.io/phase-contrast-denoising/",
+    "article": false,
+    "tech": ["Python", "OpenCV", "NumPy", "SciPy", "pandas", "PyTorch (RAFT)", "pytest", "GitHub Actions", "JavaScript", "Google Colab"],
+    "repo": "https://github.com/akshayaa-403/pulse-map",
+    "demo": "https://akshayaa-403.github.io/pulse-map/",
     "created": "2026-07-23",
-    "updated": "2026-11-11",
+    "updated": "2026-12-04",
     "tags": [
-      ["Phase-contrast microscopy", "https://en.wikipedia.org/wiki/Phase-contrast_microscopy"],
-      ["U-Net", "https://arxiv.org/abs/1505.04597"],
-      ["DnCNN", "https://arxiv.org/abs/1608.03981"],
-      ["Residual learning", "https://arxiv.org/abs/1512.03385"],
-      ["CLAHE", "https://en.wikipedia.org/wiki/Adaptive_histogram_equalization"],
-      ["Difference of Gaussians", "https://en.wikipedia.org/wiki/Difference_of_Gaussians"],
-      ["Otsu's method", "https://en.wikipedia.org/wiki/Otsu%27s_method"]
+      ["Farnebäck optical flow", "https://doi.org/10.1007/3-540-45103-X_50"],
+      ["RAFT", "https://arxiv.org/abs/2003.12039"],
+      ["Preregistration", "https://en.wikipedia.org/wiki/Preregistration_(science)"],
+      ["Mavacamten", "https://en.wikipedia.org/wiki/Mavacamten"],
+      ["SarcGraph-2DMB", "https://doi.org/10.7910/DVN/GHMKWJ"]
     ],
     "glance": {
-      "problem": "Phase contrast adds a halo, uneven illumination and noise to every frame, and all three push pixels across the global threshold that segmentation starts from.",
-      "built": "A seeded generator of synthetic frames (100 for training and validation, 30 more for testing); a classical path (background flattening, difference of Gaussians, then CLAHE); a hybrid path that adds a residual U-Net; and a browser port of the classical half.",
-      "result": "On 30 synthetic test frames never used for training or tuning, Otsu Dice goes from 0.08 to 0.94 (PSNR 1.5 → 28.7 dB). On 34 real U373 frames the classical path alone lifts Dice from 0.10 to 0.61; the U-Net barely adds to it. The trained weights are not yet published, so the live demo runs the classical path live and shows the network's output computed in advance."
+      "problem": "A drug that weakens or speeds the heartbeat should show up in human heart cells in a dish before animal or human testing. That needs a per-beat measure from ordinary video, fixed before anyone sees the drug data.",
+      "built": "A Python package and CLI: dense optical flow (Farnebäck, or RAFT-small) against the most recent resting frame, median drift removed, a baseline-corrected trace, and beats with rate, amplitude, contraction and relaxation times and velocities. Paired tissue-level statistics with bootstrap CIs; a Colab notebook that froze predictions and settings by SHA-256 before downloading the drug movies; tests that check the package against the notebook; and a static results page.",
+      "result": "On 130 public movies, mavacamten cut contraction amplitude by 65% (95% CI −71% to −59%) in all 20 tissues and velocity by 64%, both as predicted. Isoproterenol's predicted rise in beat rate was not detected (+3%, CI −14% to +19%) and is reported as a miss. On 108 synthetic videos the classical flow found every beat with a 5% median amplitude error; RAFT-small's was 45%."
     },
-    "nest": [
-      ["The app", "A Gradio app, and a browser port of the classical half that matches OpenCV bit for bit."],
-      ["The pipeline", "A classical path (background flattening, difference of Gaussians, CLAHE) and a hybrid path that adds a U-Net."],
-      ["The model", "A 7.8M-parameter residual U-Net; its weights are not yet published."],
-      ["The frame", "One of 30 seeded synthetic test frames, never used for training or tuning."],
-      ["One pixel", "One pixel that halo, uneven light and noise push across the threshold segmentation starts from."]
-    ],
-    "metric": "Cells segment far better on 30 held-out frames (Otsu Dice 0.08 → 0.94)",
-    "screen": "public/assets/projects/phase-demo-steps.webp"
+    "metric": "Predicted drug effect confirmed in every tissue (amplitude −65%, 20 of 20)",
+    "screen": "public/assets/projects/pulse-map.webp"
   },
   {
     "id": "arteza",
     "title": "Arteza",
     "tagline": "An online gallery and shop for an original-art studio, with checkout on WhatsApp.",
-    "summary": "A React storefront and portfolio for the artist Upasna: 106 original paintings across five collections, online class booking, a six-question quiz that points a buyer to a collection, and a cart that ends in a WhatsApp conversation instead of a card form.",
+    "summary": "A React storefront and portfolio for the artist Upasna: 107 original paintings across five collections, online class booking, a six-question quiz that points a buyer to a collection, a journal, and a cart that ends in a WhatsApp conversation instead of a card form.",
     "context": "Client work",
     "role": "Design & build",
     "year": "2026",
@@ -188,12 +180,12 @@ const projects = [
     ],
     "glance": {
       "problem": "A working painter with a catalogue spread across Instagram posts and WhatsApp threads, and no single place a buyer could see the work.",
-      "built": "A React and Supabase storefront for 106 originals across five collections, with online class booking, and a cart that records the order and hands the buyer to WhatsApp — where the sales were already happening.",
+      "built": "A React and Supabase storefront for 107 originals across five collections, with online class booking, and a cart that records the order and hands the buyer to WhatsApp — where the sales were already happening.",
       "result": "A live site the studio sells from. Commercial figures belong to the client and are not mine to publish."
     },
     "nest": [
       ["The shop", "A live React and Supabase storefront the studio sells from."],
-      ["The catalogue", "106 original paintings across five collections."],
+      ["The catalogue", "107 original paintings across five collections."],
       ["The cart", "Records the order, then hands the buyer to WhatsApp, where the sales were already happening."],
       ["The order", "One row in Supabase, priced on the server, which takes nothing the browser says on trust."],
       ["One painting", "An original. There is only one of it, so it can only be sold once."]
@@ -222,7 +214,7 @@ const projects = [
     "repo": "https://github.com/akshayaa-403/Habita",
     "demo": "https://akshayaa-403.github.io/Habita/src/",
     "created": "2026-04-19",
-    "updated": "2026-11-19",
+    "updated": "2026-12-03",
     "tags": [
       ["Eisenhower Matrix", "https://en.wikipedia.org/wiki/Time_management"],
       ["Capacitor", "https://capacitorjs.com/docs"],
@@ -469,7 +461,7 @@ const projects = [
     "repo": "https://github.com/akshayaa-403/notes",
     "demo": "https://akshayaa-403.github.io/notes/",
     "created": "2026-09-09",
-    "updated": "2026-11-22",
+    "updated": "2026-11-30",
     "tags": [
       ["Progressive web app", "https://en.wikipedia.org/wiki/Progressive_web_app"],
       ["File System Access API", "https://developer.mozilla.org/en-US/docs/Web/API/File_System_API"]
