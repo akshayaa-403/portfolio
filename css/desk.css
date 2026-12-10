@@ -1020,8 +1020,17 @@
 }
 
 /* The card, taken out and held up to the screen (js/desk-objects.js). A
-   <dialog> on <body>, outside the desk, so it is never clipped by it. Paper
-   is pale in both themes, so its ink is the dark --paper-ink in both. */
+   <dialog> on <body>, outside the desk, so it is never clipped by it. Pale
+   paper by day; dark paper in the dark theme (owner's request, 2026-12-11),
+   with its own tokens so the desk's other paper (chip, turntable label)
+   stays pale. */
+:root[data-theme='dark'] .bizcard {
+  --paper: #1f1e1b;
+  --paper-ink: #ece8df;
+  --paper-ink-soft: #b7afa1;
+  --paper-rule: rgb(255 255 255 / 0.16);
+  --paper-hover: rgb(255 255 255 / 0.08);
+}
 .bizcard {
   inset: 0;
   margin: auto;
@@ -1100,7 +1109,8 @@
   letter-spacing: 0.04em;
   color: var(--paper-ink-soft);
 }
-/* No frame: the tree lying flat into the code is the hover cue. */
+/* No frame: the tree lying flat into the code is the hover cue. Its
+   ground is the card's own paper in both themes (owner's request, 2026-12-11). */
 .bizcard__qr:focus-visible { outline: 2px solid var(--biz-accent, var(--accent-deep)); outline-offset: 3px; }
 
 /* The tree (js/qr-tree.js draws it). Its season buttons sit under it,
@@ -1110,7 +1120,7 @@
 .qt__seasons { display: flex; gap: 4px; }
 .qt__seasons button {
   padding: 3px 8px;
-  border: 1px solid rgb(0 0 0 / 0.12);
+  border: 1px solid var(--paper-rule, rgb(0 0 0 / 0.12));
   border-radius: 999px;
   background: transparent;
   color: var(--paper-ink-soft);
@@ -1147,7 +1157,7 @@
   line-height: 1;
   cursor: pointer;
 }
-.bizcard__close:hover { background: rgb(0 0 0 / 0.06); }
+.bizcard__close:hover { background: var(--paper-hover, rgb(0 0 0 / 0.06)); }
 @media (prefers-reduced-motion: no-preference) {
   .bizcard[open] .bizcard__card { animation: bizcard-in 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.15); }
 }

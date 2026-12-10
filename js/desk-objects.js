@@ -46,10 +46,11 @@
     return dlg;
   }
   function show(dlg) {
-    // The card is pale paper in both themes, but --accent-deep goes pale at
-    // night; measure the day's colour against the paper itself instead.
+    // The card's paper is pale by day and dark at night (css/desk.css), and
+    // --accent-deep is tuned to the page; measure the day's colour against
+    // the card's own paper instead.
     var pal = window.portfolioPalette;
-    var paper = getComputedStyle(root).getPropertyValue('--paper').trim();
+    var paper = getComputedStyle(dlg).getPropertyValue('--paper').trim();
     if (pal && pal.against && paper) dlg.style.setProperty('--biz-accent', pal.against(1, 3, paper));
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   }
