@@ -15,26 +15,27 @@
 
   /* Each group: its hue (saturation and lightness are measured, below), and
      its skills as [full name, charm icon]. An icon is a key of ICONS below,
-     or failing that a short glyph stamped on the charm (TS, λ). On by
-     default: the group the roles on the résumé are for. */
+     or failing that a short glyph stamped on the charm (TS, BI). None is on
+     at first: the chain stays empty, with a hint, until a group is picked
+     (owner's request, 2026-12-10). */
   var SKILLS = [
     { name: 'Languages', hue: 212, items: [['Python', 'snake'], ['SQL', 'db'], ['TypeScript', 'TS'], ['JavaScript', '{ }']] },
-    { name: 'AI / LLM', hue: 275, on: true, items: [
+    { name: 'AI / LLM', hue: 275, items: [
       ['LLM agents', 'robot'], ['RAG', 'search'], ['Prompt engineering', 'prompt'], ['LLM benchmarking', 'gauge'],
-      ['Hugging Face Transformers', 'hug'], ['Bland AI', 'phone'],
+      ['Hugging Face Transformers (FLAN-T5, DistilGPT2)', 'hug'], ['Bland AI', 'phone'],
       ['Retell AI', 'mic'], ['PaddleOCR', 'scan'], ['Mistral OCR', 'wind']] },
-    { name: 'ML & Data', hue: 150, items: [
-      ['PyTorch', 'flame'], ['scikit-learn', 'scatter'], ['OpenCV', 'eye'], ['Pandas', 'grid'], ['NumPy', 'cube'],
-      ['Matplotlib', 'line'], ['Plotly', 'bars'], ['Streamlit', 'stream']] },
+    { name: 'ML, NLP & Data', hue: 150, items: [
+      ['PyTorch', 'flame'], ['OpenCV', 'eye'], ['Optical flow', 'flow'], ['scikit-learn', 'scatter'],
+      ['Sentiment analysis (VADER)', 'mood'], ['Pandas', 'grid'], ['NumPy', 'cube'],
+      ['Matplotlib', 'line'], ['Plotly', 'bars'], ['Streamlit', 'stream'], ['Power BI', 'BI']] },
     { name: 'Cloud & DevOps', hue: 28, items: [
-      ['AWS Lambda', 'λ'], ['SQS', 'queue'], ['DynamoDB', 'bolt'], ['Cognito', 'key'], ['Lex', 'bubble'],
-      ['Bedrock', 'rock'], ['Google Cloud', 'cloud'], ['Docker', 'boxes'], ['Git', 'branch'], ['Vercel', 'tri']] },
+      ['AWS', 'aws'], ['Google Cloud', 'cloud'], ['Docker', 'boxes'], ['Redis', 'stack'], ['Vercel', 'tri'],
+      ['GitHub Actions', 'play'], ['Git', 'branch']] },
     { name: 'Web', hue: 340, items: [
-      ['Next.js', 'N'], ['React', 'atom'], ['React Native', 'mobile'], ['Vite', 'diamond'], ['Tailwind', 'waves'],
-      ['Supabase', 'zap'], ['REST APIs', 'plug'], ['OAuth 2.0', 'lock']] },
+      ['Next.js', 'N'], ['React', 'atom'], ['React Native', 'mobile'], ['Leaflet', 'leaf'],
+      ['REST APIs', 'plug'], ['OAuth 2.0', 'lock']] },
     { name: 'Automation & Outreach', hue: 186, items: [
-      ['Google Maps Places API', 'pin'], ['Selenium', 'cursor'], ['BeautifulSoup', 'soup'], ['Instantly.ai', 'plane'],
-      ['Woodpecker', 'leaf'], ['Email deliverability (SPF, DKIM, DMARC)', 'mail']] },
+      ['Google Places API', 'pin'], ['BeautifulSoup', 'soup'], ['Email deliverability (SPF, DKIM, DMARC)', 'mail']] },
     // Not on the résumé's list; each is something one of its bullets did.
     { name: 'Beyond code', hue: 48, items: [
       ['Technical writing', 'pen'], ['Client delivery', 'gift'],
@@ -73,26 +74,21 @@
     line: 'M4 20h16M4 20V4M7 15l4-5 3 3 5-7',
     bars: 'M4 20h16M7 20v-6M11 20V8M15 20v-9M19 20V5',
     stream: 'M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0',
-    queue: 'M3 6h11v4H3zM3 14h11v4H3zM19 7v10M17 15l2 2 2-2',
-    bolt: 'M13 3L5 13h6l-1 8 8-10h-6z',
-    key: 'M8 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 12h9M17 12v3M20 12v2',
-    bubble: 'M4 5h16v10H10l-5 4v-4H4zM8 10h8',
-    rock: 'M3 19l5-8 3 4 3-7 7 11z',
+    flow: 'M4 7h7M9 5l2 2-2 2M4 17h7M9 15l2 2-2 2M13 12h7M18 10l2 2-2 2',
+    mood: 'M4 8h6M7 5v6M14 16h6',
+    aws: 'M4 13c4.5 3.5 11.5 3.5 16 0M17 12l3 1-1.2 3M7 9.5V5.5l2 3 2-3v4M13 9.5l1-4 1 2.5 1-2.5 1 4',
+    stack: 'M12 4l9 4-9 4-9-4zM3 12l9 4 9-4M3 16l9 4 9-4',
+    play: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M10 8.5v7l5.5-3.5z',
     cloud: 'M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z',
     boxes: 'M3 12h18v7H3zM5 8h4v4H5zM10 8h4v4h-4zM15 8h4v4h-4zM10 4h4v4h-4z',
     branch: 'M6 3v13M18 8a2.5 2.5 0 1 0 0-.01M6 19a2.5 2.5 0 1 0 0-.01M18 10.5c0 4-6 3.5-12 5.5',
     tri: 'M12 4l9 16H3z',
     atom: 'M12 11h.01M3 12c0-2.2 4-4 9-4s9 1.8 9 4-4 4-9 4-9-1.8-9-4zM7.5 4.2c1.9-1.1 5.7 1.4 8.2 5.8s2.9 8.6 1 9.8-5.7-1.4-8.2-5.8-2.9-8.6-1-9.8z',
     mobile: 'M7 3h10v18H7zM11 18h2M10 5h4',
-    diamond: 'M12 3l8 9-8 9-8-9zM8 12h8',
-    waves: 'M4 10c2-4 5-4 8 0s6 4 8 0M4 16c2-4 5-4 8 0s6 4 8 0',
-    zap: 'M14 2L6 13h5l-2 9 9-12h-6z',
     plug: 'M9 3v5M15 3v5M7 8h10v4a5 5 0 0 1-10 0zM12 17v4',
     lock: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3M12 15v2',
     pin: 'M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12zM12 6.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5',
-    cursor: 'M5 3l13 6-6 2-2 6zM13 13l6 6',
     soup: 'M3 11h18a9 9 0 0 1-18 0zM8 4c-1 1.5 1 2.5 0 4M12 4c-1 1.5 1 2.5 0 4M16 4c-1 1.5 1 2.5 0 4',
-    plane: 'M21 3L3 10l7 3 3 7zM10 13l11-10',
     leaf: 'M5 19c0-9 6-14 14-14 0 8-5 14-14 14zM5 19l8-8',
     mail: 'M3 6h18v12H3zM3 6l9 7 9-7',
     pen: 'M14 4l6 6L9 21H3v-6zM12 6l6 6',
@@ -119,8 +115,9 @@
               '<span class="bz__n">' + g.items.length + '</span></button></li>';
         }).join('') + '</ul>' +
         '<ul class="bz__chain" aria-label="Skills on the chain"></ul>' +
+        '<p class="bz__hint">The chain is bare. Pick a group above to hang its charms on it.</p>' +
       '</div>';
-    var chain = el.querySelector('.bz__chain');
+    var chain = el.querySelector('.bz__chain'), hint = el.querySelector('.bz__hint');
     var hung = {};          // skill name -> already on the chain, so only new ones swing in
 
     function draw() {
@@ -137,6 +134,7 @@
       });
       hung = now;
       chain.innerHTML = html;
+      hint.hidden = !!html;
     }
 
     el.querySelector('.bz__groups').addEventListener('click', function (e) {

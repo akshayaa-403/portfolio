@@ -154,6 +154,13 @@
   <symbol id="i-mail" viewBox="0 0 24 24">
     <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M3 6.5h18v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11Zm0 .5 9 6.5L21 7"/>
   </symbol>
+  <!-- Substack: Simple Icons (CC0). -->
+  <symbol id="i-substack" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/>
+  </symbol>
+  <symbol id="i-resume" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M14 3H7a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V7.5L14 3Zm0 0v4.5h4.5M9 12.5h6M9 16h6"/>
+  </symbol>
 </svg>
 
 <main id="main" tabindex="-1">
@@ -242,7 +249,7 @@
         <div class="phone" data-drag style="--x:19.468%; --y:82.484%; --w:8.5%; --z:7;">
           <button class="phone__btn" type="button" aria-expanded="false" aria-controls="airdrop"
                   aria-label="Phone: AirDrop from Akshayaa" data-cue="AirDrop from Akshayaa">
-            <img src="public/assets/desk/phone.webp" alt="" width="700" height="206" decoding="async">
+            <img src="public/assets/desk/phone.webp" alt="" width="725" height="225" decoding="async">
           </button>
           <div class="airdrop" id="airdrop" hidden>
             <p class="airdrop__title">AirDrop</p>
@@ -380,7 +387,7 @@
           </div>
         <!-- END generated:project-list -->
       </div>
-      <p class="rm-more"><a href="projects.html">View more projects</a></p>
+      <p class="rm-more"><a class="btn" href="projects.html">View more projects</a></p>
     </div>
   </section>
 
@@ -422,9 +429,9 @@
           <div class="xp__more" id="xp-sygnius">
             <div class="xp__more-in">
               <ul class="xp__lines">
-              <li>Built a Python lead pipeline on Google Places, Selenium and BeautifulSoup: 600+ qualified leads.</li>
-              <li>Deployed Bland AI and Retell AI voice agents with live transfer; re-tuning their tone lifted transfers by 12%.</li>
-              <li>Set up SPF, DKIM and DMARC for the email campaigns.</li>
+              <li>Wrote a configurable Python lead pipeline: Google Places finds the businesses, Selenium and BeautifulSoup scrape their sites for the contacts the listings leave out. 600+ qualified leads.</li>
+              <li>Deployed Bland AI and Retell AI voice agents with voicemail detection and live transfer; re-tuning their tone lifted transfers by 12%, on a 65% answer rate.</li>
+              <li>Set up SPF, DKIM, DMARC and domain warm-up for client email campaigns.</li>
               </ul>
               <a class="xp__case" href="work/outbound-pipeline.html">Outbound Sales Pipeline case study</a>
             </div>
@@ -439,9 +446,9 @@
           <div class="xp__more" id="xp-artenos">
             <div class="xp__more-in">
               <ul class="xp__lines">
-              <li>Rebuilt in public, on invented data, as Ask the CRM: plain-English sales questions become read-only SQL.</li>
-              <li>Scored five prompt versions on 155 questions against a test split frozen in advance.</li>
-              <li>Its number checker caught all 84 planted wrong numbers, with no false alarms.</li>
+              <li>Designed CRM dashboards in Python and Matplotlib that became the sales team’s daily reporting, cutting decision time by about 25% (the team’s estimate).</li>
+              <li>Ran LLM benchmarking and iterative prompt testing, raising measured response accuracy.</li>
+              <li>Shipped internal tools in React Native, Next.js and TypeScript over Python REST APIs; the web apps run on Vercel.</li>
               </ul>
               <a class="xp__case" href="work/ask-the-crm.html">Ask the CRM case study</a>
             </div>
@@ -456,9 +463,9 @@
           <div class="xp__more" id="xp-innovyq">
             <div class="xp__more-in">
               <ul class="xp__lines">
-              <li>Built Project IVY’s escalation ladder on AWS: Lex, then a knowledge base, then a language model, then a person.</li>
-              <li>Wrote the knowledge base and its matcher over 330 exported intents.</li>
-              <li>Benchmarked four OCR engines on ticket screenshots.</li>
+              <li>Set up the first two tiers of Project IVY, a Slack support agent on AWS that escalates from FAQ answers to company documents, a language model, then a person.</li>
+              <li>Turned the company’s Excel FAQ sheet into 21 Amazon Lex V2 intents, and built the frontend of the onboarding portal where companies connect their documents.</li>
+              <li>Benchmarked four OCR engines on ticket screenshots: Mistral OCR was the most accurate, but PaddleOCR (98.9%) shipped because it runs inside AWS Lambda.</li>
               </ul>
               <a class="xp__case" href="work/ivy-slack-agent.html">Project IVY case study</a>
             </div>
@@ -558,8 +565,7 @@
 
       <div class="outside__part" id="readings">
         <h3 class="outside__h reveal" id="readings-h">Readings</h3>
-        <p class="readings__intro reveal">What I'm reading. Pick a spine to take it off the shelf.
-          <span class="readings__asof" data-readings-asof></span></p>
+        <p class="readings__intro reveal">What I'm reading. Pick a spine to take it off the shelf.</p>
         <div class="readings" id="readings-list">
           <noscript>
             <p>The reading list needs JavaScript to lay out.</p>
@@ -592,7 +598,7 @@
     </div>
     <div class="site-footer__base">
       <p>© <span data-year>2026</span> Akshayaa Kashyap. Plain HTML, CSS and JavaScript, on GitHub Pages.</p>
-      <a class="site-footer__up" href="#">Back to top ↑</a>
+      <a class="site-footer__up" href="#">Back to top <svg class="plane" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.5 2.5 2.5 10l7 2.6 2.6 7.4 9.4-17.5ZM9.5 12.6 21.5 2.5"/></svg></a>
     </div>
   </div>
 </footer>
@@ -608,6 +614,7 @@
 <!-- Must load before script.js: it injects .reveal elements, and script.js
      registers the reveal observer over whatever is in the DOM at that point. -->
 <script src="js/hobby-data.js" defer></script>
+<script src="js/hobby-dims.js" defer></script>
 <script src="js/readings-data.js" defer></script>
 <script src="js/hobbies.js" defer></script>
 <!-- Desk mode's objects: after project-, hobby- and readings-data.js, which

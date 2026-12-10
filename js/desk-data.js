@@ -33,13 +33,19 @@ var deskData = {
     fallback: '<rect x="8" y="11" width="32" height="24" rx="3"/><path d="M18 41h12"/>'
   },
 
+  /* Projects with a demo loop in public/assets/demos/<id>.mp4 (+ .webp
+     poster), played in the laptop's project window; the rest show their
+     screenshot. Add an id here when its video is added. */
+  demos: ['quantamental-screener', 'arteza', 'habita', 'phase-contrast-denoising'],
+
   /* The business card, shown on the page when taken. Every field is
-     already on the page. */
+     already on the page. Each url's icon is the index.html sprite symbol
+     named after its site (#i-github, #i-linkedin, #i-substack). */
   card: {
     name: 'Akshayaa Kashyap',
     role: 'AI engineer',
     email: 'akshayaakashyap5@gmail.com',
-    urls: ['https://github.com/akshayaa-403', 'https://linkedin.com/in/akshayaa-kashyap'],
+    urls: ['https://github.com/akshayaa-403', 'https://linkedin.com/in/akshayaa-kashyap', 'https://akshayaakashyap.substack.com'],
     resume: 'public/assets/resume.pdf'
   },
 

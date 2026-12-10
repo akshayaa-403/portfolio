@@ -25,11 +25,15 @@
 
   function thumb(id, i, n, caption) {
     var base = 'public/assets/hobbies/' + id + '-' + (i + 1);
-    // The 600px variant; artwork-2 has none, so fall back to the full file.
+    // The 600px variant exists only for sources wider than 660px
+    // (tools/build-image-variants.py, the same rule as js/hobby-page.js);
+    // narrower ones (artwork-2, artwork-5) use the full file.
+    var dim = typeof HOBBY_DIMS !== 'undefined' ? HOBBY_DIMS[id + '-' + (i + 1) + '.webp'] : null;
+    var src = base + (dim && dim[0] > 660 ? '-600' : '') + '.webp';
     return '<button class="hob-orb" type="button" style="--a:' + (360 / n * i - 90).toFixed(1) + 'deg"' +
         ' data-g="' + esc(id) + '" data-i="' + (i + 1) + '" data-c="' + esc(caption) + '"' +
         ' aria-label="' + esc(caption) + '">' +
-      '<img src="' + base + '-600.webp" data-full="' + base + '.webp" alt="" loading="lazy" decoding="async">' +
+      '<img src="' + src + '" data-full="' + base + '.webp" alt="" loading="lazy" decoding="async">' +
     '</button>';
   }
 

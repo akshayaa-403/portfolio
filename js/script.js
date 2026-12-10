@@ -53,9 +53,6 @@
     var host = document.getElementById('readings-list');
     if (!host) return;
 
-    var asOf = document.querySelector('[data-readings-asof]');
-    if (asOf && readings.asOf) asOf.textContent = 'Updated ' + readings.asOf;
-
     // The book being read now (`current`) stands last, face out.
     var books = [], now = [];
     readings.groups.forEach(function (g) {

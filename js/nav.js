@@ -1,4 +1,5 @@
-/* The header, shared by every page. Three jobs, all of them the bar's own:
+/* The header, shared by every page. Three jobs, all of them the bar's own,
+   and a fourth for the footer (4, the paper plane):
 
    1. the narrow-screen panel. The links leave the bar below 899.98px, which is
       the same breakpoint the CSS moves them at. Without this the panel has
@@ -138,9 +139,38 @@
     tick();
   }
 
+  /* 4. Back to top: the footer's paper plane flies up the page ahead of the
+     scroll (owner's pick, 2026-12-10). A copy flies; the one in the footer
+     hides until it lands. Under reduced motion it is a plain jump. */
+  function initPlane() {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('.site-footer__up');
+      if (!a) return;
+      e.preventDefault();
+      var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var plane = a.querySelector('.plane');
+      if (plane && !calm) {
+        var r = plane.getBoundingClientRect(), fly = plane.cloneNode(true);
+        fly.classList.add('plane--fly');
+        fly.style.left = r.left + 'px';
+        fly.style.top = r.top + 'px';
+        document.body.appendChild(fly);
+        plane.style.visibility = 'hidden';
+        fly.addEventListener('animationend', function () {
+          fly.remove();
+          plane.style.visibility = '';
+        });
+      }
+      window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+      var main = document.getElementById('main');
+      if (main) main.focus({ preventScroll: true });
+    });
+  }
+
   window.onReady(function () {
     init();
     initReveal();
     initClock();
+    initPlane();
   });
 })();

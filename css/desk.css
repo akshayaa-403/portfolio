@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    Desk mode: the home page's hero.
 
    A desk under the name: a lamp that switches the theme, a record player
@@ -340,6 +340,70 @@
 /* The terminal open: the list steps off the screen. */
 .stage.is-term .screen { visibility: hidden; }
 
+/* --- A project's window on the laptop (js/desk-objects.js initProjectWindow) ------
+   Over the desktop, inside the glass: a title bar, the demo loop on the
+   left, the line, the result and the way on at the right. Desk only, from
+   900px; sized in --k like the shortcuts. */
+.lwin { display: none; }
+@media (min-width: 900px) {
+  [data-mode='desk'] .lwin:not([hidden]) {
+    position: absolute;
+    inset: 7% 4.5% 13%;
+    z-index: 12;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: calc(9 * var(--k));
+    background: var(--surface);
+    color: var(--ink-body);
+    box-shadow: 0 calc(10 * var(--k)) calc(28 * var(--k)) rgb(0 0 0 / 0.28);
+    font-size: calc(11.5 * var(--k));
+    pointer-events: auto;
+  }
+  [data-mode='desk'] .hero__work.is-win .screen { visibility: hidden; }
+}
+.lwin__bar {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--k));
+  padding: calc(5 * var(--k)) calc(6 * var(--k)) calc(5 * var(--k)) calc(10 * var(--k));
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--ink) 5%, var(--surface));
+}
+.lwin__dots { display: flex; gap: calc(5 * var(--k)); }
+.lwin__dots i { width: calc(9 * var(--k)); height: calc(9 * var(--k)); border-radius: 50%; background: #ff5f57; }
+.lwin__dots i + i { background: #febc2e; }
+.lwin__dots i + i + i { background: #28c840; }
+.lwin__t { flex: 1; margin: 0; font: 600 calc(11.5 * var(--k))/1.2 var(--font-mono); text-align: center; outline: none; }
+.lwin__x {
+  width: calc(22 * var(--k));
+  height: calc(22 * var(--k));
+  padding: 0;
+  border: 0;
+  border-radius: calc(5 * var(--k));
+  background: none;
+  color: var(--ink);
+  font-size: calc(16 * var(--k));
+  line-height: 1;
+  cursor: pointer;
+}
+.lwin__x:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.lwin__x:focus-visible, .lwin__acts a:focus-visible { outline: calc(2 * var(--k)) solid var(--accent); outline-offset: 1px; }
+.lwin__body { flex: 1; display: grid; grid-template-columns: 1.55fr 1fr; min-height: 0; }
+.lwin__media { min-height: 0; background: color-mix(in srgb, var(--ink) 6%, var(--surface)); }
+.lwin__media :is(video, img) { display: block; width: 100%; height: 100%; object-fit: contain; }
+.lwin__text { display: flex; flex-direction: column; gap: calc(8 * var(--k)); padding: calc(12 * var(--k)); overflow: auto; }
+.lwin__text p { margin: 0; }
+.lwin__tag { font-family: var(--font-serif, Georgia, serif); font-size: calc(13 * var(--k)); line-height: 1.35; color: var(--ink); }
+.lwin__metric { font-size: calc(11 * var(--k)); line-height: 1.4; color: var(--ink-soft); }
+.lwin__acts { display: flex; flex-direction: column; gap: calc(6 * var(--k)); margin-top: auto !important; font: 500 calc(11 * var(--k))/1.3 var(--font-mono); }
+.lwin__acts a { color: var(--link); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-mode='desk'] .lwin:not([hidden]) { animation: lwin-in 0.22s var(--ease); }
+}
+@keyframes lwin-in { from { opacity: 0; scale: 0.94; } }
+
 /* --- The terminal (js/desk-objects.js) ------------------------------------
    On the laptop's screen (.hero__work). Sizes are divided by --lap-s so the
    type lands at 11px whatever the laptop's scale. */
@@ -555,13 +619,13 @@
 .tt:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
 
 /* --- The phone ---------------------------------------------------------------
-   public/assets/desk/phone.webp: "Smartphone with blank screen on wood" by
-   Vojtech Bruzek, Unsplash License,
-   https://unsplash.com/photos/J82GxqnwKSs . Shot from straight above; cut
-   out with OpenCV, turned 68 degrees as a phone put down by hand lies, then
-   laid back in perspective (far edge 8% narrower each side, depth
-   foreshortened to 36%) so it lies flat on the desk as the laptop stands
-   on it. Its own lit screen is the cue to press it. */
+   public/assets/desk/phone.webp: "Smartphone on table in train" by Darya
+   Grey_Owl, Pexels License,
+   https://www.pexels.com/photo/smartphone-on-table-in-train-18492235/ .
+   Shot from a low angle, so it already lies as the desk is seen; cut out
+   with OpenCV GrabCut, its cast shadow trimmed off along a line one case
+   thickness below the screen (owner's pick, 2026-12-10). The sky in its
+   screen is the cue to press it. */
 .phone__btn {
   display: block;
   width: 100%;
@@ -570,12 +634,11 @@
   background: none;
   cursor: pointer;
 }
-/* The first shadow is the phone's own edge, seen from the front. */
 .phone__btn img {
   display: block;
   width: 100%;
   height: auto;
-  filter: var(--prop-filter, ) drop-shadow(0 1.5px 0 #17181a) drop-shadow(0 3px 3px var(--prop-shadow));
+  filter: var(--prop-filter, ) drop-shadow(0 3px 3px var(--prop-shadow));
   -webkit-user-drag: none;
 }
 .phone__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
@@ -751,16 +814,23 @@
 .desk.is-shut .curtain { width: 51%; }
 
 /* The daylight the window lets in: a soft slant of light across the wall and
-   down onto the desk. Not at night, and not with the curtains drawn. */
+   down onto the desk. Not at night, and not with the curtains drawn. The
+   clip sits on ::before so the parent's blur softens its edges (a filter on
+   the clipped element itself runs before the clip and leaves a hard line). */
 .desk__beam {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
+  mix-blend-mode: soft-light;
+  filter: blur(28px);
+}
+.desk__beam::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: linear-gradient(118deg, transparent 6%, var(--beam) 16%, var(--beam) 30%, transparent 52%);
   clip-path: polygon(5% 6%, 20.5% 6%, 62% 100%, 24% 100%);
-  mix-blend-mode: soft-light;
-  filter: blur(14px);
 }
 .desk.is-shut .desk__beam { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
@@ -816,9 +886,7 @@
 }
 /* The photographed drink, sized in real centimetres by js/desk-objects.js
    (--dw), with steam or condensation over it. The photograph is a button:
-   pressed, the drink's ingredients float up out of the cup and settle on an
-   arc over it (--tx/--ty from js/desk-objects.js), each with a small mark
-   in its own colour and its name in handwriting. */
+   pressed, the drink's ingredients show on a card beside it. */
 .mug { width: var(--dw, var(--w)); }
 .mug__btn {
   position: relative;
@@ -831,61 +899,36 @@
 }
 .mug__btn > svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 3px 3px var(--prop-shadow)); }
 .mug__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+/* The ingredients: a ruled index card beside the glass, each line a small
+   cut-out and the name in handwriting (owner's pick, 2026-12-10). */
 .ings {
   position: absolute;
-  left: 50%;
-  top: 8%;
-  width: 0;
-  height: 0;
+  left: 108%;
+  top: -34%;
+  width: max-content;
+  min-width: 8.5em;
   margin: 0;
-  padding: 0;
+  padding: 0.35em 0.9em 0.5em;
   list-style: none;
   font-family: var(--font-script);
-  font-size: 19px;
-  line-height: 1;
-  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.6em;
+  color: var(--paper-ink);
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 calc(1.6em - 1px), rgb(90 130 180 / 0.35) calc(1.6em - 1px) 1.6em) 0 0.35em / 100% calc(100% - 0.85em) no-repeat,
+    var(--paper);
+  box-shadow: 0 6px 14px -6px var(--prop-shadow), 0 1px 2px var(--prop-shadow);
+  rotate: -2deg;
   pointer-events: none;
-}
-.ings li {
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-  translate: -50% -50%;
-  scale: 0.4;
   opacity: 0;
   visibility: hidden;
-  /* A halo of the wall's own colour, so the name reads over leaf shadow,
-     wood or the window alike. */
-  text-shadow: 0 0 3px var(--bg), 0 0 6px var(--bg), 0 0 10px var(--bg);
 }
-/* Each ingredient's cut-out picture, beside its name. */
-.ings img {
-  flex: none;
-  width: auto;
-  height: 46px;
-  max-width: 60px;
-  object-fit: contain;
-  filter: drop-shadow(0 2px 2px var(--prop-shadow));
-}
-.mug.is-open .ings li {
-  translate: calc(-50% + var(--tx)) calc(-50% + var(--ty));
-  scale: 1;
-  opacity: 1;
-  visibility: visible;
-}
+.mug.is-open .ings { opacity: 1; visibility: visible; }
+.ings li { display: flex; align-items: center; gap: 5px; height: 1.6em; white-space: nowrap; }
+.ings img { flex: none; width: 1.4em; height: 1.2em; object-fit: contain; }
 @media (prefers-reduced-motion: no-preference) {
-  .ings li {
-    transition: translate 0.5s ease-in var(--d, 0ms), scale 0.5s ease-in var(--d, 0ms),
-                opacity 0.35s ease-in var(--d, 0ms), visibility 0s linear calc(var(--d, 0ms) + 0.5s);
-  }
-  .mug.is-open .ings li {
-    transition: translate 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.1) var(--d, 0ms), scale 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.1) var(--d, 0ms),
-                opacity 0.5s ease-out var(--d, 0ms), visibility 0s linear var(--d, 0ms);
-  }
+  .ings { transition: opacity 0.3s ease, visibility 0s linear 0.3s, translate 0.3s ease; translate: 0 6px; }
+  .mug.is-open .ings { transition: opacity 0.3s ease, translate 0.3s ease; translate: 0 0; }
 }
 .drink__img {
   display: block;
@@ -1080,6 +1123,7 @@
 .qt__seasons button[aria-pressed='true'] { border-color: var(--biz-accent, var(--accent-deep)); color: var(--paper-ink); }
 .qt__seasons button:hover { color: var(--paper-ink); }
 .qt__seasons button:focus-visible { outline: 2px solid var(--biz-accent, var(--accent-deep)); outline-offset: 2px; }
+.bizcard__ico { display: inline-block; width: 13px; height: 13px; margin-right: 7px; vertical-align: -2px; }
 .bizcard__lines a {
   color: var(--paper-ink, #24211c);
   text-decoration: underline;

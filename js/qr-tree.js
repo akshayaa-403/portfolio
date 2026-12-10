@@ -11,8 +11,8 @@
 
    Four seasons. The card's buttons switch them; it opens on the viewer's own
    season (today's month, flipped for a southern-hemisphere time zone).
-   Spring's blossom is a colour from the day's Wada combination, never a
-   green; winter is snow on bare boughs with snowfall. The card is pale paper
+   Spring is a green crown flowering in the day's first Wada colour (the
+   next one if that is a green); winter is snow on bare boughs with snowfall. The card is pale paper
    in both themes, so these colours are fixed; every flat-code colour clears
    3:1 on that paper.
 
@@ -24,7 +24,10 @@
      4 floor and slab        5 grass              6 trunk and branches
      7 crown                 8 litter and drifts  9 falling leaves and petals
      10 rain                 11 snowfall          12 camera and swing
-     13 flat code            14 frame loop and API */
+     13 flat code            14 frame loop and API
+     15 garden life: spring's gusts, bloom and butterfly; summer's wind,
+        bee, and dappled sun by day or fireflies by night (all only while
+        the tree is live and standing) */
 (function () {
   'use strict';
 
@@ -40,7 +43,7 @@
   var FLAT_LIGHT = [['#efece5', 30], ['#edeae3', 25], ['#ebe7df', 20], ['#e9e5dd', 12], ['#e6e2d9', 8], ['#e3dfd5', 5]];
   var SEASONS = {
     spring: {
-      leaves: null, leafCode: null,           // from blossom(), per visit
+      leaves: null, petals: null, leafCode: null,   // from blossom(), per visit
       grassCode: [['#5ba235', 30], ['#4ca42b', 28], ['#8f904c', 22], ['#6d9336', 20]],
       floor: ['#efece6', '#d8d3c6', '#dcd5cb', '#c4bcab'],   // light, dark; then each under the trunk
       blade: { base: '#68d126', body: ['#87e53e', '#99df4e'], light: '#b2e660', tip: '#d3f29b',
@@ -54,7 +57,9 @@
       floor: ['#ece6db', '#d9d3c7', '#d4ccbc', '#c1b9a7'],
       blade: { base: '#2cb005', body: ['#46ca06', '#59cd08'], light: '#67d90d', tip: '#a2df1a',
                acc: [[0.08, ['#75ab3b', '#94b45a', '#b4be72']], [0.02, ['#c99a88', '#ddaf9d', '#e8c4b6']]] },
-      kind: 'leaf', fallN: 2, litterN: 10, back: '#1f4a14'
+      kind: 'leaf', fallN: 2, litterN: 10, back: '#1f4a14',
+      // Section 15's summer life: the sun's dapple, the bee, the fireflies.
+      sun: '#ffe9a3', bee: ['#e9b21f', '#2b2118', '#eef4f8'], fly: ['#a6c20c', '#cfe63c']
     },
     autumn: {
       leaves: [['#f5d870', '#eebd5e'], ['#f3cc6e', '#ebb05f'], ['#f4b46e', '#ec965c'], ['#f3ab70', '#e5845a']],
@@ -114,9 +119,11 @@
     return ys[ys.length - 1];
   }
 
-  // Spring: one of today's three Wada colours that is not a green, at random.
-  // Blossom is a pale tint of it (stronger at the heart); the flat code takes
-  // three shades of the colour itself, each stepped to clear 3:1.
+  // Spring: a green crown flowering in today's first Wada colour (owner's
+  // request, 2026-12-10), or the next one along if the first is a green
+  // and would vanish into the leaves. Blossom is a pale tint of it
+  // (stronger at the heart); the flat code takes three shades of the colour
+  // itself, each stepped to clear 3:1.
   function blossom() {
     var P = window.portfolioPalette, trio = P ? P.trio() : [], ok = [];
     trio.forEach(function (c, i) {
@@ -127,10 +134,11 @@
     });
     if (!ok.length) return { c: '#e07aa8', leaves: [['#f6dce8', '#f3a3cc'], ['#f3e2ea', '#f4b2d6'], ['#f0d1e5', '#f29fc9'], ['#efdde6', '#f6c1db']],
                              code: [['#c77391', 35], ['#bc587f', 35], ['#a84a70', 30]] };
-    var i = ok[Math.floor(Math.random() * ok.length)], c = trio[i];
+    var i = ok[0], c = trio[i];
     // The theme colour itself at the petal's edge, a lighter heart: crimson
     // blossom reads crimson, not icqr's pink.
-    return { c: c, leaves: [0, 0.33, 0.66, 1].map(function (t) { return [mix(c, '#ffffff', 0.4 + 0.15 * t), mix(c, '#ffffff', 0.04 + 0.12 * t)]; }),
+    // Kept strong (little white) so the flowers stand out from the green leaves.
+    return { c: c, leaves: [0, 0.33, 0.66, 1].map(function (t) { return [mix(c, '#ffffff', 0.12 + 0.12 * t), mix(c, '#000000', 0.08 - 0.06 * t)]; }),
              code: [[P.against(i, 3, PAPER), 40], [P.against(i, 3.6, PAPER), 30], [P.against(i, 4.4, PAPER), 30]] };
   }
 
@@ -188,6 +196,12 @@
         g.fillStyle = gr;
       }
       g.fill();
+    } else if (kind === 'glow') {     // a firefly or a patch of sun: a solid heart (base) in a fading halo (edge)
+      var hc = rgb(base), he = rgb(edge);
+      gr = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+      gr.addColorStop(0, 'rgba(' + hc + ',1)'); gr.addColorStop(0.16, 'rgba(' + hc + ',1)');
+      gr.addColorStop(0.3, 'rgba(' + he + ',0.6)'); gr.addColorStop(1, 'rgba(' + he + ',0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill();
     } else if (kind === 'flake') {    // a soft, faintly cool dot: white alone would vanish on the paper
       gr = g.createRadialGradient(0, 0, 0, 0, 0, 1);
       gr.addColorStop(0, 'rgba(226,233,243,1)'); gr.addColorStop(base ? 0.3 : 0.5, 'rgba(200,213,230,0.95)');
@@ -586,7 +600,8 @@
     })();
 
     function leafSprite(l) {
-      if (sea.kind === 'flower') return l.acc ? sprite('leaf', '#c6e4b1', '#9ada51') : sprite('flower', sea.leaves[l.c][0], sea.leaves[l.c][1]);
+      // Spring: about a third of the crown's slots hold a cluster of blossom, the rest fresh leaves.
+      if (sea.kind === 'flower' && l.o < 0.35) return sprite('flower', sea.petals[l.c][0], sea.petals[l.c][1]);
       var pr = sea.leaves[l.c % sea.leaves.length];
       return sprite('leaf', pr[0], pr[1]);
     }
@@ -605,7 +620,9 @@
       var s1 = smooth(0.15, 0.6, u), fl = live ? 1 - s1 : 0, yaw, tilt;
       if (sea.kind === 'snow' && l.top) { yaw = l.psi; tilt = (-8 + 16 * l.r1) * DEG; }
       else { yaw = (45 + (l.psi / TAU - 0.5) * 60) * DEG; tilt = (65 + 65 * l.r1) * DEG; }
-      var psi = (yaw + fl * 0.12 * Math.sin(2.6 * clock + l.p)) * (1 - s1), tau = (tilt + fl * 0.08 * Math.sin(3.1 * clock + l.p)) * (1 - s1);
+      var e = fl * (l.e || 0);           // summer's wind wave passing (section 15)
+      var psi = (yaw + fl * 0.12 * Math.sin(2.6 * clock + l.p) + 0.5 * e) * (1 - s1),
+          tau = (tilt + fl * 0.08 * Math.sin(3.1 * clock + l.p) + 0.7 * e) * (1 - s1);
       var a = 1 - smooth(0.6, 0.85, u);
       if (a <= 0) return;
       ctx.globalAlpha = baseAlpha * a * (sea.kind === 'snow' ? 1 : 0.92);
@@ -614,8 +631,14 @@
         plane(sprite('cshadow'), l.sx, l.sy + 0.12 * cam.S, cps, sps, ct, st, sz * 1.1);
         plane(sprite('cushion'), l.sx, l.sy, cps, sps, ct, st, sz * 1.1);
       } else {
-        plane(sea.kind === 'snow' ? sprite('leaf', '#c49a6a', '#9a6b45') : leafSprite(l), l.sx, l.sy, cps, sps, ct, st,
-              sz * (l.acc && sea.kind === 'flower' ? 0.6 : sea.kind === 'snow' ? 0.7 : 1));
+        var img = sea.kind === 'snow' ? sprite('leaf', '#c49a6a', '#9a6b45') : leafSprite(l), k = 1;
+        if (sea.kind === 'snow') k = 0.7;
+        else if (sea.kind === 'flower' && l.o < 0.35) k = opening(l);          // spring's blossom opening
+        else if (e > 0.45) {                                                    // flipped by the wind: its paler back
+          var pr = sea.leaves[l.c % sea.leaves.length];
+          img = sprite('leaf', mix(pr[0], '#ffffff', 0.35), mix(pr[1], '#ffffff', 0.3));
+        }
+        plane(img, l.sx, l.sy, cps, sps, ct, st, sz * k);
       }
     }
     // The settle: columns of stacked tiles rise under the converging leaves,
@@ -679,7 +702,7 @@
         var l = litter[q];
         P(l.x, l.y, 0.01, q0);
         ctx.globalAlpha = baseAlpha * a * (sea.kind === 'flower' ? l.a : 1);
-        var spr = sea.kind === 'flower' ? sprite('bloom', sea.leaves[l.c][0], sea.leaves[l.c][1], '#f3e2a0') : leafSprite(l);
+        var spr = sea.kind === 'flower' ? sprite('bloom', sea.petals[l.c][0], sea.petals[l.c][1], '#f3e2a0') : leafSprite(l);
         plane(spr, q0.sx, q0.sy, Math.cos(l.r), Math.sin(l.r), 1, 0, sea.kind === 'flower' ? l.fl * 0.55 : l.s * 0.62);
       }
       if (sea.winter) {
@@ -703,7 +726,7 @@
     // another lets go of the crown. Petals are lighter: shorter, quicker
     // swings, slower down, more tumbling.
     var fallers = [], GUST = [0.75, 0.55];
-    function gust() { return 0.3 + 0.2 * Math.sin(0.31 * clock) + 0.1 * Math.sin(0.87 * clock + 1.3); }
+    function gust() { return 0.3 + 0.2 * Math.sin(0.31 * clock) + 0.1 * Math.sin(0.87 * clock + 1.3) + 2.4 * blow; }
     function spawn(f, fresh) {
       var src = leaves[Math.floor(Math.random() * leaves.length)];
       for (var tries = 0; tries < 8 && src.hollow; tries++) src = leaves[Math.floor(Math.random() * leaves.length)];
@@ -719,21 +742,26 @@
       f.r = Math.random() * TAU; f.spin = (Math.random() - 0.5) * (petal ? 1.2 : 0.6);
       f.flip = 0; f.flipP = petal ? 0.18 : 0.07;                      // tumbles per second
       f.c = Math.floor(Math.random() * 4);
+      f.up = 0;
       return f;
     }
+    // A gust's own petals (section 15) are `once`: they wait out their
+    // stagger, lift, ride the gust, land, and are gone.
     function fall(f, dt) {
       f.age += dt;
-      if (f.land > 0) { f.land -= dt; if (f.land <= 0) spawn(f); return; }
+      if (f.age < 0) return;
+      if (f.land > 0) { f.land -= dt; if (f.land <= 0) { if (f.once) f.dead = true; else spawn(f); } return; }
       f.psi += f.w * dt;
       var c = Math.cos(f.psi);
       f.z -= f.v0 * (0.12 + 1.25 * c * c) * dt;                       // fast through the bottom, hanging at the ends
+      f.z += f.up * dt; f.up *= Math.exp(-1.6 * dt);
       f.D += gust() * dt * k33;
       f.r += f.spin * dt;
       if (f.flip > 0) f.flip = Math.max(0, f.flip - dt / 0.7);
       else if (Math.random() < f.flipP * dt) f.flip = 1;
       var xy = fpos(f);
       if (f.z <= 0.02) { f.z = 0; f.land = 3 + 2 * Math.random(); }
-      else if (xy[0] < -1 || xy[1] < -1 || xy[0] > n + 1 || xy[1] > n + 1) spawn(f);
+      else if (xy[0] < -1 || xy[1] < -1 || xy[0] > n + 1 || xy[1] > n + 1) { if (f.once) f.dead = true; else spawn(f); }
     }
     function fpos(f) {
       var s = f.A * Math.sin(f.psi);
@@ -746,7 +774,7 @@
       // Bank into the swing (narrows the leaf), plus a whole turn while tumbling.
       var q = Math.cos(0.85 * Math.sin(f.psi)) * Math.cos(f.flip * Math.PI * 2), back = q < 0, img;
       if (petal) {
-        var pr = sea.leaves[f.c];
+        var pr = sea.petals[f.c];
         img = back ? sprite('bloom', mix(sea.deep, '#ffffff', 0.25), sea.deep, '#ddd8a6') : sprite('bloom', pr[0], pr[1], '#ddd8a6');
       } else {
         var lp = sea.leaves[f.c % sea.leaves.length];
@@ -882,6 +910,177 @@
       ctx.globalAlpha = 1;
     }
 
+    /* ================= 15. garden life ================= */
+    // Owner's picks, 2026-12-10. All of it runs only while the tree is live
+    // (never under reduced motion) and fades as the camera swings down.
+    // Spring: every 6-9 s a gust (`blow`, 0 to 1 and back over 2.5 s) lifts
+    // a flurry of extra petals off the crown and leans it, and the crown
+    // springs back and settles; the blossom opens from bud when the card
+    // appears; a butterfly in the blossom colour loops the crown and now and
+    // then lands on a flower. Summer: a wave of wind runs across the crown
+    // every few seconds, flipping the leaves it passes to their paler backs;
+    // a bee zigzags between the grass and the crown, pausing at each; by
+    // day patches of sun drift over the garden, at night (the page's
+    // data-time) fireflies rise from the grass instead.
+    var root = document.documentElement;
+    var blow = 0, blowAge = 9, gustIn = 3, lean = 0, leanV = 0, bloomAge = 99, waveAge = 9, waveIn = 2;
+    var critters = [], glows = [], spots = [];
+    // Flowers and leaves on the side facing the viewer, for landing on.
+    var blooms = leaves.filter(function (l) { return l.o < 0.35 && !l.hollow && l.col.front; });
+    var perches = leaves.filter(function (l) { return !l.hollow && l.col.front && l.z < 20 * k33; });
+    function R(a, b) { return a + (b - a) * Math.random(); }   // not rnd(): the tree's seeded shape stays put
+    function night() { return root.getAttribute('data-time') === 'night'; }
+    function fadeOf(u) { return 1 - smooth(0.3, 0.7, u); }
+
+    function life() {          // a new season
+      critters = []; glows = []; spots = [];
+      blow = lean = leanV = 0; blowAge = waveAge = 9; gustIn = R(3, 5); waveIn = R(1, 3); bloomAge = 0;
+      if (seaName === 'spring' && blooms.length) critters.push(next({ t: 'b', x: mid + 15 * K, y: mid, z: 20 * k33, ang: 0, ph: 0 }));
+      if (seaName === 'summer') {
+        if (perches.length) critters.push(next({ t: 'e', x: mid, y: n, z: K, ph: 0, grass: false }));
+        for (var q = 0; q < 10; q++) glows.push(newGlow({ t: 'y' }, true));
+        for (q = 0; q < 9; q++) {
+          var up = q >= 5;   // four patches in the crown, five on the floor
+          spots.push({ x: up ? mid + R(-8, 8) * K : R(1, n - 1), y: up ? mid + R(-8, 8) * K : R(1, n - 1), z: up ? R(13, 26) * k33 : 0,
+                       r: R(1.8, 3.2) * K, ph: R(0, TAU), w: R(0.1, 0.2) });
+        }
+      }
+    }
+    // A flower's size as the blossom opens: a small bud at first, each in its turn.
+    function opening(l) {
+      return live ? 0.3 + 0.7 * smooth(0, 1, (bloomAge - 0.2 - 1.6 * l.r1) / 0.5) : 1;
+    }
+    // 0 to 1: how hard summer's passing wave of wind is on a leaf. It runs
+    // left to right on screen, which is along x + y.
+    function wave(l) {
+      if (waveAge > 2) return 0;
+      var p = (l.x + l.y - 2 * mid) * 0.707, front = (-16 + 32 * waveAge / 2) * K;
+      return Math.exp(-Math.pow((p - front) / (3.5 * K), 2));
+    }
+    function puff() {          // the gust's own petals: they lift, ride it, land and are gone
+      for (var q = 0, m = 8 + Math.floor(Math.random() * 5); q < m; q++) {
+        var f = spawn({ t: 'f', once: true }, false);
+        f.age = -Math.random() * 0.8; f.up = R(1, 2.2) * k33;
+        fallers.push(f);
+      }
+    }
+
+    // Where a creature goes next. The butterfly loops the crown, a third of
+    // the time landing on a flower for a second or two; the bee goes grass,
+    // crown, grass, hovering a moment at each.
+    function next(a) {
+      var l;
+      if (a.t === 'b') {
+        if (Math.random() < 0.3) { l = blooms[Math.floor(Math.random() * blooms.length)]; a.tx = l.x; a.ty = l.y; a.tz = l.z + 0.4; a.wait = R(1, 2); }
+        else { a.ang += R(0.8, 1.3); a.tx = mid + 15 * K * Math.cos(a.ang); a.ty = mid + 15 * K * Math.sin(a.ang); a.tz = R(15, 27) * k33; a.wait = 0; }
+        a.v = 5 * k33;
+      } else {
+        a.grass = !a.grass;
+        if (a.grass) { var g = grassMods[Math.floor(Math.random() * grassMods.length)]; a.tx = g.x + 0.5; a.ty = g.y + 0.5; a.tz = 1.2 * K; }
+        else { l = perches[Math.floor(Math.random() * perches.length)]; a.tx = l.x; a.ty = l.y; a.tz = l.z; }
+        a.wait = R(0.6, 1.2); a.v = 7 * k33;
+      }
+      a.sit = 0;
+      return a;
+    }
+    function roam(a, dt) {
+      a.ph += dt;
+      var dx = a.tx - a.x, dy = a.ty - a.y, dz = a.tz - a.z, d = Math.hypot(dx, dy, dz);
+      if (d < 0.05) { a.sit += dt; if (a.sit >= a.wait) next(a); return; }
+      var s = Math.min(d, a.v * dt) / d;
+      a.x += dx * s; a.y += dy * s; a.z += dz * s;
+      if (dx || dy) { var h = Math.hypot(dx, dy); a.hx = dx / h; a.hy = dy / h; }
+    }
+    function newGlow(f, fresh) {
+      var g = grassMods[Math.floor(Math.random() * grassMods.length)];
+      f.x = g.x + 0.5; f.y = g.y + 0.5; f.z = fresh ? R(0, 8) * k33 : 0.3;
+      f.vz = R(0.6, 1.1) * k33; f.ph = R(0, TAU); f.age = fresh ? R(0, 3) : 0; f.life = R(5, 8);
+      return f;
+    }
+    function lifeStep(dt) {
+      bloomAge += dt;
+      if (seaName === 'spring') {
+        blowAge += dt; gustIn -= dt;
+        if (gustIn <= 0) { gustIn = R(6, 9); blowAge = 0; puff(); }
+        blow = blowAge < 2.5 ? Math.pow(Math.sin(Math.PI * blowAge / 2.5), 2) : 0;
+      }
+      leanV += (40 * (0.9 * blow - lean) - 5 * leanV) * dt; lean += leanV * dt;   // under-damped: it overshoots, then settles
+      if (seaName === 'summer') { waveAge += dt; waveIn -= dt; if (waveIn <= 0) { waveIn = R(4, 7); waveAge = 0; } }
+      critters.forEach(function (a) { roam(a, dt); });
+      glows.forEach(function (f) {
+        f.age += dt; f.ph += dt; f.z += f.vz * dt;
+        f.x += 0.5 * k33 * Math.sin(0.9 * f.ph) * dt; f.y += 0.5 * k33 * Math.cos(0.7 * f.ph + 1) * dt;
+        if (f.age > f.life) newGlow(f);
+      });
+      if (fallers.some(function (f) { return f.dead; })) fallers = fallers.filter(function (f) { return !f.dead; });
+    }
+
+    function drawCritter(a, u) {
+      var al = fadeOf(u), r, q;
+      if (al <= 0) return;
+      // Its heading across the screen: tilts the butterfly, turns the bee.
+      var hs = (a.hx || 0) * cam.ca - (a.hy || 0) * cam.sa;
+      ctx.globalAlpha = al;
+      ctx.setTransform(1, 0, 0, 1, a.sx, a.sy);
+      if (a.t === 'b') {
+        r = 1.1 * k33 * cam.S;
+        // Wings beat fast in flight; resting, they open and close slowly.
+        var fl = a.sit > 0 ? 0.45 + 0.45 * Math.abs(Math.sin(2 * a.ph)) : 0.12 + 0.88 * Math.abs(Math.sin(13 * a.ph));
+        ctx.rotate(0.3 * hs);
+        ctx.strokeStyle = sea.deep;
+        for (q = -1; q <= 1; q += 2) {
+          ctx.save(); ctx.scale(q * fl, 1); ctx.lineWidth = Math.max(1, 0.05 * r);
+          ctx.fillStyle = sea.petals[1][1]; ctx.beginPath(); ctx.ellipse(0.5 * r, -0.3 * r, 0.52 * r, 0.4 * r, -0.5, 0, TAU); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = sea.petals[2][0]; ctx.beginPath(); ctx.ellipse(0.38 * r, 0.3 * r, 0.32 * r, 0.27 * r, 0.6, 0, TAU); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+        ctx.fillStyle = ctx.strokeStyle = BARK.under;
+        ctx.beginPath(); ctx.ellipse(0, 0, 0.08 * r, 0.45 * r, 0, 0, TAU); ctx.fill();
+        ctx.lineWidth = Math.max(1, 0.04 * r); ctx.beginPath();
+        ctx.moveTo(0, -0.4 * r); ctx.lineTo(-0.2 * r, -0.75 * r); ctx.moveTo(0, -0.4 * r); ctx.lineTo(0.2 * r, -0.75 * r); ctx.stroke();
+      } else {
+        r = 0.7 * k33 * cam.S;
+        var bc = sea.bee, bz = Math.sin(60 * a.ph);
+        ctx.scale(hs < 0 ? -1 : 1, 1);
+        // Two wing positions at once, faint: a blur.
+        ctx.globalAlpha = 0.55 * al; ctx.fillStyle = bc[2]; ctx.strokeStyle = bc[1]; ctx.lineWidth = Math.max(1, 0.06 * r);
+        [[-0.1, -0.7, 0.45, 0.25, -0.4 + 0.5 * bz], [0.15, -0.65, 0.4, 0.22, 0.3 - 0.5 * bz]].forEach(function (w) {
+          ctx.beginPath(); ctx.ellipse(w[0] * r, w[1] * r, w[2] * r, w[3] * r, w[4], 0, TAU); ctx.fill(); ctx.stroke();
+        });
+        ctx.globalAlpha = al; ctx.fillStyle = bc[0];
+        ctx.beginPath(); ctx.ellipse(0, 0, 0.9 * r, 0.55 * r, 0, 0, TAU); ctx.fill();
+        ctx.save(); ctx.clip(); ctx.fillStyle = bc[1];
+        ctx.fillRect(-0.4 * r, -r, 0.24 * r, 2 * r); ctx.fillRect(0.08 * r, -r, 0.24 * r, 2 * r); ctx.restore();
+        ctx.fillStyle = bc[1]; ctx.beginPath(); ctx.arc(0.95 * r, -0.05 * r, 0.32 * r, 0, TAU); ctx.fill();
+      }
+    }
+    function drawGlow(f, u) {
+      var al = fadeOf(u) * Math.max(0, Math.min(1, f.age / 0.8, (f.life - f.age) / 0.8)) * (0.6 + 0.4 * Math.sin(3 * f.ph));
+      if (al <= 0) return;
+      var k = 1.4 * k33 * cam.S / RS;
+      ctx.globalAlpha = al;
+      ctx.setTransform(k, 0, 0, k, f.sx, f.sy);
+      ctx.drawImage(sprite('glow', sea.fly[1], sea.fly[0]), -SP / 2, -SP / 2);
+    }
+    // Patches of sun: drawn 'source-atop', so they light only what is
+    // already painted (crown, grass, floor) and never the air around it.
+    function drawSun(u) {
+      var al = fadeOf(u);
+      if (al <= 0) return;
+      var img = sprite('glow', sea.sun, sea.sun);
+      ctx.globalCompositeOperation = 'source-atop';
+      spots.forEach(function (s) {
+        P(s.x + 1.5 * K * Math.sin(s.w * clock + s.ph), s.y + 1.5 * K * Math.cos(0.8 * s.w * clock + s.ph), s.z, q2);
+        var k = s.r * cam.S / RS;
+        ctx.globalAlpha = al * (0.3 + 0.12 * Math.sin(0.5 * clock + s.ph));
+        ctx.setTransform(k, 0, 0, k * (s.z ? 1 : cam.cb), q2.sx, q2.sy);   // on the floor, lying flat
+        ctx.drawImage(img, -SP / 2, -SP / 2);
+      });
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
+    }
+
     /* ================= the season ================= */
     var sea, seaName = '';
     function season(name) {
@@ -890,7 +1089,9 @@
       sea.winter = !!sea.snow;
       if (seaName === 'spring') {
         var bl = blossom();
-        sea.leaves = bl.leaves; sea.leafCode = bl.code; sea.deep = mix(bl.c, '#000000', 0.12);
+        // Leaves a fresher, lighter green than summer's; blossom from the palette.
+        sea.leaves = SEASONS.summer.leaves.map(function (p) { return [mix(p[0], '#ffffff', 0.15), mix(p[1], '#ffffff', 0.1)]; });
+        sea.petals = bl.leaves; sea.leafCode = bl.code; sea.deep = mix(bl.c, '#000000', 0.12);
         // The petals caught in the grass take the theme colour too.
         sea.blade.acc[0][1] = [mix(bl.c, '#ffffff', 0.15), mix(bl.c, '#ffffff', 0.35), mix(bl.c, '#ffffff', 0.55)];
       }
@@ -902,6 +1103,7 @@
       if (sea.rain) for (q = 0; q < 400; q++) drops.push(newDrop({}, true));
       flakes = [];
       if (sea.snow) for (q = 0; q < 240; q++) flakes.push(newFlake({ t: 'k' }, true));
+      life();
       draw();
     }
 
@@ -935,7 +1137,9 @@
         for (q = 0; q < leaves.length; q++) {
           var l = leaves[q];
           if (sea.kind === 'snow' ? !(l.top || (l.o < 0.035 && l.z < l.col.hi - 3.5)) : l.hollow) continue;
-          var w = sw * 0.26 * Math.pow(Math.max(0, l.z) / 35, 1.5) * Math.sin(TAU * clock / 5.2 + 0.12 * (l.x + l.y)) * (1 - s1),
+          // Sway, plus spring's gust lean and summer's wave (section 15).
+          l.e = sw && seaName === 'summer' ? wave(l) : 0;
+          var w = sw * Math.pow(Math.max(0, l.z) / 35, 1.5) * (0.26 * Math.sin(TAU * clock / 5.2 + 0.12 * (l.x + l.y)) + 1.6 * lean + 0.6 * l.e) * (1 - s1),
               cx = l.col.x + 0.5, cy = l.col.y + 0.5;
           P(l.x + (cx - l.x) * s1 + w * wx, l.y + (cy - l.y) * s1 + w * wx, l.z, l);
           items.push(l);
@@ -945,6 +1149,14 @@
         if (live) {
           fallers.forEach(function (f) { var xy = fpos(f); P(xy[0], xy[1], f.z, f); items.push(f); });
           flakes.forEach(function (f) { var xy = flakeXY(f); P(xy[0], xy[1], f.z, f); items.push(f); });
+          // The creatures, with a flutter (butterfly) or zigzag (bee) across their path.
+          var dark = night();
+          critters.forEach(function (a) {
+            if (a.t === 'e' && dark) return;     // the bee keeps to the day
+            var bee = a.t === 'e', off = (bee ? 0.6 : 0.25) * k33 * Math.sin((bee ? 9 : 4) * a.ph) * (a.sit > 0 ? 0.2 : 1);
+            P(a.x - (a.hy || 0) * off, a.y + (a.hx || 0) * off, a.z + 0.25 * k33 * Math.sin(5 * a.ph), a); items.push(a);
+          });
+          if (dark) glows.forEach(function (f) { P(f.x, f.y, f.z, f); items.push(f); });
         }
         items.sort(function (a, b) { return a.d - b.d; });
         var woodA = 1 - 0.75 * smooth(0.45, 0.9, u);
@@ -960,10 +1172,13 @@
           else if (it.t === 'g') drawTuft(it, u);
           else if (it.t === 'p') drawPillar(it, u);
           else if (it.t === 'f') drawFaller(it, u);
+          else if (it.t === 'b' || it.t === 'e') drawCritter(it, u);
+          else if (it.t === 'y') drawGlow(it, u);
           else drawFlake(it, u);
         }
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.globalAlpha = baseAlpha = 1;
+        if (live && spots.length && !night()) drawSun(u);
         if (live && drops.length) drawRain(u);
       }
       // The code, crisp, as the camera arrives overhead.
@@ -987,11 +1202,13 @@
         fallers.forEach(function (f) { fall(f, dt); });
         drops.forEach(function (r) { r.z -= r.v * dt; if (r.z <= 0) newDrop(r); });
         flakes.forEach(function (f) { snowStep(f, dt); });
+        lifeStep(dt);
       }
       draw();
       raf = requestAnimationFrame(frame);
     }
     function start() {
+      bloomAge = 0;            // the blossom opens again each time the card is taken
       fit();
       draw();
       if (!still.matches && !raf) { last = 0; raf = requestAnimationFrame(frame); }

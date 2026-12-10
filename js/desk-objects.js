@@ -82,6 +82,78 @@
         '<span class="shortcut__name">' + esc(p.title) + '</span>' +
         '<span class="shortcut__desc">' + esc(p.tagline || p.context || '') + '</span></a></li>';
     }).join('');
+    initProjectWindow(ul);
+  }
+
+  /* ---------- a window on the laptop ----------
+     On the desk (900px and up), a shortcut opens a small window on the
+     screen instead of leaving the page: the project's demo loop (or its
+     screenshot when it has none), its line and result, and the way on to
+     the case study (owner's pick, 2026-12-10). Below 900px the shortcuts are
+     app icons and stay plain links. The loop is muted and does not play
+     under reduced motion. */
+  var wide = window.matchMedia('(min-width: 900px)');
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function initProjectWindow(ul) {
+    var host = ul.closest('.hero__work');
+    if (!host || root.getAttribute('data-mode') !== 'desk') return;
+    var win = document.createElement('div');
+    win.className = 'lwin';
+    win.hidden = true;
+    win.setAttribute('role', 'dialog');
+    win.setAttribute('aria-labelledby', 'lwin-t');
+    win.innerHTML =
+      '<div class="lwin__bar"><span class="lwin__dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
+        '<p class="lwin__t" id="lwin-t" tabindex="-1"></p>' +
+        '<button class="lwin__x" type="button" aria-label="Close window">×</button></div>' +
+      '<div class="lwin__body"><div class="lwin__media"></div><div class="lwin__text"></div></div>';
+    host.appendChild(win);
+    var opener = null;
+
+    function open(p, a) {
+      var shot = [].concat(p.screen || [])[0];
+      var id = encodeURIComponent(p.id);
+      win.querySelector('.lwin__t').textContent = p.title;
+      var media = win.querySelector('.lwin__media');
+      // The demo loop where there is one (js/desk-data.js demos), else the screenshot.
+      media.innerHTML = (D.demos || []).indexOf(p.id) >= 0
+        ? '<video muted loop playsinline' + (still.matches ? '' : ' autoplay') +
+          ' poster="public/assets/demos/' + id + '.webp" src="public/assets/demos/' + id + '.mp4"></video>'
+        : shot ? '<img src="' + safeUrl(shot) + '" alt="">' : '';
+      win.querySelector('.lwin__text').innerHTML =
+        '<p class="lwin__tag">' + esc(p.tagline || '') + '</p>' +
+        (p.metric ? '<p class="lwin__metric">' + esc(p.metric) + '</p>' : '') +
+        '<p class="lwin__acts"><a class="lwin__go" href="' + safeUrl(a.getAttribute('href')) + '">Open case study →</a>' +
+        (p.demo ? '<a href="' + safeUrl(p.demo) + '" target="_blank" rel="noopener noreferrer">Live demo ↗</a>' : '') + '</p>';
+      opener = a;
+      win.hidden = false;
+      host.classList.add('is-win');
+      win.querySelector('.lwin__t').focus({ preventScroll: true });
+    }
+    function close(refocus) {
+      if (win.hidden) return;
+      win.hidden = true;
+      host.classList.remove('is-win');
+      win.querySelector('.lwin__media').innerHTML = '';
+      if (refocus && opener) opener.focus({ preventScroll: true });
+    }
+
+    ul.addEventListener('click', function (e) {
+      var a = e.target.closest('.shortcut');
+      if (!a || !wide.matches || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      var p = live.filter(function (q) { return a.getAttribute('href') === 'work/' + encodeURIComponent(q.id) + '.html'; })[0];
+      if (!p) return;
+      e.preventDefault();
+      open(p, a);
+    });
+    win.querySelector('.lwin__x').addEventListener('click', function () { close(true); });
+    document.addEventListener('click', function (e) {
+      if (!win.hidden && !win.contains(e.target) && !e.target.closest('.shortcut')) close(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !win.hidden) close(true);
+    });
+    wide.addEventListener('change', function () { close(false); });
   }
 
   /* ---------- the terminal ----------
@@ -362,14 +434,11 @@
     mug.setAttribute('data-drink', id);
     mug.classList.toggle('is-iced', !drink[2]);
 
-    // What is in it, on a half-ellipse over the rim, left to right; each
-    // floats up out of the cup when the drink is pressed (css/desk.css).
-    var ings = drink[4] || [], n = ings.length;
-    list.innerHTML = ings.map(function (x, i) {
-      var a = Math.PI * (1.12 + 0.76 * (n > 1 ? i / (n - 1) : 0.5));
+    // What is in it: a ruled card beside the glass, shown when the drink is
+    // pressed (css/desk.css).
+    list.innerHTML = (drink[4] || []).map(function (x) {
       var src = 'public/assets/drinks/ingredients/' + encodeURIComponent(x.replace(/\s+/g, '-')) + '.webp';
-      return '<li style="--tx:' + (Math.cos(a) * 5.4).toFixed(2) + 'em;--ty:' + (Math.sin(a) * 4.4 - 0.8).toFixed(2) +
-        'em;--d:' + i * 70 + 'ms"><img src="' + src + '" alt="" decoding="async">' + esc(x) + '</li>';
+      return '<li><img src="' + src + '" alt="" decoding="async">' + esc(x) + '</li>';
     }).join('');
     function open() { return mug.classList.contains('is-open'); }
     function set(on, refocus) {
@@ -415,6 +484,9 @@
   /* ---------- the card holder ----------
      Taking a card shows it, full size, on the page. Nothing is downloaded
      (owner's request, 2026-10-24). Every field is already on the page. */
+  function ico(id) {
+    return id ? '<svg class="bizcard__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-' + id + '"></use></svg>' : '';
+  }
   function initCards() {
     var btn = desk.querySelector('[data-cards]');
     if (!btn) return;
@@ -428,12 +500,12 @@
           '<p class="bizcard__name">' + esc(c.name) + '</p>' +
           '<p class="bizcard__role">' + esc(c.role) + '</p>' +
           '<ul class="bizcard__lines">' +
-            '<li><a href="' + safeUrl('mailto:' + c.email) + '">' + esc(c.email) + '</a></li>' +
+            '<li><a href="' + safeUrl('mailto:' + c.email) + '">' + ico('mail') + esc(c.email) + '</a></li>' +
             c.urls.map(function (u) {
               return '<li><a href="' + safeUrl(u) + '" target="_blank" rel="noopener noreferrer">' +
-                esc(u.replace(/^https?:\/\//, '')) + '</a></li>';
+                ico((u.match(/github|linkedin|substack/) || [''])[0]) + esc(u.replace(/^https?:\/\//, '')) + '</a></li>';
             }).join('') +
-            '<li><a href="' + safeUrl(c.resume) + '" target="_blank" rel="noopener noreferrer">Résumé (PDF)</a></li>' +
+            '<li><a href="' + safeUrl(c.resume) + '" target="_blank" rel="noopener noreferrer">' + ico('resume') + 'Résumé (PDF)</a></li>' +
           '</ul></div>' +
           // The QR is a link: scanning it on a phone or pressing it here opens
           // the résumé. It stands as a tree (js/qr-tree.js) and lies flat into

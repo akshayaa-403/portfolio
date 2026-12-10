@@ -54,6 +54,8 @@
 /* The chain. An empty one still shows its strand. */
 .bz__chain { display: flex; flex-wrap: wrap; row-gap: 22px; min-height: 30px; margin: 0; padding: 0; list-style: none; }
 .bz__chain:empty { border-top: 6px dotted var(--ink-soft); }
+/* Under the bare chain until a group is picked (js/info.js). */
+.bz__hint { margin: -14px 0 0; color: var(--ink-soft); font-size: 14px; }
 .bz__charm {
   --link: var(--ink-soft);
   position: relative;

@@ -21,7 +21,7 @@
    Covers live in public/assets/readings/ (Amazon scans, or a seller's
    photographs straightened to the book's outline).
 
-   Shape: { asOf, groups: [{ topic, books: [{ title, author, cover?, spine?,
+   Shape: { groups: [{ topic, books: [{ title, author, cover?, spine?,
                               heightMm, widthMm, pages, hardback?,
                               current?, note?, url? }] }] }
 
@@ -33,7 +33,6 @@
    Groups are genres, and within each the books stand tallest first, so the
    shelf steps down genre by genre (owner's request, 2026-10-23). */
 var readings = {
-  asOf: '10/2026',
   groups: [
     {
       topic: 'Self-help and psychology',
