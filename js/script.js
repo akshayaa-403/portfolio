@@ -66,14 +66,18 @@
        the spine's thickness comes from the page count rather than from a
        number picked to look nice. A leaf of book paper is about 0.115mm, so a
        page is half that, plus a few mm for the boards. */
-    // The largest scale at which the current book and a turned one both fit
-    // the 645px column; re-measure when books are added or removed.
-    var PX_PER_MM = 0.83;
+    // One cover faces out at a time, so the board needs room for one. At 1.0
+    // it is 584px for the 16 books (2026-12-11), which fits even the old
+    // 645px half column; re-measure when books are added or removed.
+    var PX_PER_MM = 1.0;
     var mm = function (v) { return Math.round(v * PX_PER_MM); };
-    // The board's length: every spine and the gaps between them, the current
-    // book's open cover, plus room for the widest other cover to open, so a
-    // turning book never pushes past the end of the shelf. GAP matches the CSS.
-    var spineSum = 0, grow = 0, GAP = 2;
+    // The board's length: every spine and the gaps between them, plus room
+    // for the widest cover to open, so a turning book never pushes past the
+    // end of the shelf. GAP and PAD (the inline padding that keeps the end
+    // books' focus rings from being clipped) match the CSS.
+    var spineSum = 0, grow = 0, GAP = 2, PAD = 6;
+    // The current book is open at rest; it stands last.
+    var openAt = now.length ? books.length - now.length : 0;
 
     var spines = books.map(function (b, i) {
       var thickMm = (b.pages || 300) * 0.0575 + (b.hardback ? 5 : 2.5);
@@ -96,14 +100,16 @@
       if (author && room / (title.length * CHAR) < 9) { author = ''; room = h - 34; }
       var fs = Math.max(9, Math.min(12, room / (title.length * CHAR)));
       spineSum += t;
-      if (b.current) spineSum += w - t; else grow = Math.max(grow, w - t);
+      grow = Math.max(grow, w - t);
+      var isOpen = i === openAt;
 
-      return '<li class="book-slot' + (b.current ? ' book-slot--current' : '') +
+      return '<li class="book-slot' + (b.current ? ' book-slot--current' : '') + (isOpen ? ' is-open' : '') +
           '" style="--bt:' + t + 'px;--bw:' + w + 'px;--bh:' + h + 'px">' +
         (b.current ? '<span class="book-slot__label">Now reading</span>' : '') +
+        // Roving tabindex: the open book is the shelf's one tab stop.
         '<button class="book" type="button" data-book="' + i + '"' +
-          ' aria-haspopup="dialog"' +
-          ' data-cue="Take it off the shelf"' +
+          ' aria-pressed="' + isOpen + '" tabindex="' + (isOpen ? 0 : -1) + '"' +
+          (isOpen ? ' aria-haspopup="dialog" data-cue="Take it off the shelf"' : ' data-cue="Show the cover"') +
           ' style="' + spineStyle(b) +
             ';--spine-fs:' + (Math.round(fs * 10) / 10) + 'px">' +
           /* The button fills the slot and never turns; the box inside it does.
@@ -120,35 +126,83 @@
             // alt="": the button already announces the title and author, and
             // the caption below announces the rest. The cover is a picture of
             // information the page has already given.
-            // The current book is face out from the start, so its cover loads now.
-            '<span class="book__cover">' + front(b, !b.current) + '</span>' +
+            // The open book is face out from the start, so its cover loads now.
+            '<span class="book__cover">' + front(b, !isOpen) + '</span>' +
           '</span>' +
         '</button>' +
       '</li>';
     }).join('');
 
     host.insertAdjacentHTML('afterbegin',
-      '<ul class="shelf__books' + (now.length ? ' has-current' : '') + '" role="list" style="--shelf-w:' +
-        (spineSum + GAP * (books.length - 1) + grow) + 'px">' + spines + '</ul>' +
+      '<ul class="shelf__books' + (now.length ? ' has-current' : '') + '" role="list" aria-label="Bookshelf" style="--shelf-w:' +
+        (spineSum + GAP * (books.length - 1) + grow + 2 * PAD) + 'px">' + spines + '</ul>' +
       '<p class="shelf__caption" data-shelf-caption aria-live="polite"></p>');
 
     var caption = host.querySelector('[data-shelf-caption]');
+    var shelf = host.querySelector('.shelf__books');
     var buttons = host.querySelectorAll('.book');
 
-    /* The shelf below the spines names whichever book the pointer is on. The
-       turn itself is pure CSS — :hover on the slot widens it and :hover on the
-       button rotates it — so nothing here has to keep an "open" book in sync
-       with the pointer. */
-    var at = -1;
-    function say(i) {
-      if (i === at || !books[i]) return;
-      at = i;
+    /* One book faces out at a time (after cali.so's shelf). Hover only lifts
+       a spine (CSS); a click turns it to face out while the open one turns
+       back, both on the slot's and the turn's CSS transitions. The caption
+       names the open book. Clicking the open book takes it off the shelf. */
+    function fetchCover(i) {
       var img = buttons[i].querySelector('img[data-src]');
       if (img) { img.src = img.getAttribute('data-src'); img.removeAttribute('data-src'); }
+      return buttons[i].querySelector('.book__cover img');
+    }
+
+    function say(i) {
       var b = books[i];
-      caption.innerHTML =
-        '<b>' + esc(b.title) + '</b> · ' + esc(b.author || '') +
+      var title = esc(b.title);
+      caption.innerHTML = (b.url
+          ? '<a href="' + safeUrl(b.url) + '" target="_blank" rel="noopener">' + title +
+            ' <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>'
+          : '<b>' + title + '</b>') +
+        (b.author ? ' · ' + esc(b.author) : '') +
         (b.note ? ' — ' + esc(b.note) : '');
+    }
+
+    // On a phone the shelf scrolls inside itself: bring the open book in.
+    function reveal(i, smooth) {
+      var slot = buttons[i].parentNode;
+      var x = shelf.scrollLeft, l = slot.offsetLeft, r = l + slot.offsetWidth;
+      if (l < x) x = l - PAD;
+      else if (r > x + shelf.clientWidth) x = r + PAD - shelf.clientWidth;
+      else return;
+      shelf.scrollTo({ left: x, behavior: smooth ? 'smooth' : 'auto' });
+    }
+
+    // A later pick supersedes one still waiting on its cover.
+    var req = 0;
+    function show(i) {
+      var mine = ++req;
+      if (i === openAt) return;
+      var img = fetchCover(i);
+      // Never turn a cover in blank: wait for it to load and decode.
+      (img && img.decode ? img.decode() : Promise.resolve()).catch(function () {}).then(function () {
+        if (mine !== req) return;
+        var was = buttons[openAt], to = buttons[i];
+        was.setAttribute('aria-pressed', 'false');
+        was.removeAttribute('aria-haspopup');
+        was.setAttribute('data-cue', 'Show the cover');
+        was.parentNode.classList.remove('is-open');
+        to.setAttribute('aria-pressed', 'true');
+        to.setAttribute('aria-haspopup', 'dialog');
+        to.setAttribute('data-cue', 'Take it off the shelf');
+        to.parentNode.classList.add('is-open');
+        openAt = i;
+        say(i);
+        // After the 650ms turn, when the slots have their final widths.
+        setTimeout(function () { if (mine === req) reveal(i, !reduceMotion); }, reduceMotion ? 0 : 680);
+      });
+    }
+
+    // Roving tabindex: focus moves at once, the book opens when its cover is in.
+    function focusBook(i) {
+      for (var k = 0; k < buttons.length; k++) buttons[k].tabIndex = k === i ? 0 : -1;
+      buttons[i].focus();
+      show(i);
     }
 
     /* ---------- taking one off the shelf ----------
@@ -219,7 +273,6 @@
 
       turn(inner.querySelector('[data-book3d-box]'));
       if (!dlg.open) dlg.showModal();
-      say(i);
       var focusable = inner.querySelector('[data-book3d]');
       if (focusable) focusable.focus();
     }
@@ -300,22 +353,34 @@
     dlg.addEventListener('close', function () { inner.innerHTML = ''; });
 
     for (var i = 0; i < buttons.length; i++) {
-      // pointerenter rather than mouseover: it does not re-fire for every
-      // child the pointer crosses inside the book.
+      // Fetch a cover as soon as its book is pointed at or pressed, so the
+      // turn rarely waits for it. pointerenter rather than mouseover: it does
+      // not re-fire for every child the pointer crosses inside the book.
       buttons[i].addEventListener('pointerenter', function (e) {
-        say(+e.currentTarget.getAttribute('data-book'));
-      });
-      buttons[i].addEventListener('focus', function (e) {
-        say(+e.currentTarget.getAttribute('data-book'));
+        fetchCover(+e.currentTarget.getAttribute('data-book'));
       });
       buttons[i].addEventListener('click', function (e) {
         var n = +e.currentTarget.getAttribute('data-book');
-        say(n);
-        open(n);
+        // The open book, clicked again, comes off the shelf.
+        if (n === openAt) open(n);
+        else focusBook(n);
       });
     }
 
-    say(0);
+    shelf.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      var n = books.length, at = +(document.activeElement.getAttribute('data-book') || openAt), to;
+      if (e.key === 'ArrowLeft') to = (at - 1 + n) % n;
+      else if (e.key === 'ArrowRight') to = (at + 1) % n;
+      else if (e.key === 'Home') to = 0;
+      else if (e.key === 'End') to = n - 1;
+      else return;
+      e.preventDefault();
+      focusBook(to);
+    });
+
+    say(openAt);
+    reveal(openAt, false);
   }
 
   /* ---------- scroll reveal ----------

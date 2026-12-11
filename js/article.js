@@ -14,7 +14,10 @@
                    alt: 'What the recording shows', caption? },
                                         // optional: a muted looping recording
                                         // between the header and At a glance
-       rail:     'ledger',              // optional: a widget pinned in the margin
+       hero:     { diagram, alt, caption?, scroll? },
+                                        // optional, used only without a demo:
+                                        // a diagram block in the demo's place
+       rail:     'ledger',             // optional: a widget pinned in the margin
        scramble: '01{}[]',              // optional: titles decode from these glyphs
        chapters: [{ id, title, art?, blocks: [...] }, ...],
                                         // title is the heading, printed as is
@@ -39,11 +42,28 @@
      { callout: 'text', label: 'Verdict' }   boxed aside; text may hold \n\n
      { list: ['…'], ordered? }
      { figure: 'public/assets/…', alt, caption, size? }
+     { diagram: 'public/assets/diagrams/<set>/<name>.svg', alt, caption,
+       size?, scroll? }                      an SVG from tools/render-mermaid.py,
+                                             fetched and placed inline (no
+                                             innerHTML; scripts, foreignObject,
+                                             on* and outside hrefs dropped), so
+                                             its var(--token) colours follow the
+                                             theme and the day's palette. alt
+                                             names it if the fetch fails (an
+                                             <img> then). scroll: below 600px
+                                             it keeps a readable width inside a
+                                             labelled, focusable region that
+                                             scrolls sideways
      { code: '…', lang, caption }
      { tex: '…', caption }                   typeset by js/tex.js
      { table: { head, rows }, caption }
      { widget: 'name', caption, size?, data? }
      { scrolly: 'name', steps: [{ p, state }], caption, data? }
+     { flows: [{ label, src, poster, alt, title, text }], caption, size? }
+                                             numbered screen recordings
+                                             ("01 · label"), each with a
+                                             one-line claim (title) and how
+                                             (text); they play like the demo
 
    size is 'column' (the default), 'wide' or 'full'.
 
@@ -127,6 +147,10 @@
         '<img src="' + safeUrl(b.figure) + '" alt="' + esc(b.alt || '') + '" loading="lazy" decoding="async">' +
         cap(b.caption) + '</figure>';
     }
+    if (b.diagram) {
+      return '<figure class="a-fig a-diagram' + sizeClass(b) + (b.scroll ? ' a-diagram--scroll' : '') +
+        '" data-diagram="' + i + '"><div class="a-diagram__stage"></div>' + cap(b.caption) + '</figure>';
+    }
     if (b.code != null) {
       return '<figure class="a-fig a-code' + sizeClass(b) + '">' +
         '<div class="code-head"><span class="code-lang">' + esc(b.lang || 'text') + '</span>' +
@@ -166,6 +190,15 @@
         '<div class="a-scrolly__stage"><figure class="a-fig a-widget">' +
           '<div class="a-widget__stage"></div>' + cap(b.caption) + '</figure></div>' +
         '<div class="a-scrolly__steps">' + steps + '</div></section>';
+    }
+    if (b.flows) {
+      var flows = b.flows.map(function (f, j) {
+        return '<li class="a-flow"><p class="a-flow__num">' + (j < 9 ? '0' : '') + (j + 1) + ' · ' + inline(f.label) + '</p>' +
+          '<div class="a-flow__screen">' + video(f) + '</div>' +
+          '<p class="a-flow__t">' + inline(f.title) + '</p><p class="a-flow__d">' + inline(f.text) + '</p></li>';
+      }).join('');
+      return '<figure class="a-fig a-flows' + sizeClass(b) + '"><ol class="a-flows__list">' + flows + '</ol>' +
+        cap(b.caption) + '</figure>';
     }
     return '';
   }
@@ -634,6 +667,16 @@
       html;
     root.appendChild(ctx.say);
 
+    // The hero diagram takes the demo's slot (js/project-detail.js) when the
+    // article has no recording.
+    var slot = spec.hero && spec.hero.diagram && !spec.demo && document.querySelector('[data-demo]');
+    if (slot) {
+      slot.innerHTML = block(spec.hero, ctx);
+      slot.hidden = false;
+      mountDiagrams(slot, ctx);
+    }
+    mountDiagrams(root, ctx);
+
     // Wired before any widget exists: portfolioPalette.on fires once on
     // subscription, and that first call must find nobody listening.
     if (window.portfolioPalette) {
@@ -645,6 +688,11 @@
     wireXrefs(root);
     drawArt(root, ctx);
     mountWidgets(root, spec, ctx);
+    if (!REDUCE.matches) {
+      Array.prototype.forEach.call(root.querySelectorAll('.a-flow__screen'), function (s) {
+        loopWhenSeen(s.querySelector('video'), s.querySelector('.a-demo__btn'));
+      });
+    }
     track(root, ctx);
     if (spec.scramble) {
       var titles = Array.prototype.slice.call(root.querySelectorAll('.a-ch__title'));
@@ -700,23 +748,89 @@
     }
   }
 
+  /* ---------- diagrams ----------
+     A committed SVG (tools/render-mermaid.py) parsed with DOMParser and
+     imported node by node, never through innerHTML. Only same-site SVG paths
+     are fetched. Inline, its var(--token) colours follow the page. */
+  var DIAGRAM_RE = /^public\/assets\/diagrams\/[a-z0-9_\/-]+\.svg$/;
+
+  function cleanSvg(n) {
+    var all = [n].concat(Array.prototype.slice.call(n.getElementsByTagName('*')));
+    all.forEach(function (e) {
+      var tag = e.localName;
+      if (tag === 'script' || tag === 'foreignObject' || tag === 'iframe') { e.parentNode.removeChild(e); return; }
+      Array.prototype.slice.call(e.attributes).forEach(function (a) {
+        var name = a.name.toLowerCase();
+        if (name.indexOf('on') === 0 ||
+            (/(^|:)href$/.test(name) && a.value.charAt(0) !== '#')) e.removeAttribute(a.name);
+      });
+    });
+  }
+
+  function mountDiagrams(host, ctx) {
+    var figs = host.querySelectorAll('[data-diagram]');
+    Array.prototype.forEach.call(figs, function (fig) {
+      var b = ctx.blocks[Number(fig.getAttribute('data-diagram'))] || {};
+      var stage = fig.querySelector('.a-diagram__stage');
+      var src = String(b.diagram || '');
+      function fallback() {
+        stage.innerHTML = '<img src="' + safeUrl(src) + '" alt="' + esc(b.alt || '') + '" loading="lazy">';
+      }
+      if (!DIAGRAM_RE.test(src) || !window.fetch || !window.DOMParser) { fallback(); return; }
+      fetch(src).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.text();
+      }).then(function (text) {
+        var doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+        var svg = doc.documentElement;
+        if (doc.getElementsByTagName('parsererror').length || svg.localName !== 'svg') throw new Error('not svg');
+        cleanSvg(svg);
+        stage.appendChild(document.importNode(svg, true));
+        if (b.scroll) scrollRegion(stage, b.alt);
+      }).catch(fallback);
+    });
+  }
+
+  /* A sideways-scrolling stage is a labelled, focusable region only while it
+     actually overflows (below 600px, css/articles/<id>.css). */
+  function scrollRegion(stage, label) {
+    function sync() {
+      var over = stage.scrollWidth > stage.clientWidth + 1;
+      if (over) {
+        stage.setAttribute('tabindex', '0');
+        stage.setAttribute('role', 'region');
+        stage.setAttribute('aria-label', (label || 'Diagram') + ', scrolls sideways');
+      } else {
+        stage.removeAttribute('tabindex');
+        stage.removeAttribute('role');
+        stage.removeAttribute('aria-label');
+      }
+    }
+    sync();
+    if (window.ResizeObserver) new ResizeObserver(sync).observe(stage);
+  }
+
   /* The demo: a muted, looping recording that plays only while on screen,
      with a Pause button. Under reduced motion it waits on its poster with
-     the native controls. A recording that fails to load removes itself. */
-  function demo(host, d) {
-    if (!host || !d || !d.src) return;
+     the native controls. A recording that fails to load removes itself.
+     The flows block uses the same video and loop. */
+  function video(d) {
     var still = REDUCE.matches;
-    host.innerHTML = '<figure class="a-demo">' +
-      '<video src="' + safeUrl(d.src) + '"' + (d.poster ? ' poster="' + safeUrl(d.poster) + '"' : '') +
+    return '<video src="' + safeUrl(d.src) + '"' + (d.poster ? ' poster="' + safeUrl(d.poster) + '"' : '') +
         ' muted loop playsinline preload="' + (still ? 'metadata" controls' : 'none"') +
         ' aria-label="' + esc(d.alt || 'Demo recording') + '"></video>' +
-      (still ? '' : '<button type="button" class="a-demo__btn">Pause</button>') +
-      cap(d.caption) + '</figure>';
+      (still ? '' : '<button type="button" class="a-demo__btn">Pause</button>');
+  }
+  function demo(host, d) {
+    if (!host || !d || !d.src) return;
+    host.innerHTML = '<figure class="a-demo">' + video(d) + cap(d.caption) + '</figure>';
     host.hidden = false;
     var v = host.querySelector('video');
     v.addEventListener('error', function () { host.hidden = true; host.innerHTML = ''; });
-    if (still) return;
-    var btn = host.querySelector('.a-demo__btn'), held = false, seen = false;
+    if (!REDUCE.matches) loopWhenSeen(v, host.querySelector('.a-demo__btn'));
+  }
+  function loopWhenSeen(v, btn) {
+    var held = false, seen = false;
     function sync() {
       if (seen && !held) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause();
       btn.textContent = held ? 'Play' : 'Pause';

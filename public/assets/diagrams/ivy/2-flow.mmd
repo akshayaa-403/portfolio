@@ -1,0 +1,18 @@
+---
+config:
+  flowchart:
+    nodeSpacing: 22
+    rankSpacing: 34
+---
+flowchart LR
+  accTitle: How one message moves through IVY
+  accDescr: A Slack message goes through API Gateway to a handler that deduplicates it by event_id and puts it on SQS. A worker takes it from the queue and keeps session state per issue in DynamoDB. It reads screenshots with Textract, asks Lex V2, the knowledge base and the language model in turn, and replies in Slack with buttons. A hand-over goes to a dispatcher, which assigns the Jira ticket to an agent on shift with fewer than 5 open chats, or queues it.
+  DM["Slack DM<br/>text or<br/>a screenshot"] --> GW["API<br/>Gateway"] --> H["Handler<br/>dedupe by<br/>event_id"] --> Q[("SQS")] --> W["Worker"]
+  W <--> S[("DynamoDB<br/>session per issue")]
+  W --> TX["Textract<br/>screenshot to text"]
+  W --> LEX["L1 · Lex V2"]
+  W --> KB["L2 · intent_kb.json<br/>searched in memory"]
+  W --> LLM["L3 · LLM<br/>Claude on Bedrock<br/>by default"]
+  W --> R["Slack reply<br/>with buttons"]
+  W -- "hand-over" --> D["L4 · Dispatcher<br/>conditional write:<br/>agent on shift with<br/>under 5 open chats,<br/>or the queue"]
+  class LEX,KB,LLM,D rung

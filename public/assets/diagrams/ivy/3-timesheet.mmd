@@ -1,0 +1,35 @@
+---
+config:
+  sequence:
+    actorMargin: 12
+    width: 84
+    boxMargin: 6
+    noteMargin: 6
+    messageMargin: 28
+    wrap: true
+    mirrorActors: false
+---
+sequenceDiagram
+  accTitle: One timesheet question, all the way down
+  accDescr: The user asks why a timesheet will not submit. Lex V2 has nothing confident, so IVY asks whether to search the knowledge base. The user presses the button, and the knowledge base matches Workday queries at 0.439. If the user is still stuck, the next button goes to the language model, which leads with the most likely fix, and the last button hands the question to a person.
+  participant U as User
+  participant W as Worker
+  participant L as Lex V2
+  participant K as KB
+  participant M as LLM
+  U->>W: My timesheet won’t submit
+  W->>L: intent?
+  L-->>W: nothing confident
+  W->>U: Want me to search the knowledge base?
+  U->>W: Explore Knowledge base
+  W->>K: score 330 intents
+  K-->>W: Workday queries, 0.439
+  W->>U: that intent’s answer
+  opt still stuck
+    U->>W: Try another solution
+    W->>M: the question
+    M-->>W: most likely fix first
+    W->>U: numbered steps
+    U->>W: Talk to a support agent
+    Note over U,W: handed to a person
+  end

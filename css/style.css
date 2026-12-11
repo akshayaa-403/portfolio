@@ -979,15 +979,9 @@ body { padding-top: var(--header-h, 80px); }
    skills are the bracelet in About (css/info.css).
    -------------------------------------------------------------------------- */
 .outside__part + .outside__part { margin-top: var(--section-gap); }
-/* Hobbies left, Readings right. The shelf keeps its caption under it here:
-   beside it there is no room in half a row. */
+/* Hobbies full width, Readings full width below it (2026-12-11: the pinned
+   prints need the whole row). The parts simply stack, at every width. */
 @media (min-width: 900px) {
-  .outside__parts {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
-    gap: 48px;
-  }
-  .outside__part + .outside__part { margin-top: 0; }
   .outside .readings { display: block; }
   .outside .shelf__caption { margin: 12px 0 0; min-width: 0; }
 }
@@ -1253,7 +1247,10 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   gap: 2px; /* GAP in js/script.js */
   list-style: none;
   margin: 0;
-  padding: 0 0 10px;
+  /* 6px on top is headroom for a spine's 5px lift (the scroller clips it);
+     6px at the ends keeps the end books' focus rings (PAD in js/script.js). */
+  padding: 6px 6px 10px;
+  position: relative; /* offsetParent for reveal() in js/script.js */
   /* The vanishing point the books turn against. Without it the rotation is a
      flat squash rather than a book turning. */
   perspective: 1500px;
@@ -1280,7 +1277,8 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
 .book-slot {
   flex: none;
   width: var(--bt, 22px);
-  transition: width 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* easeInOutCubic: a slow start and a slow landing, as cali.so's shelf. */
+  transition: width 0.65s cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* The button fills whatever the slot currently is, and does NOT turn. Putting
@@ -1307,7 +1305,11 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   height: 100%;
   transform-style: preserve-3d;
   transform-origin: left center;
-  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* The lift is `translate`, separate from the turn's `transform`, so the two
+     compose and keep their own timings. */
+  transition:
+    transform 0.65s cubic-bezier(0.65, 0, 0.35, 1),
+    translate 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 /* Both faces are hinged on the same left edge. backface-visibility keeps each
@@ -1405,13 +1407,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   opacity: 0.74;
 }
 
-/* Without :has() the slot cannot widen, so the cover would open over its
-   neighbours. Fall back to no turn at all: three spines and the caption is
-   still the section, just static. */
-@supports not selector(:has(*)) {
-  .book__turn { transform: none !important; }
-}
-
 /* The turn is the whole gesture, so under `reduce` it is dropped rather than
    shortened — the cover swaps in without sweeping, and the slot still opens. */
 @media (prefers-reduced-motion: reduce) {
@@ -1419,29 +1414,18 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   .book-slot { transition: none; }
 }
 
+/* The caption sits under the shelf and names the open book only. */
 .shelf__caption {
-  margin: 16px 0 0;
+  margin: 12px 0 0;
   min-height: 3em;
   max-width: 62ch;
   color: var(--ink-soft);
   font-size: 14px;
   line-height: 1.55;
 }
-.shelf__caption b { color: var(--ink); font-weight: 500; }
-
-/* With the width for it, the caption stands beside the shelf, level with the
-   board, in the space the plank used to leave empty. The shelf's width already
-   allows for an open cover, so turning a book never shoves the caption.
-   The shelf is pinned to the top of the row, not the bottom: when a long
-   note made the caption taller than the shelf, the row grew and a
-   bottom-aligned shelf rode down with it, so the books jumped as the pointer
-   moved between them. The caption keeps a floor on its width for the same
-   reason — squeezed, it is what grows tall. */
-@media (min-width: 900px) {
-  .readings { display: flex; align-items: flex-end; gap: 48px; }
-  .shelf__books { flex: none; align-self: flex-start; }
-  .shelf__caption { flex: 0 1 46ch; min-width: 28ch; margin: 0 0 16px; }
-}
+.shelf__caption b,
+.shelf__caption a { color: var(--ink); font-weight: 500; }
+.shelf__caption a { text-underline-offset: 3px; }
 
 @media (max-width: 599.98px) {
   .shelf__caption { font-size: 13.5px; }
@@ -1449,28 +1433,152 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
 
 /* --------------------------------------------------------------------------
    10. Info
-   The intro: one centred column of serif prose, signed in Caveat. No
-   decoration; the signature is the last line.
+   The intro, after cali.so: quiet left-aligned serif prose, signed in
+   Caveat, with a halftone portrait on the right (on top on phones). The row
+   is centred under the heading; with no portrait yet the text stands alone.
+   No decoration inside sentences. The portrait is a mask over --ink, so it
+   follows the theme; tools/halftone.py writes both masks and its markup.
    -------------------------------------------------------------------------- */
 .info__intro {
-  max-width: 640px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 48px;
+  max-width: 880px;
   margin: 40px auto 0;
-  color: var(--ink);
-  font-family: var(--font-serif);
-  font-size: clamp(17px, 2.6vw, 22px);
-  line-height: 1.5;
-  text-align: center;
 }
-.info__intro p { margin: 0 0 0.75em; }
-.info__hello { font-style: italic; }
+.info__text {
+  flex: 0 1 34em;
+  color: var(--ink-soft);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.7;
+}
+.info__text p { margin: 0 0 0.9em; }
+.info__hello { font-style: italic; color: var(--ink); }
+
+.info__link {
+  color: inherit;
+  text-decoration: underline dotted 0.1em;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  transition: color var(--dur) var(--ease), text-decoration-color var(--dur) var(--ease);
+}
+.info__link:hover { color: var(--ink); text-decoration-color: currentColor; }
 
 .info__signed { display: block; margin-top: 0.3em; }
-.info__intro .info__sig {
+.info__text .info__sig {
+  display: inline-block;
   margin: 0;
+  color: var(--ink);
   font-family: var(--font-script);
-  font-size: 1.9em;
+  font-size: 2.1em;
   line-height: 1;
   transform: rotate(-4deg);
+  transform-origin: left center;
+}
+
+.info__portrait {
+  flex: none;
+  width: 240px;
+  aspect-ratio: 1;
+  background: var(--ink);
+  -webkit-mask: url(../public/assets/portrait-halftone.svg) center / contain no-repeat;
+  mask: url(../public/assets/portrait-halftone.svg) center / contain no-repeat;
+}
+[data-theme='dark'] .info__portrait {
+  -webkit-mask-image: url(../public/assets/portrait-halftone-dark.svg);
+  mask-image: url(../public/assets/portrait-halftone-dark.svg);
+}
+
+@media (max-width: 899.98px) {
+  .info__intro { flex-direction: column-reverse; align-items: stretch; gap: 32px; max-width: 34em; }
+  .info__text { flex: none; font-size: 16px; }
+  .info__portrait { width: 150px; }
+}
+
+/* Hover cards on GitHub/LinkedIn links (js/link-cards.js): a manual
+   popover, so it is fixed in the top layer and placed by script. Grows out
+   of its link (transform-origin set by script); 200ms in, 130ms out. */
+.lcard {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  width: 256px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: visible;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card-hover);
+  font-family: var(--font-serif);
+  text-align: left;
+  user-select: none;
+  opacity: 0;
+  transform: translateY(4px) scale(0.92);
+  transition: opacity 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.lcard:not(:popover-open) { display: none; }
+.lcard[data-state='open'] { opacity: 1; transform: none; }
+.lcard[data-state='closing'] {
+  opacity: 0;
+  transform: scale(0.97);
+  transition-duration: 0.13s;
+  pointer-events: none;
+}
+.lcard.is-instant { transition: none; }
+.lcard p { margin: 0; }
+
+.lcard__head { display: flex; align-items: center; gap: 10px; }
+.lcard__avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; }
+.lcard__who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.lcard__name { font-size: 14px; line-height: 1.3; }
+.lcard__handle, .lcard__headline, .lcard__stats {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.lcard__glyph { flex: none; align-self: flex-start; color: var(--ink-muted); }
+.lcard__bio { font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+.lcard__stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 26 columns of 7 consecutive days, oldest left: 26 x 9 - 2 = 232px, the
+   card's inner width. Levels are --ink at rising strength. */
+.lcard__grid {
+  display: grid;
+  grid-template-rows: repeat(7, 7px);
+  grid-auto-flow: column;
+  grid-auto-columns: 7px;
+  gap: 2px;
+}
+.lcard__grid i { border-radius: 2px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.lcard__grid i[data-l='1'] { background: color-mix(in srgb, var(--ink) 30%, transparent); }
+.lcard__grid i[data-l='2'] { background: color-mix(in srgb, var(--ink) 52%, transparent); }
+.lcard__grid i[data-l='3'] { background: color-mix(in srgb, var(--ink) 74%, transparent); }
+.lcard__grid i[data-l='4'] { background: var(--ink); }
+.lcard__grid.is-in i {
+  animation: lcard-cell 0.48s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--ci) * 2ms);
+}
+.lcard.is-instant .lcard__grid i { animation: none; }
+@keyframes lcard-cell { from { opacity: 0; transform: translateY(4px) scale(0.92); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lcard { transition: none; transform: none; }
+  .lcard__grid.is-in i { animation: none; }
 }
 
 /* --------------------------------------------------------------------------
@@ -1717,9 +1825,28 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
 }
 
 /* --------------------------------------------------------------------------
-   15. Hobbies — a camera and a brush on a wall shelf, each gallery's
-   photographs in orbit round its icon on hover/focus (js/hobbies.js)
+   15. Hobbies — every picture a paper print pinned to the wall, swaying on
+   its pin (js/hobbies.js; mechanics and numbers from
+   .claude/research/urja-project-animation.md). One group per gallery.
    -------------------------------------------------------------------------- */
+/* The print's paper is a dimmed off-white at night so it reads as paper
+   without glaring; not the business card's card-scoped --paper* tokens.
+   The pin is decorative (no contrast requirement). */
+:root {
+  --print: #ffffff;
+  --pin-hi: #ffffff;
+  --pin: #b9bec4;
+  --pin-lo: #5d636b;
+  --print-shadow: 0 2px 3px rgb(43 38 32 / 0.10), 0 20px 18px -10px rgb(43 38 32 / 0.32);
+}
+:root[data-theme='dark'] {
+  --print: #e4e2dc;
+  --pin-hi: #e9ebee;
+  --pin: #9aa0a7;
+  --pin-lo: #3f444a;
+  --print-shadow: 0 2px 3px rgb(0 0 0 / 0.25), 0 20px 18px -10px rgb(0 0 0 / 0.55);
+}
+
 .hobbies__intro {
   max-width: var(--measure-narrow);
   margin: 0 0 14px;
@@ -1728,140 +1855,122 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   line-height: 1.6;
 }
 
-/* The rack: a wall shelf (a plank with two brackets, shadowed like the
-   bookshelf's board) and the two icons standing on it. The space above is
-   for the orbit to open into. */
-.hob-rack {
-  position: relative;
-  max-width: 460px;
-  padding: 84px 0 30px;
-}
-.hob-shelf {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  justify-content: space-around;
-  margin: 0;
-  padding: 0 24px;
-  list-style: none;
-}
-.hob-item { position: relative; }
-/* Fixed over the icon, inside the ring's empty middle: the ring is sized
-   (--r in js/hobbies.js) so no photograph reaches it. */
-.hob-label {
-  position: absolute;
-  bottom: calc(100% - 4px);
-  left: 50%;
-  z-index: 2;
-  transform: translateX(-50%);
-  color: var(--ink-soft);
-  font-size: 11px;
+.pin-group + .pin-group { margin-top: 40px; }
+.pin-group__h {
+  margin: 0 0 22px;
+  font: 500 11px/1.4 var(--font-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  white-space: nowrap;
-  pointer-events: none;
 }
-.hob-icon {
-  position: relative;
-  z-index: 1;
-  display: block;
-  padding: 8px;
-  color: var(--ink);
-}
-.hob-icon svg { display: block; }
-.hob-icon:hover { color: var(--accent-ink); }
-.hob-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-.hob-board {
-  position: relative;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--ink-muted);
-  box-shadow: 0 8px 6px -6px rgb(0 0 0 / 0.45);
-}
-.hob-board i {
-  position: absolute;
-  top: 8px;
-  left: 14%;
-  width: 18px;
-  height: 28px;
-  background: var(--ink-muted);
-  clip-path: polygon(0 0, 100% 0, 0 100%);
-}
-.hob-board i + i { left: auto; right: 14%; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.pin-group__h a { color: var(--accent-ink); text-decoration: none; }
+.pin-group__h a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pin-group__h a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 
-/* The orbit: a zero-size ring on the icon's centre, the photographs placed
-   round it at --a and pushed out to --r when the item is pointed at or
-   focused. The item's ::before is a disc under the icon and the ring, so the
-   pointer can cross from the icon to a photograph without the ring closing. */
-.hob-ring {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 3;
-  width: 0;
-  height: 0;
-  pointer-events: none;
+/* A loose row, centred, so a short last row sits half a step over, like
+   prints pinned by hand. */
+.pin-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 40px 58px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.hob-item::before {
+.pin-card { flex: 0 0 168px; min-width: 0; }
+@media (min-width: 900px) {
+  .pin-card { translate: var(--dx, 0) var(--dy, 0); }
+}
+.pin-card__link { display: block; color: inherit; text-decoration: none; }
+.pin-card__link:focus-visible { outline: none; }
+
+/* The sheet: square paper, the picture whole inside it (no crop), more
+   margin at the top for the pin. It pivots at its top edge, so a scale
+   grows downward and the pin stays put. */
+.pin-card__sheet {
+  position: relative;
+  display: block;
+  padding: 9% 7% 7%;
+  background: var(--print);
+  box-shadow: var(--print-shadow);
+  transform-origin: 50% 0;
+}
+.pin-card__sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.pin-card__sheet::before {
   content: '';
   position: absolute;
-  z-index: 0;
-  left: calc(50% - var(--r) - 24px);
-  top: calc(50% - var(--r) - 24px);
-  width: calc(2 * var(--r) + 48px);
-  height: calc(2 * var(--r) + 48px);
+  top: 3%;
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--pin-hi) 0 18%, var(--pin) 55%, var(--pin-lo) 100%);
+  box-shadow: 1px 2px 2px rgb(0 0 0 / 0.35);
 }
-.hob-orb {
-  position: absolute;
-  left: -22px;
-  top: -22px;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  overflow: hidden;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--bg), 0 4px 10px -4px rgb(0 0 0 / 0.5);
-  opacity: 0;
-  pointer-events: none;
-  transform: rotate(var(--a)) translate(0) rotate(calc(-1 * var(--a))) scale(0.3);
-}
-.hob-orb img { width: 100%; height: 100%; object-fit: cover; }
-.hob-item::before { pointer-events: none; }
-.hob-item:is(:hover, :focus-within)::before { pointer-events: auto; }
-.hob-item:is(:hover, :focus-within) .hob-orb {
-  opacity: 1;
-  pointer-events: auto;
-  transform: rotate(var(--a)) translate(var(--r)) rotate(calc(-1 * var(--a)));
-}
-.hob-orb:hover { box-shadow: 0 0 0 2px var(--accent), 0 6px 14px -4px rgb(0 0 0 / 0.55); z-index: 1; }
-.hob-orb:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 50%; }
+/* One tab stop per print, and a ring that follows the tilted paper. */
+.pin-card__link:focus-visible .pin-card__sheet { outline: 2px solid var(--accent); outline-offset: 4px; }
+.pin-card__link:is(:hover, :focus-visible) .pin-card__cap { color: var(--ink); }
 
-.hob-cap {
-  max-width: 460px;
-  min-height: 1.5em;
-  margin: 4px 0 0;
+.pin-card__cap {
+  display: -webkit-box;
+  margin-top: 18px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   color: var(--ink-soft);
-  font-size: 12.5px;
+  font: 400 11px/1.45 var(--font-mono);
   text-align: center;
 }
 
-/* The slow turn, only while open, held while a photograph is pointed at;
-   each image turns back the other way so it stays upright. */
+/* The sway: [-a, a, -0.6a, 0.8a, -a], eased in and out on every segment,
+   each print its own amplitude, cycle and start (set in js/hobbies.js);
+   it holds -a during the delay. rotate and scale are separate properties,
+   so the hover scale never interrupts it. */
 @media (prefers-reduced-motion: no-preference) {
-  .js .hob-icon { transition: color 0.25s var(--ease); }
-  .js .hob-orb { transition: transform 0.45s var(--ease), opacity 0.3s var(--ease); }
-  .js .hob-ring,
-  .js .hob-orb img { animation: hob-spin 40s linear infinite paused; }
-  .js .hob-orb img { animation-direction: reverse; }
-  .js .hob-item:is(:hover, :focus-within) .hob-ring,
-  .js .hob-item:is(:hover, :focus-within) .hob-orb img { animation-play-state: running; }
-  .js .hob-ring:has(.hob-orb:hover) ,
-  .js .hob-ring:has(.hob-orb:hover) .hob-orb img { animation-play-state: paused; }
+  .js .pin-card__sheet {
+    animation: pin-sway var(--t, 5s) cubic-bezier(0.42, 0, 0.58, 1) var(--d, 0s) infinite backwards;
+    transition: scale 0.2s cubic-bezier(0, 0, 0.58, 1);
+  }
+  .js .pin-card__link:is(:hover, :focus-visible) .pin-card__sheet { scale: 1.05; }
+  .js .pin-card__link:active .pin-card__sheet { scale: 1.03; }
 }
-@keyframes hob-spin { to { transform: rotate(360deg); } }
+@keyframes pin-sway {
+  0%   { rotate: calc(-1 * var(--a)); }
+  25%  { rotate: var(--a); }
+  50%  { rotate: calc(-0.6 * var(--a)); }
+  75%  { rotate: calc(0.8 * var(--a)); }
+  100% { rotate: calc(-1 * var(--a)); }
+}
+/* Reduced motion: still hand-pinned, just not moving. */
+@media (prefers-reduced-motion: reduce) {
+  .pin-card__sheet { rotate: calc(0.5 * var(--a, 2deg)); }
+}
+
+/* Below 900px each gallery is its own sideways swipe row, the next print
+   peeking in, like the project tiles and the experience badges. */
+@media (max-width: 899.98px) {
+  .pin-row {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 28px;
+    margin-inline: calc(-1 * var(--gap-lg));
+    padding: 14px var(--gap-lg) 18px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gap-lg);
+    scrollbar-width: none;
+  }
+  .pin-card { flex: 0 0 min(62vw, 240px); scroll-snap-align: start; }
+  .pin-card__cap { font-size: 13px; }
+}
 /* --------------------------------------------------------------------------
    16. Phone (<=599px)
 
@@ -2098,26 +2207,34 @@ body:has(dialog[open]) .cue { display: none; }
 
 
 /* --- The shelf --------------------------------------------------------
-   Spines, and only spines, until the pointer or the keyboard reaches one:
-   that slot widens and its book turns. Nothing is open at rest, so the shelf
-   reads as a shelf. Driven by :hover / :focus-within rather than by a stored
-   aria-pressed state, because turning to look at a book is not a choice the
-   page has to remember. */
-.book-slot:hover,
-.book-slot:has(.book:focus-visible) { width: var(--bw, 160px); }
-.book-slot:hover .book__turn,
-.book-slot:has(.book:focus-visible) .book__turn { transform: rotateY(-90deg); }
+   One book faces out at a time (after cali.so, 2026-12-11): the open one
+   (.is-open, set with aria-pressed by js/script.js) has a cover-wide slot and
+   is turned. Picking another turns the two together. Pointing at a spine only
+   lifts it 5px; so does keyboard focus. The open book never lifts. */
+.book-slot.is-open { width: var(--bw, 160px); }
+.book-slot.is-open .book__turn { transform: rotateY(-90deg); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .book[aria-pressed="false"]:hover .book__turn { translate: 0 -5px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .book[aria-pressed="false"]:focus-visible .book__turn { translate: 0 -5px; }
+}
 
-/* The book being read now stands last, turned face out. The shelf is long
-   enough for it and one other open cover, so both show at once. */
-.shelf__books.has-current { padding-top: 26px; }
-.book-slot--current { position: relative; width: var(--bw, 160px); }
-.book-slot--current .book__turn { transform: rotateY(-90deg); }
+/* The book being read now stands last, open at rest. "Now reading" stays
+   over it whether it is open or a spine: the slot runs the full height of
+   the shelf, so the label sits in the board's top padding, clear of any
+   taller neighbour, and it is right-aligned so it never runs past the end. */
+.shelf__books.has-current { padding-top: 30px; }
+.book-slot--current {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+}
 .book-slot__label {
   position: absolute;
-  bottom: calc(100% + 4px);
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: calc(100% + 6px);
+  right: 0;
   color: var(--accent-ink); /* the "Readings" heading's colour */
   font-family: var(--font-serif, serif);
   font-size: 14px;

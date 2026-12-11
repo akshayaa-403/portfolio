@@ -91,6 +91,20 @@
 
       { id: 'built', title: 'What I built',
         blocks: [
+          { flows: [
+            { label: 'File it', src: 'public/assets/demos/habita-flow-file.mp4', poster: 'public/assets/demos/habita-flow-file.webp',
+              alt: 'The plus is dragged onto Focus; the Focus list opens, ‘Send the invoice’ is typed, and back on the matrix Focus shows 1.',
+              title: 'Drag the plus onto a box to file a task there.',
+              text: 'Pressing the **+** opens the seams between the four boxes; let go over one and its list opens, ready to type.' },
+            { label: 'Place it', src: 'public/assets/demos/habita-flow-place.mp4', poster: 'public/assets/demos/habita-flow-place.webp',
+              alt: 'In the Day view, two waiting tasks are tapped in turn and each lands as a half-hour block after the now-line, one after the other.',
+              title: 'A tap puts a waiting task in the next free slot.',
+              text: 'Unscheduled tasks wait above the day; a tap sweeps forward from now and drops the task as a block, snapped to the quarter hour.' },
+            { label: 'Move and stretch it', src: 'public/assets/demos/habita-flow-move.mp4', poster: 'public/assets/demos/habita-flow-move.webp',
+              alt: '‘Send the invoice’ is dragged from 10:00 to 10:45, where it overlaps ‘Plan the sprint’ and the two sit side by side; then its bottom edge is pulled down to 11:45.',
+              title: 'Drag a block to move it; pull its edge to change how long it takes.',
+              text: 'Blocks snap to 15 minutes, and overlapping blocks sit side by side instead of hiding each other.' }
+          ], size: 'wide', caption: 'Recorded from the browser preview, which has no calendar sync. 01 and 02 are cut from the recording above (1.35x speed); 03 is at real speed.' },
           { h: 'A matrix to file it' },
           { p: 'The matrix is the Eisenhower grid: urgent against important, four boxes. Habita names them **Focus** (both), **Goals** (important, not urgent), **Fit In** (urgent, not important) and **Backburner** (neither). To add a task you drag the **+** in the middle onto a box. Pressing it opens a gap between the boxes and shows the axis labels; past 8 pixels of movement, every box but the one under your finger goes pale.' },
           { widget: 'axes', caption: 'Press and hold the **+**, or drag it onto a box. With a keyboard, press the **+** to open the seams, then choose a box. The swatches are the app’s own colours. The switch swaps the seam labels between what ships and what the box names say.' },

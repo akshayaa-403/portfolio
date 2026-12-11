@@ -1,0 +1,12 @@
+flowchart TD
+  accTitle: Choosing an OCR engine
+  accDescr: Four OCR engines were scored against hand-typed transcriptions of five synthetic error cards, as one minus edit distance over length. Accuracy barely separated them: Mistral OCR 100 percent, Textract 99.9. Model load did: PaddleOCR 10.6 seconds and EasyOCR 12.1, paid every time a Lambda scales out. Modelled with 10 screenshots per cold container, Mistral OCR is fastest. PaddleOCR was still packaged as a container image with its weights baked in, and a cold call took 4.3 seconds under the local emulator. It never went further: IVY’s OCR is Textract.
+  C["5 synthetic error cards<br/>transcribed by hand"] --> E["4 engines, scored as<br/>1 − edit distance ÷ length"]
+  E --> ACC["Accuracy barely<br/>separates them<br/>Mistral OCR 100%<br/>Textract 99.9%"]
+  ACC --> LOAD["Model load does<br/>EasyOCR 12.1 s<br/>PaddleOCR 10.6 s<br/>paid on every scale-out"]
+  LOAD --> M["Modelled, 10 screenshots<br/>per cold container:<br/>Mistral OCR fastest"]
+  M -. "still" .-> PK["PaddleOCR packaged<br/>weights baked in<br/>4.3 s cold call, emulator"]
+  PK -. "never went further" .-> TX(["IVY’s OCR<br/>is Textract"])
+  class LOAD rung
+  class PK muted
+  class TX answer

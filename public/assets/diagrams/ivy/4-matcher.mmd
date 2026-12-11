@@ -1,0 +1,13 @@
+flowchart TD
+  accTitle: The knowledge-base matcher
+  accDescr: The question is split into lower-case words of three letters or more, with stopwords dropped. Each word is weighted so rare words count more, so pcq weighs 6.11 and access 1.79. Each of the 330 intents scores the share of the question’s weight it covers, and the best is a hit at 0.30 or more. A hit is not always right; my vpn keeps dropping goes to BluetoothIssue at 0.469.
+  Q["Question"] --> T["Words<br/>lower case, 3+ letters,<br/>stopwords dropped"]
+  T --> W["Weight each word<br/>rare words count more<br/>pcq 6.11 · access 1.79"]
+  W --> S["Score 330 intents<br/>share of the question’s<br/>weight each covers"]
+  S --> D{"best ≥ 0.30?"}
+  D -- "yes" --> H(["Answer from<br/>that intent"])
+  D -- "no" --> NX["Offer the<br/>next rung"]
+  H -.- E["“my vpn keeps dropping”<br/>BluetoothIssue at 0.469:<br/>confident and wrong"]
+  class H answer
+  class D gate
+  class E note

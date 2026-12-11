@@ -485,24 +485,33 @@
         <h2 id="about-h">About</h2>
       </div>
 
+      <!-- Two columns after cali.so: quiet left-aligned prose, the portrait on
+           the right (on top on phones). The portrait is written between the
+           markers by `python tools/halftone.py <photo>`; until then there is
+           none and the text stands alone. -->
       <div class="info__intro reveal">
-        <p class="info__hello" data-cue="👋">Hello.</p>
+        <div class="info__text">
+          <p class="info__hello" data-cue="👋">Hello.</p>
 
-        <p>I’m Akshayaa Kashyap, an AI engineer. For nearly two years, across three
-          roles, I’ve built LLM agents, voice agents and the data pipelines that
-          feed them, mostly in Python.</p>
+          <p>I’m Akshayaa Kashyap, an AI engineer. For nearly two years, across three
+            roles, I’ve built LLM agents, voice agents and the data pipelines that
+            feed them, mostly in Python.</p>
 
-        <p>I pick tools by measuring them. Four OCR engines were measured before
-          one was packaged for Lambda, and a sales voice agent was re-tuned
-          until live transfers rose 12%.</p>
+          <p>I pick tools by measuring them. Four OCR engines were measured before
+            one was packaged for Lambda, and a sales voice agent was re-tuned
+            until live transfers rose 12%.</p>
 
-        <p>Next, I want to put LLM systems into production, where a person is waiting.</p>
+          <p>Next, I want to put LLM systems into production, where a person is waiting.</p>
 
-        <p>It’s nice to meet you.</p>
+          <p>You’ll find my code on <a class="info__link" href="https://github.com/akshayaa-403" target="_blank" rel="noopener noreferrer">GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
+            and my work history on <a class="info__link" href="https://linkedin.com/in/akshayaa-kashyap" target="_blank" rel="noopener noreferrer">LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a>.
+            It’s nice to meet you.</p>
 
-        <div class="info__signed">
-          <p class="info__sig">Akshayaa</p>
+          <div class="info__signed">
+            <p class="info__sig">Akshayaa</p>
+          </div>
         </div>
+        <!-- generated:portrait --><!-- /generated:portrait -->
       </div>
     </div>
   </section>
@@ -541,10 +550,11 @@
   <!-- ===================== Outside work =====================
        After Contact on purpose: the work, who made it and how to reach her
        come first, and the galleries and the shelf are for whoever stays.
-       One row, two columns from 900px: Hobbies on the left, an icon per
-       gallery on a bracket shelf (js/hobbies.js, from js/hobby-data.js);
-       Readings on the right, a shelf of spines to scale (js/readings-data.js);
-       choosing one takes it off the shelf. -->
+       Hobbies full width: every picture a paper print pinned to the wall,
+       swaying on its pin, grouped by gallery (js/hobbies.js, from
+       js/hobby-data.js); a sideways swipe row per gallery below 900px.
+       Readings full width below it, a shelf of spines to scale
+       (js/readings-data.js); picking one turns it face out. -->
   <section class="section outside" id="outside" aria-labelledby="outside-h">
     <div class="wrap">
       <div class="section-head reveal">
@@ -557,15 +567,15 @@
         <p class="hobbies__intro reveal">Things I make when I'm not at a terminal.</p>
         <div id="hobby-groups">
           <noscript>
-            <p>The gallery needs JavaScript to lay out. Two galleries:
-              photography and artwork.</p>
+            <p>Two galleries: <a href="hobby.html?id=photography">photography</a>
+              and <a href="hobby.html?id=artwork">art</a>.</p>
           </noscript>
         </div>
       </div>
 
       <div class="outside__part" id="readings">
         <h3 class="outside__h reveal" id="readings-h">Readings</h3>
-        <p class="readings__intro reveal">What I'm reading. Pick a spine to take it off the shelf.</p>
+        <p class="readings__intro reveal">What I'm reading. Pick a spine to see its cover; pick it again to take it off the shelf.</p>
         <div class="readings" id="readings-list">
           <noscript>
             <p>The reading list needs JavaScript to lay out.</p>
@@ -640,6 +650,10 @@ if (/[?&]edit=1/.test(location.search)) {
 <!-- After every data file (it reads hobbies, projects and readings) and
      before script.js, whose reveal observer must see its .reveal elements. -->
 <script src="js/info.js" defer></script>
+<!-- Hover cards on every GitHub/LinkedIn link (About, Contact, footer, the
+     business card); data copied by tools/fetch-github-card.js. -->
+<script src="js/link-card-data.js" defer></script>
+<script src="js/link-cards.js" defer></script>
 <script src="js/script.js" defer></script>
 </body>
 </html>

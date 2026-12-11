@@ -198,8 +198,10 @@
   Article.register('ivy-slack-agent', {
     form: 'ladder',
     scramble: 'L1L2L3L4→↓▮▯#@',
-    rail: 'ask',
-    dek: 'IVY answers internal IT questions in Slack, and when its first answer misses, a ladder I built takes the question down through a local knowledge base and a language model to a person. Here one timesheet question goes all the way down.',
+    hero: { diagram: 'public/assets/diagrams/ivy/1-ladder.svg', size: 'wide',
+      alt: 'IVY’s escalation ladder: Lex V2, then the knowledge base, then an LLM, then a person, each reached by a button; with the flag off, the original path.',
+      caption: 'The ladder as the worker decides it, with the real button labels. The flag defaults to off, and without a knowledge base the worker skips that rung by itself.' },
+    dek:'IVY answers internal IT questions in Slack, and when its first answer misses, a ladder I built takes the question down through a local knowledge base and a language model to a person. Here one timesheet question goes all the way down.',
 
     chapters: [
       {
@@ -207,7 +209,10 @@
         blocks: [
           { p: 'IVY was a Slack bot for internal IT questions at InnovyQ, built in the summer of 2026. Its first layer is **Lex V2**, an intent model: it only knows the intents it was given, 333 in the full export, 65 of which run a Lambda and actually do something.' },
           { p: 'Lex is cheap and cannot make things up. But a real request rarely fits an intent. Take the question from the demo script I wrote: "My timesheet won’t submit and the deadline is in an hour." It names a symptom, not a system, and it has a clock on it. Lex has nothing confident for it.' },
-          { p: 'My job was what happens next. You can change the question: the box labelled "Ask IVY something" holds it, and every figure below re-runs on whatever you type there.' }
+          { diagram: 'public/assets/diagrams/ivy/2-flow.svg', size: 'wide', scroll: true,
+            alt: 'How one message moves through IVY: Slack, API Gateway, the handler, SQS, the worker, and from the worker to each rung and back to Slack.',
+            caption: 'How one message moves. The handler deduplicates by `event_id`, so a slow reply never becomes two replies; the worker keeps one session per issue in DynamoDB; a hand-over goes to the dispatcher.' },
+          { p: 'My job was what happens next. The matcher below re-runs on any question you type into it.' }
         ]
       },
       {

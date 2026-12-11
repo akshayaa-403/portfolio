@@ -149,5 +149,43 @@
   .hb-ru__side .k-readout__v { font-size: 16px; }
 }
 
-/* the demo is a phone recording (420x908): show it at phone width, not 1000px */
-.a-demo { max-width: 340px; margin-inline: auto; }
+/* The phone frame, for the demo and the core flows. Same values as the
+   phone in css/desk.css, which project.html does not load. */
+:root { --device: #1c1e23; }
+:root[data-theme='dark'] { --device: #0d0e11; }
+
+/* the demo is a phone recording (420x908): show it in the frame, at phone width */
+.a-demo { max-width: 300px; margin-inline: auto; }
+.a-demo video {
+  box-sizing: content-box; width: calc(100% - 20px); aspect-ratio: 420 / 908;
+  border: 10px solid var(--device); border-radius: 40px; background: var(--device);
+}
+
+/* Core flows (the `flows` block): one phone per flow on a pale stage,
+   three side by side; a swipe row on a phone, like the home tiles. */
+.a-flows__list {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
+  margin: 0; padding: 0; list-style: none;
+}
+.a-flow { position: relative; padding: 20px; border-radius: var(--radius-sm); background: var(--bg-sunken); }
+.a-flow__num {
+  margin: 0 0 16px; color: var(--ink-muted);
+  font: 500 11px/1.4 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase;
+}
+.a-flow__screen {
+  max-width: 220px; margin: 0 auto 18px; overflow: hidden;
+  border: 8px solid var(--device); border-radius: 32px; background: var(--device);
+}
+.a-flow__screen video { display: block; width: 100%; height: auto; aspect-ratio: 420 / 908; }
+.a-flow .a-demo__btn { top: 12px; right: 12px; min-height: 24px; padding: 2px 10px; }
+.a-flow__t, .a-flow__d { font-family: var(--font-serif); }
+.a-flow__t { margin: 0 0 6px; color: var(--ink); font-size: 16px; line-height: 1.4; }
+.a-flow__d { margin: 0; color: var(--ink-body); font-size: 15px; line-height: 1.5; }
+@media (max-width: 599.98px) {
+  .a-flows__list {
+    display: flex; gap: 14px; margin-inline: calc(-1 * var(--gutter)); padding: 2px var(--gutter);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter); scrollbar-width: none;
+  }
+  .a-flow { flex: 0 0 min(78%, 280px); scroll-snap-align: start; }
+}

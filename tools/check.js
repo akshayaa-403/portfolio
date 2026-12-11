@@ -241,7 +241,15 @@ for (const p of PROJECTS) {
 console.log('9. articles');
 const vm = require('vm');
 const KINDS = ['p', 'h', 'quote', 'callout', 'list', 'figure', 'code', 'tex',
-               'table', 'widget', 'scrolly'];
+               'table', 'widget', 'scrolly', 'flows'];
+KINDS.push('diagram'); // an SVG from tools/render-mermaid.py
+
+// A diagram block (or hero): its rendered SVG exists and it has alt text.
+function checkDiagram(where, d) {
+  checked += 2;
+  if (!fs.existsSync(path.join(ROOT, d.diagram))) fail(where, 'diagram file missing: ' + d.diagram);
+  if (!d.alt) fail(where, 'diagram without alt text: ' + d.diagram);
+}
 
 function loadArticle(id) {
   const file = path.join(ROOT, 'js', 'articles', id + '.js');
@@ -283,6 +291,7 @@ for (const p of PROJECTS) {
     checked++;
     if (!spec.demo.alt) fail(where, 'demo without alt text');
   }
+  if (spec.hero) checkDiagram(where, spec.hero);
   if (spec.closing) chapters.push(spec.closing);
 
   const ids = new Set();
@@ -312,6 +321,15 @@ for (const p of PROJECTS) {
       if (k === 'figure') {
         if (!fs.existsSync(path.join(ROOT, b.figure.split('?')[0]))) fail(where, 'figure file missing: ' + b.figure);
         if (!b.alt) fail(where, 'figure without alt text: ' + b.figure);
+      }
+      if (k === 'diagram') checkDiagram(where, b);
+      if (k === 'flows') {
+        for (const f of b.flows) {
+          for (const x of ['src', 'poster']) {
+            if (!f[x] || !fs.existsSync(path.join(ROOT, f[x]))) fail(where, 'flow ' + x + ' missing: ' + f[x]);
+          }
+          if (!f.alt) fail(where, 'flow without alt text: ' + f.src);
+        }
       }
     }
   }

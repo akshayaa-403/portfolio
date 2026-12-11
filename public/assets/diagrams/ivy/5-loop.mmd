@@ -1,0 +1,12 @@
+flowchart TD
+  accTitle: The learning loop
+  accDescr: The /generate-intents command pulls resolved Jira tickets. One language-model call per ticket, at temperature 0, distils each into a request, a resolution, a category and the user’s phrasings. Requests are clustered within each category by word overlap, Jaccard threshold 0.3. The model names each cluster, and the utterances stay the users’ real phrasings, up to 40 per intent. A Slack card offers Approve and load, which loads them into Lex as new intents, or Deny, which gives a CSV.
+  T["Resolved Jira tickets"] -- "/generate-intents" --> X["One LLM call per ticket<br/>temperature 0<br/>request · resolution ·<br/>category · phrasings"]
+  X --> C["Cluster within each category<br/>Jaccard, threshold 0.3"]
+  C --> N["LLM names each cluster<br/>utterances stay the users’<br/>phrasings, up to 40"]
+  N --> R{"Slack card"}
+  R -- "Approve #amp; load" --> L["New Lex intents<br/>rung L1"]
+  R -- "Deny (get CSV)" --> CSV["CSV"]
+  class L rung
+  class R gate
+  class CSV muted

@@ -1,0 +1,11 @@
+flowchart TD
+  accTitle: IVY’s escalation ladder
+  accDescr: A Slack message goes to Lex V2 first. With the ladder flag on, every rung replies with a button that takes the same question one rung down, from Lex V2 to the local knowledge base, then to a language model, then to a person. With no knowledge base the worker skips that rung by itself. With the flag off, which is the default, the original path runs with no ladder buttons.
+  Q["Slack DM<br/>“My timesheet won’t submit”"] --> L1["L1 · Lex V2<br/>333 intents"]
+  L1 -. "flag off (default)" .-> OLD["Original path<br/>no ladder buttons"]
+  L1 -- "Explore Knowledge base" --> L2["L2 · Knowledge base<br/>330 intents, hit at ≥ 0.30"]
+  L1 -. "no knowledge base:<br/>skipped by itself" .-> L3
+  L2 -- "Try another solution" --> L3["L3 · LLM<br/>Claude on Bedrock by default<br/>follow-ups stay, up to 50 turns"]
+  L3 -- "Talk to a support agent" --> L4["L4 · A person<br/>an on-shift agent with room,<br/>or the queue"]
+  class L1,L2,L3,L4 rung
+  class OLD muted
