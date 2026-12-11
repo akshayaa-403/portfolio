@@ -98,7 +98,7 @@ def main():
             pg.add_script_tag(url=MERMAID)
         pg.evaluate("""tv => document.fonts.load("400 13px 'IBM Plex Mono'").then(() =>
             mermaid.initialize({ startOnLoad: false, theme: 'base', themeVariables: tv,
-              securityLevel: 'strict', htmlLabels: false,
+              securityLevel: 'strict', htmlLabels: false, fontSize: 13,
               flowchart: { htmlLabels: false, curve: 'linear', wrappingWidth: 320 } }))""", TV)
         for s in sets:
             for f in sorted(glob.glob(os.path.join(BASE, s, "*.mmd"))):

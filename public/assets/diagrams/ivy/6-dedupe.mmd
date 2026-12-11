@@ -1,11 +1,17 @@
+---
+config:
+  flowchart:
+    nodeSpacing: 14
+    rankSpacing: 36
+---
 flowchart TD
   accTitle: Who keeps a shared phrasing
   accDescr: The export held 2,672 utterances, 2,615 distinct. 54 strings sat in more than one intent, and 57 copies had to go before Lex V2 would build. If the smallest intent keeps each one, the shipped rule, 4 intents are emptied and ApplicationLicenses drops from 51 utterances to 23. If the first in file keeps it, 12 intents are emptied; if the biggest does, 13. Then How do I request access to github lands on a generic licence intent.
-  U["2,672 utterances<br/>2,615 distinct"] --> S["54 strings in 2+ intents<br/>57 copies must go"]
-  S --> R{"Who keeps it?"}
-  R -- "smallest<br/>(shipped)" --> A["4 intents<br/>emptied<br/>ApplicationLicenses<br/>51 → 23"]
-  R -- "first<br/>in file" --> B["12 intents<br/>emptied"]
-  R -- "biggest" --> C["13 intents<br/>emptied"]
+  U["2,672 utterances<br/>2,615 distinct"] --> S["54 strings in<br/>2+ intents:<br/>57 copies must go"]
+  S --> R{"Who<br/>keeps it?"}
+  R -- "smallest<br/>(shipped)" --> A["4 emptied<br/>Application-<br/>Licenses<br/>51 → 23"]
+  R -- "first<br/>in file" --> B["12<br/>emptied"]
+  R -- "biggest" --> C["13<br/>emptied"]
   B --> G["“How do I request<br/>access to github?”<br/>lands on a generic<br/>licence intent"]
   C --> G
   class A answer

@@ -1,8 +1,12 @@
 /* Renders one hobby gallery from ?id= on hobby.html.
    Gallery copy, photo counts and captions come from js/hobby-data.js.
 
-   Layout is a masonry mosaic, all in CSS (.hob-shots in css/project.css): each
-   tile carries its aspect ratio as --ar and that is all the layout needs. */
+   Every picture is a paper print pinned to the wall, swaying a little on its
+   pin (owner's pick, 2026-12-11; numbers from
+   .claude/research/urja-project-animation.md). JS writes the markup and each
+   print's random sway once per load (--a 1.4-3deg amplitude, --t 3.5-7.5s
+   cycle, --d 0-3s start, --dx/--dy a hand-pinned nudge); the paper, the pin,
+   the sway and the reduced-motion tilt are CSS (css/style.css section 15). */
 (function () {
   'use strict';
 
@@ -36,42 +40,35 @@
     var d = document.querySelector('meta[name="description"]');
     if (d) d.setAttribute('content', g.blurb);
 
+    function rnd(min, span) { return min + span * Math.random(); }
     var shots = '';
     for (var i = 1; i <= g.n; i++) {
       var cap = (g.captions && g.captions[i - 1]) || '';
       var file = id + '-' + i + '.webp';
-      // Intrinsic size from js/hobby-dims.js, so the browser reserves the
-      // right box before the image arrives. Without width/height every tile
-      // resized on decode and the whole gallery shifted underneath the reader.
+      // Intrinsic size from js/hobby-dims.js, so the browser reserves the box
+      // before the image arrives.
       var dim = (typeof HOBBY_DIMS !== 'undefined') ? HOBBY_DIMS[file] : null;
       var base = 'public/assets/hobbies/' + encodeURIComponent(file);
+      // The 600px variant exists only for sources wider than about 660px
+      // (tools/build-image-variants.py); a print is about 300px wide.
+      var src = (dim && dim[0] > 660) ? base.replace(/\.webp$/, '-600.webp') : base;
+      var style = '--a:' + rnd(1.4, 1.6).toFixed(2) + 'deg;--t:' + rnd(3.5, 4).toFixed(2) +
+        's;--d:' + rnd(0, 3).toFixed(2) + 's;--dx:' + Math.floor(rnd(-10, 20)) +
+        'px;--dy:' + Math.floor(rnd(-10, 20)) + 'px';
 
-      /* A 600px variant exists for every source wider than ~660px (see
-         tools/build-image-variants.py). Phones were being served the full-size
-         desktop file — up to 198 KB for a tile a few hundred px wide. */
-      var small = (dim && dim[0] > 660)
-        ? 'public/assets/hobbies/' +
-          encodeURIComponent(file.replace(/\.webp$/, '-600.webp'))
-        : null;
-
-      shots += '<figure class="hob-shot"' +
-          (dim ? ' style="--ar:' + (dim[0] / dim[1]).toFixed(4) + '"' : '') + '>' +
-        /* A real <button>, not a click handler on the <img>: the tile has to
-           be reachable and operable from the keyboard, and the browser's own
-           button semantics announce it as something that does a thing. */
-        '<button class="hob-shot__btn" type="button" data-cue="View full size" data-shot="' + i + '" ' +
+      shots += '<li class="pin-card" style="' + style + '">' +
+        /* A real <button>: reachable and operable from the keyboard, and
+           announced as something that does a thing (opens the lightbox). */
+        '<button class="pin-card__link" type="button" data-cue="View full size" data-shot="' + i + '" ' +
                 'aria-label="Open ' + esc(cap || (g.label + ' ' + i)) + ' full size">' +
-        '<img src="' + base + '"' +
-             (small
-               ? ' srcset="' + small + ' 600w, ' + base + ' ' + dim[0] + 'w"' +
-                 ' sizes="(max-width: 899.98px) 50vw, 33vw"'
-               : '') +
-             ' alt="' + esc(cap || (g.label + ' photograph ' + i)) + '"' +
-             (dim ? ' width="' + dim[0] + '" height="' + dim[1] + '"' : '') +
-             ' loading="lazy" decoding="async">' +
+          '<span class="pin-card__sheet">' +
+            '<img src="' + src + '" alt=""' +
+              (dim ? ' width="' + dim[0] + '" height="' + dim[1] + '"' : '') +
+              ' loading="lazy" decoding="async">' +
+          '</span>' +
+          (cap ? '<span class="pin-card__cap">' + esc(cap) + '</span>' : '') +
         '</button>' +
-        (cap ? '<figcaption>' + esc(cap) + '</figcaption>' : '') +
-      '</figure>';
+      '</li>';
     }
 
     // prev / next around the three galleries, wrapping at both ends
@@ -89,7 +86,7 @@
 
       '<p class="hobby__blurb">' + esc(g.blurb) + '</p>' +
 
-      '<div class="hob-shots">' + shots + '</div>' +
+      '<ul class="pin-row pin-row--gallery" role="list">' + shots + '</ul>' +
 
       '<nav class="detail__nav" aria-label="Gallery navigation">' +
         '<a href="hobby.html?id=' + esc(prev) + '">&larr; ' + esc(GROUPS[prev].label) + '</a>' +

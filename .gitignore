@@ -35,3 +35,6 @@ dist-ssr
 text.md
 # Raw Sygnius Colab exports: contain live API keys and real phone numbers. Never commit.
 sygnius work/
+
+# Python bytecode caches.
+__pycache__/

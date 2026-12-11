@@ -23,7 +23,7 @@
 
    Shape: { groups: [{ topic, books: [{ title, author, cover?, spine?,
                               heightMm, widthMm, pages, hardback?,
-                              current?, note?, url? }] }] }
+                              current?, note? }] }] }
 
    `current: true` marks the book being read now: it stands last on the
    shelf, face out, under "Currently reading".
@@ -46,7 +46,6 @@ var readings = {
           widthMm: 153,
           pages: 384,
           hardback: true,
-          url: 'https://www.goodreads.com/book/show/33229792-80-000-hours',
           note: 'On spending a career on something that matters, argued from evidence rather than from feeling.'
         },
         {
@@ -58,7 +57,6 @@ var readings = {
           widthMm: 159,
           pages: 304,
           hardback: true,
-          url: 'https://www.goodreads.com/book/show/39101777-surrounded-by-idiots',
           note: 'Four behaviour types, and the uncomfortable business of working out which one you are.'
         },
         {
@@ -69,7 +67,6 @@ var readings = {
           heightMm: 213,
           widthMm: 139,
           pages: 288,
-          url: 'https://www.goodreads.com/book/show/43306206-the-courage-to-be-disliked',
           note: 'Adler’s psychology as a five-night argument between a philosopher and a young man who refuses to be convinced.'
         },
         {
@@ -90,7 +87,6 @@ var readings = {
           heightMm: 185,
           widthMm: 115,
           pages: 288,
-          url: 'https://www.goodreads.com/book/show/24905747-the-art-of-creative-thinking',
           note: 'Eighty-nine short chapters, each one a way of getting unstuck. Best read out of order.'
         }
       ]

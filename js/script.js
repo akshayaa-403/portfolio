@@ -155,10 +155,8 @@
     function say(i) {
       var b = books[i];
       var title = esc(b.title);
-      caption.innerHTML = (b.url
-          ? '<a href="' + safeUrl(b.url) + '" target="_blank" rel="noopener">' + title +
-            ' <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>'
-          : '<b>' + title + '</b>') +
+      // No links out (owner's request, 2026-12-11): the title is plain text.
+      caption.innerHTML = '<b>' + title + '</b>' +
         (b.author ? ' · ' + esc(b.author) : '') +
         (b.note ? ' — ' + esc(b.note) : '');
     }

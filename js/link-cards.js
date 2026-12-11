@@ -23,7 +23,6 @@
   };
   var fine = matchMedia('(hover: hover) and (pointer: fine)');
   var still = matchMedia('(prefers-reduced-motion: reduce)');
-  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   var card = document.createElement('div');
   card.className = 'lcard';
@@ -50,12 +49,11 @@
 
   function fill(kind) {
     if (kind === 'github') {
-      var g = D.github, to = g.to.split('-');
+      var g = D.github;
       card.innerHTML = head(g, kind) +
         '<div class="lcard__grid" aria-hidden="true"></div>' +
-        '<p class="lcard__stats"><span>' + esc(g.total.toLocaleString('en')) + ' contributions in the last year' +
-        (g.followers ? ' · ' + esc(g.followers) + ' followers' : '') + '</span>' +
-        '<span>' + esc(MONTHS[+to[1] - 1] + ' ' + to[0]) + '</span></p>';
+        '<p class="lcard__stats">' + esc(g.total.toLocaleString('en')) + ' contributions in the last year' +
+        (g.followers ? ' · ' + esc(g.followers) + ' followers' : '') + '</p>';
       var grid = card.querySelector('.lcard__grid');
       for (var i = 0; i < g.levels.length; i++) {
         var c = document.createElement('i');

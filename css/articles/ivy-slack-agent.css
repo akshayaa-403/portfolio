@@ -1,7 +1,15 @@
-/* Project IVY — the ladder. Every colour is a token. */
+/* Project IVY — the ladder, drawn as diagrams. Every colour is a token. */
 
 
-/* ---------- rail: Ask IVY something ---------- */
+/* ---------- chapter titles: a small mono label over a hairline ---------- */
+.a[data-form="ladder"] .a-ch__title {
+  margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--line);
+  color: var(--ink-soft); font: 500 12px/1.5 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+}
+.a[data-form="ladder"] .a-ch__head { display: block; margin-bottom: 32px; }
+.a[data-form="ladder"] .a-ch__art { display: none; } /* the diagrams carry the pictures */
+
+/* ---------- the matcher's question box ---------- */
 .iv-ask__k { display: block; margin: 0 0 6px; color: var(--ink-soft); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
 .iv-ask__in {
   box-sizing: border-box; width: 100%; padding: 9px 11px;
@@ -9,32 +17,35 @@
   background: var(--bg); color: var(--ink); font: 13px/1.4 var(--font-mono);
 }
 .iv-ask__in:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.iv-gauge { margin: 14px 0 0; padding: 0; list-style: none; border-left: 2px solid var(--line-strong); }
-.iv-gauge__r { display: grid; grid-template-columns: 2.4em 1fr; gap: 0 8px; padding: 7px 0 7px 10px; }
-.iv-gauge__r.is-on { border-left: 3px solid var(--accent); margin-left: -2px; background: var(--accent-tint); }
-.iv-gauge__n { grid-row: span 2; color: var(--accent-ink); font-weight: 600; }
-.iv-gauge__t { color: var(--ink); }
-.iv-gauge__v { color: var(--ink-soft); font-size: 11.5px; overflow-wrap: anywhere; }
-.iv-gauge__foot { margin: 10px 0 0; color: var(--ink-muted); font-size: 11px; }
-
-/* ---------- the ladder ---------- */
-.iv-flags { gap: 8px 16px; }
 .iv-flag { display: inline-flex; gap: 6px; align-items: center; color: var(--ink-body); font-size: 11.5px; cursor: pointer; overflow-wrap: anywhere; }
 .iv-flag input { accent-color: var(--accent); width: 16px; height: 16px; }
-.iv-ladder { margin: 0 0 12px; padding: 0 0 0 4px; list-style: none; border-left: 3px solid var(--line-strong); border-right: 3px solid var(--line-strong); }
-.iv-rung {
-  display: grid; grid-template-columns: 2.4em minmax(0, 1fr) 1.2em; gap: 8px; align-items: center;
-  padding: 8px 8px; border-bottom: 2px solid var(--line-strong); color: var(--ink-muted);
+
+/* ---------- diagrams (js/article.js `diagram`, tools/render-mermaid.py) ----------
+   The SVG's colours are var(--token)s already; these rules only add the
+   card and the classes the .mmd sources name. Unscoped, because the hero
+   sits in the demo slot outside the article. One accent: the question's
+   path. */
+.a-diagram__stage {
+  padding: clamp(14px, 3vw, 32px); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface, var(--bg));
 }
-.iv-rung:last-child { border-bottom: 0; }
-.iv-rung.is-seen { color: var(--ink-body); }
-.iv-rung.is-here { background: var(--accent-tint-strong); color: var(--ink); }
-.iv-rung.is-off .iv-rung__t { text-decoration: line-through; text-decoration-color: var(--ink-muted); }
-.iv-rung__n { font-weight: 700; color: var(--accent-ink); }
-.iv-rung__m { color: var(--accent-ink); }
-.iv-say { min-height: 4.6em; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); }
-.iv-say__t { margin: 0 0 6px; color: var(--ink); }
-.iv-say__b { display: inline-block; padding: 3px 10px; border-radius: 4px; background: var(--accent-deep); color: var(--on-accent-deep, #fff); font-size: 12px; }
+.a-diagram__stage svg { display: block; height: auto; margin-inline: auto; font-family: var(--font-mono); }
+.a-diagram__stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.a-diagram .rung :is(rect, path, polygon, circle) { stroke: var(--accent) !important; stroke-width: 2px !important; }
+.a-diagram .answer :is(rect, path, polygon, circle) { fill: var(--accent-tint) !important; stroke: var(--accent) !important; }
+.a-diagram .gate :is(rect, path, polygon, circle) { stroke: var(--ink-soft) !important; }
+.a-diagram .muted :is(rect, path, polygon, circle) { stroke-dasharray: 4 3; }
+.a-diagram .muted text, .a-diagram .note text { fill: var(--ink-soft) !important; }
+.a-diagram .note :is(rect, path, polygon) { fill: var(--bg) !important; stroke: var(--line-strong) !important; stroke-dasharray: 2 3; }
+/* Mermaid sets a sequence message's last line on its arrow; lift it clear. */
+.a-diagram .messageText { transform: translateY(-4px); }
+.detail__demo .a-diagram { margin: 0; }
+.detail__demo .a-diagram figcaption { margin-top: 10px; color: var(--ink-soft); font: 12.5px/1.5 var(--font-mono); }
+@media (max-width: 599.98px) {
+  /* The message flow keeps a readable width and scrolls sideways. */
+  .a-diagram--scroll .a-diagram__stage { overflow-x: auto; overscroll-behavior-x: contain; }
+  .a-diagram--scroll .a-diagram__stage svg { min-width: 720px; }
+}
 
 /* ---------- tug of war ---------- */
 .iv-tug { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 14px; margin: 0 0 14px; }
@@ -96,7 +107,5 @@
   .iv-tug { grid-template-columns: minmax(0, 1fr); }
   .iv-bar { grid-template-columns: minmax(0, 1fr) 4em; }
   .iv-bar__track { grid-column: 1 / -1; grid-row: 2; }
-  .iv-rung { grid-template-columns: 2em minmax(0, 1fr) 1em; padding: 5px 6px; }
-  .a-scrolly .iv-say { min-height: 0; }
 }
 .a[data-form="ladder"] .k-slider__label { white-space: normal; }

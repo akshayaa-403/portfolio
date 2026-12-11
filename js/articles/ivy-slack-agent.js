@@ -1,8 +1,9 @@
 /* Project IVY — "The ladder, and who climbs it".
    One request from the demo script followed down IVY's escalation ladder.
 
-   Shared state: whatever the reader types into "Ask IVY something" lives in
-   ASK, and every rung widget re-evaluates it. KB is the local knowledge base
+   Shared state: the question typed into the matcher lives in ASK, and the
+   widgets that read it re-evaluate it. The ladder itself is drawn by the
+   diagrams (public/assets/diagrams/ivy, tools/render-mermaid.py). KB is the local knowledge base
    as shipped: intent names, categories and token sets only — no utterances,
    no responses (see the caption under the matcher for what was withheld). */
 (function () {
@@ -224,18 +225,17 @@
         },
         blocks: [
           { h: 'The ladder' },
-          { scrolly: 'ladder', caption: 'The ladder as the worker decides it, with the real flags. The bot’s lines are the strings in lambda_o3_slack_worker.py. Lex, the LLM and the human are not run here; the knowledge-base rung is, on your question.',
-            steps: [
-              { p: 'A message leaves Slack, goes through API Gateway to the handler, is deduplicated by `event_id` and lands on SQS. The worker picks it up, so a slow reply never becomes two replies.', state: { at: 0, ladder: true, kb: true, lex: false } },
-              { p: 'The worker asks Lex first. For the timesheet question it has nothing confident.', state: { at: 1, ladder: true, kb: true, lex: false } },
-              { p: 'When Lex misses and a knowledge base exists, IVY does **not** run it straight away. It asks: *"Want me to search the knowledge base?"* The user presses a button to go down a rung, so each layer reads as its own step.', state: { at: 2, ladder: true, kb: true, lex: false } },
-              { p: 'If no knowledge base is provisioned, the worker skips the rung silently and runs the next one, stopping at the first real answer. Untick the knowledge base and watch the rung grey out.', state: { at: 2, ladder: true, kb: false, lex: false } },
-              { p: 'Every button carries its own state: the next rung and the question, cut to 1,500 characters. No extra session record is needed. Rung 3 is the LLM; the last button hands over to a person.', state: { at: 4, ladder: true, kb: true, lex: false } },
-              { p: 'The whole ladder sits behind `ENABLE_ESCALATION_LADDER`, which defaults to off. With it off, the worker runs its original path and none of these buttons appear.', state: { at: 1, ladder: false, kb: true, lex: false } }
-            ] },
+          { p: 'When Lex misses and a knowledge base exists, IVY does **not** run it straight away. It asks: *"Want me to search the knowledge base?"* The user presses a button to go down a rung, so each layer reads as its own step. If no knowledge base is provisioned, the worker skips the rung by itself and runs the next one.' },
+          { p: 'Every button carries its own state: the next rung and the question, cut to 1,500 characters, so no extra session record is needed. The whole ladder sits behind `ENABLE_ESCALATION_LADDER`, which defaults to off; with it off, the worker runs its original path and none of these buttons appear.' },
+          { diagram: 'public/assets/diagrams/ivy/3-timesheet.svg',
+            alt: 'One timesheet question, all the way down: Lex has nothing confident, the knowledge base matches Workday queries at 0.439, and if the user is still stuck the LLM and then a person.',
+            caption: 'The timesheet question as a sequence. The button labels are the worker’s own; 0.439 is the matcher’s score for this question, re-run below.' },
           { h: 'A knowledge base in memory' },
           { p: 'The worker can call a Bedrock knowledge base for the second rung, but none was provisioned, so the rung that runs is a local stand-in I wrote, data/intent_kb.json: the 330 exported intents that have an answer, 2,672 utterances in 13 categories, loaded from one JSON file and searched in memory.' },
           { p: 'The matcher is keyword overlap, weighted so rare words count for more. A word in one intent, like [[pcq|pcq]], weighs 6.11. A word in 150 of them, like [[access|access]], weighs 1.79. The score is the share of your question’s weight an intent covers, and a hit needs at least 0.30.' },
+          { diagram: 'public/assets/diagrams/ivy/4-matcher.svg',
+            alt: 'The knowledge-base matcher: words, weights, a score for each of 330 intents, and a hit at 0.30 or more.',
+            caption: 'The matcher as a pipeline. The formulas below are its exact form; the note at the bottom is the failure described under The hard part.' },
           { tex: '\\mathrm{idf}(t) = \\ln\\frac{N+1}{\\mathrm{df}(t)+1} + 1',
             caption: 'A word’s weight. N = 330, and a word the knowledge base has never seen weighs 1.' },
           { tex: '\\mathrm{score}(d) = \\frac{\\sum_{t \\in q ∩ d} \\mathrm{idf}(t)}{\\sum_{t \\in q} \\mathrm{idf}(t)}',
@@ -249,12 +249,9 @@
           { p: 'The bottom rung, "Talk to a support agent", goes to a dispatcher. It reserves the least-loaded agent on shift with a conditional write that only succeeds while they have fewer than 5 open chats; if nobody has room, the ticket queues.' },
           { h: 'A closed ticket becomes a rung' },
           { p: 'The ladder only helps if the top rungs keep learning. So I built a loop that turns resolved Jira tickets into new Lex intents, with a person approving each batch in Slack.' },
-          { list: [
-            '`/generate-intents` pulls resolved tickets. One LLM call per ticket, at temperature 0, distils each into a request, a resolution, a category and the user’s phrasings.',
-            'Within each category, requests are clustered by word overlap (Jaccard), threshold 0.3.',
-            'The LLM names each cluster, but the utterances stay the users’ real phrasings, up to 40 per intent.',
-            'A Slack card offers **Approve & load** or **Deny (get CSV)**. Approve loads them into Lex.'
-          ], ordered: true },
+          { diagram: 'public/assets/diagrams/ivy/5-loop.svg',
+            alt: 'The learning loop: resolved Jira tickets, one LLM call per ticket, clustering by Jaccard at 0.3, named clusters, and a Slack card to approve or deny.',
+            caption: '`/generate-intents`, step by step. One LLM call per ticket at temperature 0 distils a request, a resolution, a category and the user’s phrasings; **Approve & load** puts the new intents into Lex.' },
           { p: 'Two of the four sample tickets are about Smartsheet. "Get access to Smartsheet" and "Get a Smartsheet license for planning" share one word in four, a Jaccard of {{jac|0.25}}, so at 0.3 they stay apart and the card proposes {{clusters|4}} intents.' },
           { widget: 'loop', size: 'wide', caption: 'The four sample tickets (SUP-1001 to 1004, synthetic), clustered with the real algorithm. Move the threshold and switch the wording of SUP-1004. A fourth cluster gets a name built from its words, as the code does when the label queue runs dry. Approve adds the proposals to the matcher above, in this page only.' },
           { p: 'Press Approve and scroll back up to the matcher. "my vpn keeps dropping" now goes to VpnDisconnecting, because that is how the person in SUP-1002 put it. The mock data is convenient on purpose, but the idea holds: a question that needed a person last week can be answered by the ladder this week.' }
@@ -271,6 +268,9 @@
           { h: 'Who keeps a shared phrasing' },
           { p: 'A Lex V2 build fails if one sample utterance belongs to two intents. The export had 2,672 utterances, 2,615 distinct: 54 strings were shared, and 57 copies had to go.' },
           { p: 'My rule in `dedupe_cross_intent_utterances`: the intent with the fewest utterances keeps it. The specific intent keeps its phrasing and the catch-all lets it go. Under that rule, [[ApplicationLicenses|al]] drops from 51 utterances to {{al-count|23}}.' },
+          { diagram: 'public/assets/diagrams/ivy/6-dedupe.svg',
+            alt: 'Who keeps a shared phrasing: 57 copies must go; the smallest-intent rule empties 4 intents, first in file 12, biggest 13.',
+            caption: 'The three rules over the whole export. Only the shipped rule keeps the specific access intents alive.' },
           { widget: 'tug', size: 'wide', caption: 'ApplicationLicenses against the five intents whose every utterance it also holds. Pick a rule and see who keeps each shared phrasing. Phrasings that name internal systems, links or people are counted but withheld. The 57 removals and emptied-intent counts are for the whole export under each rule.' },
           { p: 'Pick either other rule and the five specific intents end up empty, so Lex prunes them. Then "How do I request access to github?" lands on a generic licence intent. Nothing errors; the bot just gets vaguer.' },
           { h: 'Confident and wrong' },
@@ -279,6 +279,9 @@
           { h: 'Reading screenshots' },
           { p: 'People often paste a screenshot of the error and type nothing else. With the ladder on, the text read off the picture goes down the same rungs as typed text. Choosing the OCR engine meant a benchmark: four engines scored against my hand-typed transcriptions of the five synthetic cards already in the repo, as one minus edit distance over length.' },
           { figure: 'public/assets/projects/ivy-timesheet-card.webp', alt: 'A synthetic error card: TimeTrack Portal, Timesheet submission failed, Error: Timesheet period is locked for payroll processing, Employee: Test User.', caption: 'One of the five synthetic test cards already in the repo’s fixtures, transcribed by hand for the benchmark.', size: 'column' },
+          { diagram: 'public/assets/diagrams/ivy/7-ocr.svg',
+            alt: 'Choosing an OCR engine: accuracy barely separated four engines, model load did; PaddleOCR was packaged but IVY’s OCR is Textract.',
+            caption: 'How the benchmark narrowed. The ten-screenshot container is modelled from measured numbers, not a measured deployment.' },
           { widget: 'ocr', size: 'wide', caption: 'Each engine’s real output on two of the cards, diffed against the ground truth in your browser. Below, a model of a cold Lambda: model load plus N images times the mean latency, from the benchmark. Arithmetic on measured numbers, not a measured deployment.' },
           { p: 'Accuracy barely separated them: Mistral OCR read every card perfectly and Textract scored 99.9%. Start-up cost did. PaddleOCR took 10.6 seconds to load and EasyOCR 12.1, which a Lambda pays every time it scales out. With {{n|10}} screenshots per container, the fastest is {{lead|Mistral OCR}}.' },
           { p: 'I still packaged PaddleOCR as a container image, with the weights baked in at build time, since only `/tmp` is writable at runtime. Under the local emulator a cold call took 4.3 seconds. It never went further: IVY’s OCR is Textract.' }
@@ -315,104 +318,6 @@
     ],
 
     widgets: {
-      /* ---- rail: the question, and what each rung does with it ---- */
-      ask: function (host, kit) {
-        var id = kit.id('q');
-        var input = kit.el('input', { type: 'text', id: id, class: 'iv-ask__in', value: ASK.q, maxlength: '300', autocomplete: 'off' });
-        host.appendChild(kit.el('label', { 'for': id, class: 'iv-ask__k', text: 'Ask IVY something' }));
-        host.appendChild(input);
-        var list = kit.el('ol', { class: 'iv-gauge' });
-        host.appendChild(list);
-        var RUNGS = [['lex', 'L1', 'Lex'], ['kb', 'L2', 'Knowledge base'], ['llm', 'L3', 'LLM'], ['human', 'L4', 'A human']];
-        var items = RUNGS.map(function (r) {
-          var v = kit.el('span', { class: 'iv-gauge__v' });
-          var li = kit.el('li', { class: 'iv-gauge__r', 'data-ch': r[0] },
-            kit.el('span', { class: 'iv-gauge__n', text: r[1] }), kit.el('span', { class: 'iv-gauge__t', text: r[2] }), v);
-          list.appendChild(li);
-          return { li: li, v: v, ch: r[0] };
-        });
-        var chars = kit.el('p', { class: 'iv-gauge__foot' });
-        host.appendChild(chars);
-        function update() {
-          var m = match(ASK.q);
-          items[0].v.textContent = 'runs in AWS; not simulated here';
-          items[1].v.textContent = m.best ? (m.best.score >= MIN ? m.best.name + ' · ' + f3(m.best.score) : 'below 0.30 · miss') : 'no match';
-          items[2].v.textContent = 'always available';
-          items[3].v.textContent = 'the on-shift dispatcher';
-          chars.textContent = 'The button carries ' + Math.min(ASK.q.length, 1500) + ' of 1,500 characters.';
-        }
-        input.addEventListener('input', function () { ASK.set(input.value, 'rail'); });
-        ASK.on(function (src) { if (src !== 'rail') input.value = ASK.q; update(); });
-        kit.onChapter(function (ch) {
-          items.forEach(function (it) { it.li.classList.toggle('is-on', it.ch === ch); });
-        });
-        update();
-      },
-
-      /* ---- the ladder, as a scrolly ---- */
-      ladder: function (host, kit) {
-        var st = { at: 0, ladder: true, kb: true, lex: false };
-        function box(label, key) {
-          var cb = kit.el('input', { type: 'checkbox' });
-          cb.addEventListener('change', function () { st[key] = cb.checked; st.at = Math.min(st.at, 1); draw(); });
-          return { el: kit.el('label', { class: 'iv-flag' }, cb, ' ' + label), cb: cb, key: key };
-        }
-        var flags = [box('ENABLE_ESCALATION_LADDER', 'ladder'), box('knowledge base provisioned', 'kb'), box('Lex answers', 'lex')];
-        var next = kit.button('Press the button', function () { st.at++; draw(); }, 'k-btn--primary');
-        var reset = kit.button('Start again', function () { st.at = 0; draw(); });
-        host.appendChild(kit.el('div', { class: 'k-row iv-flags' }, flags.map(function (f) { return f.el; })));
-        var rungs = kit.el('ol', { class: 'iv-ladder' });
-        host.appendChild(rungs);
-        var say = kit.el('div', { class: 'iv-say', 'aria-live': 'polite' });
-        host.appendChild(say);
-        host.appendChild(kit.el('div', { class: 'k-row' }, next, reset));
-        var NAMES = [['pipe', '·', 'Slack → handler → SQS → worker'],
-          ['lex', 'L1', 'Lex V2'], ['kb', 'L2', 'Knowledge base'], ['llm', 'L3', 'LLM'], ['human', 'L4', 'A human']];
-
-        // The sequence of events the worker produces for these flags.
-        function trace() {
-          var ev = [{ r: 'pipe', t: 'Deduplicated by event_id, queued on SQS, picked up by the worker.' }];
-          if (!st.ladder) {
-            ev.push({ r: 'lex', t: st.lex ? 'Lex answers.' : 'Lex misses. The ladder is off, so the original path runs, with no ladder buttons.' });
-            return ev;
-          }
-          if (st.lex) ev.push({ r: 'lex', t: 'Lex’s answer, with a button.', b: st.kb ? 'Explore Knowledge base' : 'Try another solution' });
-          else if (st.kb) ev.push({ r: 'lex', t: '“I couldn’t find a direct answer for that. Want me to search the knowledge base?”', b: 'Explore Knowledge base' });
-          else ev.push({ r: 'lex', t: 'No knowledge base, so nothing to offer: the worker moves on by itself.', skip: true });
-          if (st.kb) {
-            var m = match(ASK.q);
-            var hit = m.best && m.best.score >= MIN;
-            ev.push({ r: 'kb', t: hit ? 'Matched “' + m.best.name + '” at ' + f3(m.best.score) + ', and shows that intent’s answer.'
-              : '“I couldn’t find anything specific in the knowledge base for this. Want me to try our AI assistant?”', b: 'Try another solution' });
-          }
-          ev.push({ r: 'llm', t: 'An LLM answer (not called here). From now on follow-ups stay with the model, up to 50 turns.', b: 'Talk to a support agent' });
-          ev.push({ r: 'human', t: 'Handed to the dispatcher: an on-shift agent with room, or the queue.' });
-          return ev;
-        }
-        function draw() {
-          flags.forEach(function (f) { f.cb.checked = st[f.key]; });
-          var ev = trace(), at = Math.min(st.at, ev.length - 1), cur = ev[at];
-          var seen = {}; ev.slice(0, at + 1).forEach(function (e) { seen[e.r] = 1; });
-          var inTrace = {}; ev.forEach(function (e) { inTrace[e.r] = 1; });
-          rungs.textContent = '';
-          NAMES.forEach(function (n) {
-            var off = n[0] === 'kb' && (!st.kb || !st.ladder);
-            rungs.appendChild(kit.el('li', { class: 'iv-rung' + (cur.r === n[0] ? ' is-here' : '') + (seen[n[0]] ? ' is-seen' : '') + (off ? ' is-off' : '') },
-              kit.el('span', { class: 'iv-rung__n', text: n[1] }),
-              kit.el('span', { class: 'iv-rung__t', text: n[2] + (off ? ' — not provisioned, skipped' : '') }),
-              kit.el('span', { class: 'iv-rung__m', 'aria-hidden': 'true', text: cur.r === n[0] ? '◀' : '' })));
-          });
-          say.textContent = '';
-          say.appendChild(kit.el('p', { class: 'iv-say__t', text: cur.t }));
-          if (cur.b) say.appendChild(kit.el('span', { class: 'iv-say__b', text: cur.b }));
-          next.disabled = at >= ev.length - 1;
-          st.at = at;
-        }
-        ASK.on(draw);
-        draw();
-        return { set: function (s) { for (var k in s) st[k] = s[k]; draw(); } };
-      },
-
       /* ---- who keeps the utterance ---- */
       tug: function (host, kit) {
         var rule = 'small';
@@ -462,7 +367,7 @@
       matcher: function (host, kit) {
         var id = kit.id('mq');
         var input = kit.el('input', { type: 'text', id: id, class: 'iv-ask__in', value: ASK.q, maxlength: '300', autocomplete: 'off' });
-        host.appendChild(kit.el('label', { 'for': id, class: 'iv-ask__k', text: 'Your question (the same one as in “Ask IVY something”)' }));
+        host.appendChild(kit.el('label', { 'for': id, class: 'iv-ask__k', text: 'Your question' }));
         host.appendChild(input);
         var PRE = [['Timesheet', 'My timesheet won’t submit and the deadline is in an hour'],
           ['ADAM reset', 'How do I reset my ADAM account password?'], ['PCQ', 'Error: You do not have access to PCQ'],

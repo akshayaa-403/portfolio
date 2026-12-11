@@ -100,7 +100,7 @@
               alt: 'In the Day view, two waiting tasks are tapped in turn and each lands as a half-hour block after the now-line, one after the other.',
               title: 'A tap puts a waiting task in the next free slot.',
               text: 'Unscheduled tasks wait above the day; a tap sweeps forward from now and drops the task as a block, snapped to the quarter hour.' },
-            { label: 'Move and stretch it', src: 'public/assets/demos/habita-flow-move.mp4', poster: 'public/assets/demos/habita-flow-move.webp',
+            { label: 'Move and stretch', src: 'public/assets/demos/habita-flow-move.mp4', poster: 'public/assets/demos/habita-flow-move.webp',
               alt: '‘Send the invoice’ is dragged from 10:00 to 10:45, where it overlaps ‘Plan the sprint’ and the two sit side by side; then its bottom edge is pulled down to 11:45.',
               title: 'Drag a block to move it; pull its edge to change how long it takes.',
               text: 'Blocks snap to 15 minutes, and overlapping blocks sit side by side instead of hiding each other.' }
