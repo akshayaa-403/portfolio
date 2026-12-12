@@ -353,7 +353,7 @@
       if (!dlg) {
         dlg = card('Today’s palette, after Sanzo Wada',
           '<p class="bizcard__name">Today’s palette</p>' +
-          '<p class="bizcard__role">Combination ' + esc(no) + ', after Sanzo Wada</p>' +
+          '<p class="bizcard__role">Combination ' + esc(no) + '</p>' +
           '<ul class="wada__sw">' + pal.trio().map(function (h) {
             var ok = /^#[0-9a-f]{6}$/i.test(h);
             return '<li>' + (ok ? '<i style="background:' + h + '"></i>' : '') + '<code>' + esc(h) + '</code></li>';
@@ -362,7 +362,7 @@
           '<cite><a href="https://colors.elwyn.co" target="_blank" rel="noopener noreferrer">A Dictionary of Color Combinations</a></cite>, first published in six volumes in 1933–34, ' +
           'sets colours side by side in twos, threes and fours.</p>' +
           '<p class="wada__p">This site keeps ' + total + ' of his three-colour combinations and takes a new one ' +
-          'each day. Every accent on the page is rebuilt from it, then made lighter or darker until it passes contrast.</p>',
+          'each day. Every accent on the page is rebuilt from it.</p>',
           function () { chip.focus({ preventScroll: true }); });
         dlg.classList.add('wada');
       }

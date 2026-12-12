@@ -86,17 +86,20 @@
 @media (max-width: 899.98px) {
   [data-mode='desk'] .desk { display: block; inset: 0; }
   .desk > :not(.desk__wall, .desk__top) { display: none; }
-  .desk__top { height: 20%; }
+  .desk { --desk-top-h: 20%; }
 }
 
 /* --- The wall ---------------------------------------------------------------
    Leaf shadows on the wall behind everything on the desk, drawn by
    js/desk-wall.js on a canvas it puts first in .desk: z 0 and earlier in the
    order than the tabletop, so the tabletop and every object paint over it.
-   Only the leaves move, with the cursor, as on emilycampbell.co. */
+   Only the leaves move, with the cursor, as on emilycampbell.co.
+   Clipped at the tabletop's back edge, so no leaf shadow can land on the
+   wood whatever the compositor does with the canvas. */
 .desk__wall {
   position: absolute;
   inset: 0;
+  clip-path: inset(0 0 var(--desk-top-h, 32%) 0);
   width: 100%;
   height: 100%;
   z-index: 0;
@@ -117,7 +120,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 32%;
+  height: var(--desk-top-h, 32%);
   z-index: 0;
   pointer-events: none;
 }
@@ -660,7 +663,9 @@
   cursor: default;
 }
 .airdrop[hidden] { display: none; }
-.phone:has(.airdrop:not([hidden])) { z-index: 90; }
+/* An open popup lifts its prop over the others; --pop-z is set with [ ] in
+   the editor. */
+.phone:has(.airdrop:not([hidden])), .mug.is-open { z-index: var(--pop-z, 90); }
 .airdrop__title { margin: 0 0 1px; color: var(--ink); font-size: 11.5px; font-weight: 600; }
 .airdrop__sub { margin: 0 0 6px; color: var(--ink-muted); font-size: 11px; line-height: 1.3; text-wrap: balance; }
 .airdrop__thumb {
@@ -906,12 +911,12 @@
   left: 108%;
   top: -34%;
   width: max-content;
-  min-width: 8.5em;
+  min-width: 7em;
   margin: 0;
   padding: 0.35em 0.9em 0.5em;
   list-style: none;
   font-family: var(--font-script);
-  font-size: 17px;
+  font-size: 14px;
   line-height: 1.6em;
   color: var(--paper-ink);
   background:
@@ -1043,8 +1048,12 @@
   background: var(--veil-centre, rgba(6, 12, 20, 0.62));
   backdrop-filter: blur(6px);
 }
+/* Where the editor (?edit=1, Shift-drag) put each card: --pop-dx/--pop-dy on
+   the dialog, 0 = centred. */
 .bizcard__card {
   position: relative;
+  left: var(--pop-dx, 0);
+  top: var(--pop-dy, 0);
   /* 3:2, as big as the owner's mark-up (2026-11-26), and never taller than
      the window. */
   width: min(700px, 90vw, (100svh - 64px) * 1.5);
@@ -1133,7 +1142,10 @@
 .qt__seasons button[aria-pressed='true'] { border-color: var(--biz-accent, var(--accent-deep)); color: var(--paper-ink); }
 .qt__seasons button:hover { color: var(--paper-ink); }
 .qt__seasons button:focus-visible { outline: 2px solid var(--biz-accent, var(--accent-deep)); outline-offset: 2px; }
-.bizcard__ico { display: inline-block; width: 13px; height: 13px; margin-right: 7px; vertical-align: -2px; }
+/* The socials' icons lead each line: larger than the text and in the card's
+   accent (--biz-accent, measured 3:1 against this paper). */
+.bizcard__lines { line-height: 2.1; }
+.bizcard__ico { display: inline-block; width: 19px; height: 19px; margin-right: 10px; vertical-align: -5px; color: var(--biz-accent, var(--accent-deep)); }
 .bizcard__lines a {
   color: var(--paper-ink, #24211c);
   text-decoration: underline;
