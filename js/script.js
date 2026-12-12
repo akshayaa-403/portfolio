@@ -105,7 +105,7 @@
 
       return '<li class="book-slot' + (b.current ? ' book-slot--current' : '') + (isOpen ? ' is-open' : '') +
           '" style="--bt:' + t + 'px;--bw:' + w + 'px;--bh:' + h + 'px">' +
-        (b.current ? '<span class="book-slot__label">Now reading</span>' : '') +
+        (b.current ? '<span class="book-slot__label">Now reading ↓</span>' : '') +
         // Roving tabindex: the open book is the shelf's one tab stop.
         '<button class="book" type="button" data-book="' + i + '"' +
           ' aria-pressed="' + isOpen + '" tabindex="' + (isOpen ? 0 : -1) + '"' +
