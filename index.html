@@ -10,7 +10,7 @@
      script-src keeps it for the no-FOUC snippet that must run before paint.
      frame-ancestors is omitted: browsers ignore it in a <meta> CSP and warn,
      and GitHub Pages cannot send it as a header. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Akshayaa Kashyap — AI Engineer</title>
 
 <meta name="description" content="Akshayaa Kashyap is an AI engineer. She builds LLM agents and the data pipelines that feed them.">
@@ -631,18 +631,6 @@
 <script src="js/desk-data.js" defer></script>
 <script src="js/qr-tree.js" defer></script>
 <script src="js/desk-objects.js" defer></script>
-<!-- Dev-only: fetched solely when ?edit=1 is in the URL, so real visitors
-     never download or run them. Both self-gate on the same param as a
-     second line of defence. desk-editor.js places the desk's objects. -->
-<script>
-if (/[?&]edit=1/.test(location.search)) {
-  ['js/annotate.js', 'js/desk-editor.js'].forEach(function (src) {
-    var el = document.createElement('script');
-    el.src = src;
-    document.head.appendChild(el);
-  });
-}
-</script>
 <script src="js/cursor.js" defer></script>
 <!-- The photo popover, for the Hobbies cards. -->
 <script src="js/lightbox.js" defer></script>

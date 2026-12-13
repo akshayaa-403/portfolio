@@ -233,7 +233,7 @@
         if (!arg) { print('open: which one? ' + key('ls projects') + ' or ' + key('ls hobbies')); return; }
         var p = P.filter(function (x) { return x.id === arg; })[0] ||
                 P.filter(function (x) { return x.id.indexOf(arg) === 0 || x.title.toLowerCase().indexOf(arg) === 0; })[0];
-        var href = p ? 'work/' + encodeURIComponent(p.id) + '.html' : H[arg] ? 'hobby.html?id=' + encodeURIComponent(arg) : null;
+        var href = p ? 'work/' + encodeURIComponent(p.id) + '.html' : Object.prototype.hasOwnProperty.call(H, arg) ? 'hobby.html?id=' + encodeURIComponent(arg) : null;
         if (!href) { print('open: no project or gallery called ' + esc(arg)); return; }
         print('opening ' + esc(href) + ' …', 't-cmd');
         window.setTimeout(function () { location.href = href; }, reduce ? 0 : 350);
@@ -599,4 +599,16 @@
     initCards();
     initNight();
   });
+
+  /* Dev-only: js/annotate.js and js/desk-editor.js are fetched solely under
+     ?edit=1, so real visitors never download or run them; both self-gate on
+     the same param too. Lives here, not inline in index.html, so the CSP
+     needs no 'unsafe-inline' for scripts. */
+  if (window.isEditing()) {
+    ['js/annotate.js', 'js/desk-editor.js'].forEach(function (src) {
+      var el = document.createElement('script');
+      el.src = src;
+      document.head.appendChild(el);
+    });
+  }
 })();

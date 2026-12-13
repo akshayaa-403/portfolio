@@ -20,6 +20,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const { ROOT, esc, loadProjects, loadHobbies, loadDesk } = require('./data');
 
@@ -31,6 +32,12 @@ function page(o) {
   // A project with no case study (article: false) sends readers to its repo.
   const href = /^https?:/.test(o.target) ? o.target : '../' + o.target;
   const target = esc(href);
+  // JSON.stringify leaves "</script>" intact; \u003c keeps the string inside its tag.
+  const js = 'location.replace(' + JSON.stringify(href).replace(/</g, '\\u003c') + ');';
+  // The page's only script, allowed by hash: no 'unsafe-inline', nothing else runs.
+  const csp = "default-src 'none'; script-src 'sha256-" +
+    crypto.createHash('sha256').update(js).digest('base64') +
+    "'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'";
   return [
     '<!DOCTYPE html>',
     '<html lang="en">',
@@ -40,6 +47,7 @@ function page(o) {
     '<title>' + esc(o.title) + '</title>',
     '<meta name="description" content="' + esc(o.description) + '">',
     '<meta name="author" content="Akshayaa Kashyap">',
+    '<meta http-equiv="Content-Security-Policy" content="' + csp + '">',
     '<meta name="referrer" content="strict-origin-when-cross-origin">',
     '<meta name="theme-color" content="#f4f7fa" media="(prefers-color-scheme: light)">',
     '<meta name="theme-color" content="#0c1620" media="(prefers-color-scheme: dark)">',
@@ -64,7 +72,7 @@ function page(o) {
     '<!-- A visitor with JS goes straight to the real renderer; a crawler stays',
     '     here and reads the metadata above. replace() keeps this page out of',
     '     the back-button history, so Back returns where they came from. -->',
-    '<script>location.replace(' + JSON.stringify(href) + ');</script>',
+    '<script>' + js + '</script>',
     '<meta http-equiv="refresh" content="0; url=' + target + '">',
     '<style>',
     '  body { margin:0; padding:48px 24px; background:#f4f7fa; color:#00317a;',

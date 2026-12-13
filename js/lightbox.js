@@ -94,7 +94,7 @@
   w.portfolioLightbox = {
     open: function (galleryId, index) {
       var G = groups();
-      if (!G || !G[galleryId]) return false;
+      if (!G || !Object.prototype.hasOwnProperty.call(G, galleryId)) return false;
       build();
       gid = galleryId;
       show(Number(index) || 1);

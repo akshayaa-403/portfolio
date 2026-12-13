@@ -22,7 +22,8 @@
     if (!root) return;
 
     var id = currentId();
-    var g = GROUPS[id];
+    // Own keys only: ?id=constructor or __proto__ must not pass as a gallery.
+    var g = Object.prototype.hasOwnProperty.call(GROUPS, id) ? GROUPS[id] : null;
 
     if (!g) {
       root.innerHTML =

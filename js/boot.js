@@ -22,6 +22,9 @@
    Blocking parsing for one small uncached file is the price of no FOUC. */
 (function () {
   var r = document.documentElement;
+  // Anti-clickjacking: GitHub Pages cannot send X-Frame-Options and a meta
+  // CSP cannot carry frame-ancestors, so a framed copy of the site stays blank.
+  if (window.top !== window.self) r.style.display = 'none';
   r.classList.add('js');
 
   var desk = r.getAttribute('data-mode') === 'desk';

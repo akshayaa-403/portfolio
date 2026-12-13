@@ -121,6 +121,15 @@ for (const page of PAGES) {
     if (!re.test(html)) fail(page, 'missing ' + label);
   }
 
+  // script-src is 'self' only: an inline script or handler would be blocked
+  // by the CSP, and re-adding 'unsafe-inline' would undo the protection.
+  checked++;
+  if (/script-src[^;"]*'unsafe-inline'/.test(html)) fail(page, "CSP script-src allows 'unsafe-inline'");
+  const inline = html.replace(/<!--[\s\S]*?-->/g, '')
+    .match(/<script(?![^>]*\ssrc=)(?![^>]*application\/ld\+json)[^>]*>/g);
+  if (inline) fail(page, 'inline <script> (move it to a js/ file): ' + inline[0]);
+  if (/<[a-z][^>]*\son[a-z]+=/i.test(html)) fail(page, 'inline event handler attribute');
+
   // The skip link has to be the first focusable thing in the body.
   const body = html.slice(html.indexOf('<body>'));
   const firstFocusable = body.search(/<(?:a|button)\s/);
