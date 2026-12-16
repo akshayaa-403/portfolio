@@ -3,7 +3,7 @@
 var deskData = {
   /* The drink on the desk, Sunday first (Date#getDay order), so Monday is
      the hazelnut mocha and Sunday the ginger chai. The owner's to edit:
-     [id, name, hot, cm, ingredients]. id is the photograph,
+     [id, name, hot, cm, ingredients, place, card place]. id is the photograph,
      public/assets/drinks/<id>.webp (the owner's own cut-outs). `hot` drinks
      steam in the morning and go cold at night; the rest gather
      condensation. cm is how tall the photograph is in life, so the drinks
@@ -12,15 +12,24 @@ var deskData = {
      ingredients are names; pressing the drink floats them out of the cup,
      each with its picture, public/assets/drinks/ingredients/<name with
      dashes>.webp (cut out from the owner's photos). The owner's list,
-     2026-11-26. */
+     2026-11-26. The last two are that day's places on the desk, as style=""
+     text: the drink's, then its ingredient card's. Set them by hand at
+     ?edit=1&day=mon (tue, wed...) and paste what D copies. */
   drinks: [
-    ['ginger-chai', 'ginger chai', true, 9.5, ['black tea', 'ginger', 'sugar']],
-    ['hazelnut-mocha', 'iced hazelnut mocha', false, 14, ['coffee', 'hazelnut syrup', 'cocoa', 'ice']],
-    ['ube-matcha-latte', 'ube matcha latte', false, 11, ['ube', 'matcha', 'ice']],
-    ['zen-garden', 'Zen Garden', false, 12, ['lemon', 'basil', 'ice']],
-    ['diet-coke', 'Diet Coke', false, 20, ['ice', 'lemon', 'diet coke']],
-    ['citron-tea', 'citron tea', true, 15, ['lemon marmalade', 'honey', 'hot water']],
-    ['lemon-tea', 'lemon tea', true, 7.5, ['black tea', 'lemon', 'honey']]
+    ['ginger-chai', 'ginger chai', true, 9.5, ['black tea', 'ginger', 'sugar'],
+      '--x:15.625%; --y:65.055%; --w:4.2%; --z:7;', 'inset: -13.24% auto auto 118.44%;'],
+    ['hazelnut-mocha', 'iced hazelnut mocha', false, 14, ['coffee', 'hazelnut syrup', 'cocoa', 'ice'],
+      '--x:18.034%; --y:64.318%; --w:4.2%; --z:7;', 'inset: -0.38% auto auto 118.4%;'],
+    ['ube-matcha-latte', 'ube matcha latte', false, 11, ['ube', 'matcha', 'ice'],
+      '--x:18.048%; --y:65.327%; --w:4.2%; --z:7;', 'inset: 3.37% auto auto 120.35%;'],
+    ['zen-garden', 'Zen Garden', false, 12, ['lemon', 'basil', 'ice'],
+      '--x:16.720%; --y:65.159%; --w:4.2%; --z:7;', 'inset: 12.22% auto auto 139.29%;'],
+    ['diet-coke', 'Diet Coke', false, 20, ['ice', 'lemon', 'diet coke'],
+      '--x:16.758%; --y:67.168%; --w:4.2%; --z:7;', 'inset: 32.27% auto auto 118.95%;'],
+    ['citron-tea', 'citron tea', true, 15, ['lemon marmalade', 'honey', 'hot water'],
+      '--x:14.103%; --y:67.948%; --w:4.2%; --z:7;', 'inset: 7.26% auto auto 104.44%;'],
+    ['lemon-tea', 'lemon tea', true, 7.5, ['black tea', 'lemon', 'honey'],
+      '--x:16.723%; --y:65.137%; --w:4.2%; --z:7;', 'inset: -43.21% auto auto 114.86%;']
   ],
 
   /* Desk shortcuts: the glyph inside each case study's icon, a 48-unit

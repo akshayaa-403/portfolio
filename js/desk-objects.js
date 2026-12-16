@@ -413,21 +413,28 @@
     var btn = mug && mug.querySelector('.mug__btn');
     var list = mug && mug.querySelector('.ings');
     if (!btn || !list) return;
-    var d = new Date().getDay(), drink = D.drinks[d] || D.drinks[0];
+    var d = new Date().getDay();
+    // ?edit=1&day=tue shows another day's drink, to place it.
+    var ask = window.isEditing() && /[?&]day=(sun|mon|tue|wed|thu|fri|sat)/.exec(location.search);
+    if (ask) d = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(ask[1]);
+    var drink = D.drinks[d] || D.drinks[0];
+    // Each day's drink and card have their own places (js/desk-data.js).
+    mug.style.cssText += drink[5] || '';
+    list.style.cssText += drink[6] || '';
     var id = drink[0], fx = FX[id] || {};
     // Real sizes: the inline --w is the old 9 cm mug's width, its height
     // 70/64 of that; this drink is scaled by its own height in cm, and lifted
     // by the difference so it stands where the mug stood.
-    var base = parseFloat(mug.style.getPropertyValue('--w')) || 4.2;
-    var refH = base * 70 / 64, h = refH * (drink[3] || OLD_MUG_CM) / OLD_MUG_CM;
+    // Multiples of --w, so resizing in the desk editor shows at once.
+    var refH = 70 / 64, h = refH * (drink[3] || OLD_MUG_CM) / OLD_MUG_CM;
     var img = new Image();
     img.className = 'drink__img';
     img.alt = '';
     img.draggable = false;
     img.decoding = 'async';
     img.onload = function () {
-      mug.style.setProperty('--dw', (h * img.naturalWidth / img.naturalHeight).toFixed(3) + '%');
-      mug.style.marginTop = (refH - h).toFixed(3) + '%';
+      mug.style.setProperty('--dw', 'calc(var(--w) * ' + (h * img.naturalWidth / img.naturalHeight).toFixed(4) + ')');
+      mug.style.marginTop = 'calc(var(--w) * ' + (refH - h).toFixed(4) + ')';
     };
     img.src = 'public/assets/drinks/' + encodeURIComponent(id) + '.webp';
     btn.appendChild(img);

@@ -22,6 +22,9 @@
                             popup's style="" and every text edit (old ->
                             new) to the clipboard
 
+   The drink and its card are placed per day: ?edit=1&day=mon (tue, wed...)
+   shows that day's, and both lines go on its row in js/desk-data.js.
+
    Text edits go back by hand: the AirDrop card's into index.html, the
    drink's ingredients and the business card's lines into js/desk-data.js
    (an ingredient renamed also needs its picture renamed), the palette
@@ -173,6 +176,7 @@
 
     function name(el) {
       if (el === laptop) return 'stage (laptop + screen)';
+      if (el.dataset.drink) return '.mug (' + el.dataset.drink + ')';
       var m = el.className.match(/\b(?:obj|prop)--[\w-]+/g);
       return m ? m[m.length - 1] : '.' + (el.classList[0] || el.tagName.toLowerCase());
     }
