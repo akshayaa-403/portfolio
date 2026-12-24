@@ -1,35 +1,8 @@
-/* The projects, as the rest of the site needs them: the home page's list,
-   projects.html, the desk, the share pages and the case-study header read
-   this file. The case study itself — chapters, widgets, margin notes — is
-   js/articles/<id>.js, fetched only by the page that shows it.
-
-   Copy is written from what each repo actually contains.
-
-   Fields:
-     id, title, tagline, summary    summary feeds the meta/og description
-     context, role, year            the list row's meta line
-     group                          'research' | 'products' | 'experiments' | 'industry'
-     archived                       true: not on the home page's row; a tile
-                                    on projects.html only (every project is)
-     tech                           header chips; first four are the row's stack
-     repo, demo                     repo is the source, or the site when there
-                                    is no public repo; demo is the live build
-     created, updated               GitHub's created_at / pushed_at, transcribed
-                                    (never fetched at run time)
-     tags                           [[label, https url]] — the paper or spec
-     glance                         { problem, built, result } at the top of
-                                    the case study
-     nest                           [[name, note]], outermost first: the
-                                    matryoshka under "At a glance". Each doll
-                                    opens to the one inside; the last is solid
-     metric                         the home row's one result: plain words,
-                                    then the figure in brackets
-     screen                         the tile picture (first item if a list);
-                                    .mp4/.webm play, anything else is a still */
 const projects = [
   {
     "id": "quantamental-screener",
     "title": "Quantamental Screener",
+    "headline": "My stock picker beat the market. Then I checked whether it was luck.",
     "tagline": "Ranks 50 large US stocks on four factors, including the news, then checks the backtest against luck.",
     "summary": "A Python and Streamlit screener that ranks the 50 largest liquid S&P 500 stocks each day on a weighted sum of four cross-sectional z-scores (12-minus-1 momentum, signed volume, volatility and VADER/TextBlob headline sentiment), then backtests the price-only ranking against SPY with a one-day signal lag, 10 bps costs and a 2,000-portfolio random-selection test. A five-page Streamlit dashboard (overview, rankings, backtest, risk, stock detail) shows every factor, a Monte Carlo Value at Risk and Expected Shortfall for today's top picks, and links each headline to its outlet.",
     "context": "Solo project",
@@ -81,6 +54,7 @@ const projects = [
   {
     "id": "anttodo",
     "title": "Ant Colony City Networks",
+    "headline": "If ants planned a city’s rail, would it look like ours?",
     "tagline": "Three cities' rail, today and planned, against a network an ant colony designs.",
     "summary": "A static Leaflet page that draws three networks for Mumbai, Bengaluru and Delhi (current rail from OpenStreetMap, projected rail from its construction and proposed tags, and a network designed in the browser by a MAX-MIN Ant System) and scores all three on the same localities with the Tero et al. 2010 metrics: TL/MST for cost, MD/MST for efficiency, and fault tolerance. Paste a TomTom key and it adds live traffic and an India-view base map.",
     "context": "Solo project",
@@ -124,6 +98,7 @@ const projects = [
   {
     "id": "pulse-map",
     "title": "Pulse Map",
+    "headline": "I wrote down what each drug would do to a heartbeat, sealed it, then measured.",
     "tagline": "Measures how fast and how hard heart cells in a dish beat, from video, and tests drugs against predictions fixed in advance.",
     "summary": "A Python package and results page that measure contraction of human stem-cell-derived heart tissue from video: dense optical flow against the latest resting frame, a drift-corrected displacement trace, and per-beat rate, amplitude, timing and velocity. Predictions and settings were frozen by SHA-256 before 130 public drug movies were downloaded; mavacamten cut contraction amplitude by 65% in all 20 tissues tested.",
     "context": "Solo project",
@@ -148,14 +123,22 @@ const projects = [
       "built": "A Python package and CLI: dense optical flow (Farnebäck, or RAFT-small) against the most recent resting frame, median drift removed, a baseline-corrected trace, and beats with rate, amplitude, contraction and relaxation times and velocities. Paired tissue-level statistics with bootstrap CIs; a Colab notebook that froze predictions and settings by SHA-256 before downloading the drug movies; tests that check the package against the notebook; and a static results page.",
       "result": "On 130 public movies, mavacamten cut contraction amplitude by 65% (95% CI −71% to −59%) in all 20 tissues and velocity by 64%, both as predicted. Isoproterenol's predicted rise in beat rate was not detected (+3%, CI −14% to +19%) and is reported as a miss. On 108 synthetic videos the classical flow found every beat with a 5% median amplitude error; RAFT-small's was 45%."
     },
+    "nest": [
+      ["The study", "130 public drug movies, with predictions and settings frozen before any was downloaded."],
+      ["One tissue", "Human heart cells grown in a dish, each compared with its own baseline."],
+      ["One movie", "Turned into a single trace that rises each time the tissue squeezes."],
+      ["One beat", "A peak in the trace: its height is the squeeze, its timing gives the rate."],
+      ["One pixel", "How far it moved since the last resting frame, with stage drift taken out."]
+    ],
     "metric": "Predicted drug effect confirmed in every tissue (amplitude −65%, 20 of 20)",
     "screen": "public/assets/projects/pulse-map.webp"
   },
   {
     "id": "arteza",
     "title": "Arteza",
+    "headline": "The sales were already happening on WhatsApp. The paintings needed a wall.",
     "tagline": "An online gallery and shop for an original-art studio, with checkout on WhatsApp.",
-    "summary": "A React storefront and portfolio for the artist Upasna: 107 original paintings across five collections, online class booking, a six-question quiz that points a buyer to a collection, a journal, and a cart that ends in a WhatsApp conversation instead of a card form.",
+    "summary": "A React storefront and portfolio for the artist Upasna: 107 original paintings across five collections, a 2027 desk calendar, online class booking, a five-question quiz that points a buyer to a collection, a journal, and a cart that ends in a WhatsApp conversation instead of a card form.",
     "context": "Client work",
     "role": "Design & build",
     "year": "2026",
@@ -168,7 +151,7 @@ const projects = [
       "shadcn/ui",
       "TanStack Query",
       "Supabase",
-      "Vercel"
+      "Cloudflare Pages"
     ],
     "repo": "https://arteza.site",
     "tags": [
@@ -179,14 +162,14 @@ const projects = [
     ],
     "glance": {
       "problem": "A working painter with a catalogue spread across Instagram posts and WhatsApp threads, and no single place a buyer could see the work.",
-      "built": "A React and Supabase storefront for 107 originals across five collections, with online class booking, and a cart that records the order and hands the buyer to WhatsApp — where the sales were already happening.",
+      "built": "A React and Supabase storefront for 107 originals across five collections, with online class booking, and a cart that records the order and hands the buyer to WhatsApp, where the sales were already happening.",
       "result": "A live site the studio sells from. Commercial figures belong to the client and are not mine to publish."
     },
     "nest": [
       ["The shop", "A live React and Supabase storefront the studio sells from."],
       ["The catalogue", "107 original paintings across five collections."],
       ["The cart", "Records the order, then hands the buyer to WhatsApp, where the sales were already happening."],
-      ["The order", "One row in Supabase, priced on the server, which takes nothing the browser says on trust."],
+      ["The order", "One row in Supabase, its paintings priced on the server, never by the browser."],
       ["One painting", "An original. There is only one of it, so it can only be sold once."]
     ],
     "metric": "Big images download once, not four times (4 → 1 per load)",
@@ -195,8 +178,9 @@ const projects = [
   {
     "id": "habita",
     "title": "Habita",
+    "headline": "Time you set aside should show up where you already look.",
     "tagline": "Eisenhower matrix that writes to your real calendar.",
-    "summary": "An Android task manager built on the Eisenhower Matrix. Sort tasks into four urgency-importance quadrants, then drag them onto a day timeline that writes real events into the phone’s own calendar — so time you set aside shows up wherever you already look, not only inside the app.",
+    "summary": "An Android task manager built on the Eisenhower Matrix. Sort tasks into four urgency-importance quadrants, then drag them onto a day timeline that writes real events into the phone’s own calendar, so time you set aside shows up wherever you already look, not only inside the app.",
     "context": "Solo project",
     "role": "Solo project",
     "year": "2026",
@@ -213,7 +197,7 @@ const projects = [
     "repo": "https://github.com/akshayaa-403/Habita",
     "demo": "https://akshayaa-403.github.io/Habita/src/",
     "created": "2026-04-19",
-    "updated": "2026-12-03",
+    "updated": "2026-11-05",
     "tags": [
       ["Eisenhower Matrix", "https://en.wikipedia.org/wiki/Time_management"],
       ["Capacitor", "https://capacitorjs.com/docs"],
@@ -224,8 +208,8 @@ const projects = [
     ],
     "glance": {
       "problem": "Every task app invents its own idea of priority, and the time you set aside inside one is invisible everywhere you actually look.",
-      "built": "An Android task manager on the Eisenhower matrix — four urgency/importance quadrants — with a drag-to-schedule day timeline that writes real events into the phone's own calendar.",
-      "result": "Working Android app, no published APK. The browser preview runs the matrix and the day view on GitHub Pages, without calendar sync. What the app demonstrates is the calendar write: time blocked in Habita shows up in the calendar the rest of the phone already reads."
+      "built": "An Android task manager on the Eisenhower matrix (four urgency/importance quadrants), with a drag-to-schedule day timeline that writes real events into the phone's own calendar.",
+      "result": "Working Android app, no published APK. The browser preview runs the matrix and the day view on GitHub Pages, without calendar sync. All 18 UI checks pass; no test covers the calendar write itself."
     },
     "nest": [
       ["The app", "An Android task manager built on the Eisenhower matrix."],
@@ -243,6 +227,7 @@ const projects = [
   {
     "id": "outbound-pipeline",
     "title": "Outbound Sales Pipeline",
+    "headline": "Find the business, find the number, let an agent make the call.",
     "tagline": "From a Google Maps search to a salesperson’s phone: find the business, find a number, let an AI agent make the call.",
     "summary": "The outbound pipeline I built at Sygnius Digital in 2025 for a web-design studio selling to vacation-rental agencies around Miami: Google Places search for any query, a website scrape for the contacts listings leave out, Bland AI and Retell AI voice agents that hang up on voicemail and phone menus and transfer interested owners to sales, and a domain check for the email follow-up.",
     "context": "Sygnius Digital",
@@ -294,6 +279,7 @@ const projects = [
   {
     "id": "ivy-slack-agent",
     "title": "Project IVY",
+    "headline": "The ticket was one line and a screenshot. Something had to read both.",
     "tagline": "A Slack support agent that reads screenshots and files its own tickets.",
     "summary": "An AI IT-support agent living in Slack DMs: AWS Lex V2 for intent, then a local knowledge base and an LLM (Claude on Bedrock by default) for what Lex cannot answer, Textract OCR over pasted screenshots, and a capacity-aware dispatcher that assigns the Jira ticket to whichever human is actually on shift and has room.",
     "context": "InnovyQ",
@@ -348,6 +334,7 @@ const projects = [
   {
     "id": "ask-the-crm",
     "title": "Ask the CRM",
+    "headline": "A model can sound sure of a number and still be wrong.",
     "tagline": "Plain-English sales questions, answered from a CRM by checked, read-only SQL.",
     "summary": "A public rebuild, on invented data, of the methods behind my Artenos work: a sales team's questions become SQL over a synthetic CRM, five prompt versions are scored on a fixed question set, a Monday summary has every number checked against the data, and the whole thing runs live with telemetry.",
     "context": "Public rebuild of Artenos work",
@@ -383,8 +370,9 @@ const projects = [
   {
     "id": "wikipedia-summarizer",
     "title": "Wikipedia Summarizer",
+    "headline": "Four algorithms sum up an article. Its editors already had.",
     "tagline": "Four algorithms, one article, scored against the humans who wrote it.",
-    "summary": "A static, dependency-free browser app that summarises any Wikipedia article four ways at once and scores each result with ROUGE against the article's own lead section — the summary Wikipedia's editors wrote — so the algorithms are measured against a human ceiling rather than each other.",
+    "summary": "A static, dependency-free browser app that summarises any Wikipedia article four ways at once and scores each result with ROUGE against the article's own lead section, the summary Wikipedia's editors wrote, so the algorithms are measured against a human ceiling rather than each other.",
     "context": "NLP",
     "role": "Solo project",
     "year": "2026",
@@ -405,7 +393,7 @@ const projects = [
     "glance": {
       "problem": "Summarisation demos show one algorithm's output and leave you to guess whether it is any good.",
       "built": "A static, dependency-free browser app that runs four extractive summarisers over any Wikipedia article at once and scores each with ROUGE against the article's own lead section. The lead cut to the same 150-word budget sets a human ceiling.",
-      "result": "MMR reaches ROUGE-1 0.400 on Penguin against a human ceiling of 0.709 — 56% of it. The winner changes with the article, which is the finding. The whole run (four summaries, ROUGE and six charts) takes about 60 ms on a 4,300-word article, entirely in the tab."
+      "result": "MMR reaches ROUGE-1 0.400 on Penguin against a human ceiling of 0.709, which is 56% of it. The winner changes with the article, which is the finding. The whole run (four summaries, ROUGE and six charts) takes about 60 ms on a 4,300-word article, entirely in the tab."
     },
     "nest": [
       ["The app", "Static and dependency-free: everything runs in the tab."],
@@ -419,6 +407,7 @@ const projects = [
   {
     "id": "harmonic-mandala",
     "title": "Harmonic Mandala",
+    "headline": "You can’t see a song. I gave it seven rings.",
     "tagline": "A Spotify track drawn as seven rings that turn and pulse with the song.",
     "summary": "A React and TypeScript web app that maps a Spotify track onto seven polar-wave rings, Root to Crown, each weighted by the music's notes, a frequency peak and rough sound-type cues, and redraws them at 60 fps in step with playback. A silent demo runs without a Spotify account.",
     "context": "Solo project",
@@ -440,13 +429,21 @@ const projects = [
       "problem": "A song's notes and sounds have no shape you can see, and Spotify no longer gives apps created after November 2024 its audio features or analysis.",
       "built": "A React and TypeScript app with Spotify login by PKCE and no backend; features from a provider chain (Spotify, then ReccoBeats, then a deterministic derivation from the track's metadata), or from your own audio file or the 30-second iTunes preview; and two views of the same seven ring functions, a mandala and unrolled waves.",
       "result": "Live on GitHub Pages with a silent demo. Unit tests check across whole songs that no ring swings past a neighbour's centre line. In-browser audio needs Spotify Premium; free accounts get a visual-only mandala. The chakra mappings are traditional associations, not scientific findings."
-    }
+    },
+    "nest": [
+      ["The app", "A React and TypeScript page with no backend, and a silent demo that needs no login."],
+      ["The track", "One Spotify song, read from your own audio file, a 30-second preview, or an estimate."],
+      ["The mandala", "Seven rings, Root to Crown, that turn and pulse in step with playback."],
+      ["One ring", "A wave wrapped round a circle, grey until its part of the music is present."],
+      ["One swing", "How far a ring moves, held to 56% of the gap so it never crosses its neighbour's centre line."]
+    ]
   },
   {
     "id": "notes",
     "title": "Notes",
+    "headline": "One page for my boards, my calendar and my books, and it works offline.",
     "tagline": "Boards of cards, a picture calendar and a PDF shelf, offline in the browser.",
-    "summary": "A local dashboard of card boards in plain HTML, CSS and vanilla JavaScript, with no dependencies and no build step: typed cards in three layouts, a picture calendar, a floating pomodoro timer and a PDF bookshelf. It installs as a PWA, works offline and keeps everything in the browser.",
+    "summary": "A local dashboard of card boards in plain HTML, CSS and vanilla JavaScript, with no dependencies and no build step: typed cards in three layouts, a picture calendar that also counts job applications, a floating pomodoro timer and a PDF bookshelf. It installs as a PWA, works offline and saves in the browser, with an optional encrypted sync.",
     "context": "Solo project",
     "role": "Solo project",
     "year": "2026",
@@ -465,8 +462,15 @@ const projects = [
     "glance": {
       "problem": "Boards of notes, a calendar and a reading shelf usually mean several apps, each keeping your data on its own server.",
       "built": "Typed cards (text, Markdown, checklists, links, images, tables, quotes, stats, bar and spider charts) on boards laid out as Canvas, Grid or Columns; a month calendar with a note and a picture per day; a draggable pomodoro; and a bookshelf on a bundled pdf.js that opens a local folder, or keeps PDFs in IndexedDB where the File System Access API is missing.",
-      "result": "Live on GitHub Pages, installable and offline through a service worker. Boards and settings stay in localStorage and books in IndexedDB; the one outside request is Google's favicon service for link cards."
-    }
+      "result": "Live on GitHub Pages, installable and offline through a service worker. Boards and settings live in localStorage and books in IndexedDB. An optional sync carries an encrypted copy of the boards and calendar through GitHub. The one request to another site is Google's favicon service for link cards."
+    },
+    "nest": [
+      ["The app", "One page of plain HTML, CSS and JavaScript that installs and works offline."],
+      ["The board", "A set of cards, saved in the browser."],
+      ["The layout", "Canvas, Grid or Columns. Every card keeps its place in all three."],
+      ["The card", "One of 15 types, from text and checklists to spider charts."],
+      ["One line", "A single checklist item: its words, and whether it is done."]
+    ]
   }
 ];
 
