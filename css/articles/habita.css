@@ -1,19 +1,6 @@
-/* Habita — "One task, followed". Widgets are prefixed .hb-. */
-
 .hb-note { margin: 0; color: var(--ink-soft); font-size: 12px; }
 .hb-w button:focus-visible, .hb-w [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* the rail: the task card */
-.hb-card__k { margin: 0 0 4px; color: var(--ink-muted); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; }
-.hb-card__check { margin: 0 0 12px; color: var(--accent-ink); font-weight: 600; }
-.hb-card__dl { margin: 0; display: grid; gap: 6px; }
-.hb-card__dl > div { display: grid; grid-template-columns: 7.5em 1fr; gap: 8px; }
-.hb-card__dl dt { color: var(--ink-muted); }
-.hb-card__dl dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
-.hb-card__dl dd.is-new { animation: hb-flash 0.9s var(--ease); }
-@keyframes hb-flash { from { background: var(--accent-tint-strong); } to { background: transparent; } }
-
-/* the matrix */
 .hb-mx {
   position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0;
   max-width: 420px; margin: 0 auto 12px; aspect-ratio: 1.15;
@@ -46,7 +33,6 @@
   font: 600 24px/1 var(--font-mono); cursor: grab;
 }
 
-/* the ruler */
 .hb-ru { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 14px; }
 .hb-ru__strip { position: relative; flex: 1 1 220px; margin-left: 46px; border-left: 1px solid var(--line-strong); }
 .hb-ru__line { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
@@ -74,7 +60,6 @@
 .hb-w[data-hl="mid"] .hb-ru__mid { opacity: 1; width: 100%; border-top-color: var(--accent-ink); }
 .hb-w[data-hl="threshold"] .hb-ru__dead { left: 50% !important; top: 30px !important; outline: 3px solid var(--accent-tint-strong); }
 
-/* the sweep */
 .hb-sw { position: relative; margin: 8px 0 6px; }
 .hb-sw__lane { position: relative; height: 74px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); overflow: hidden; }
 .hb-sw__span { position: absolute; top: 6px; height: 30px; box-sizing: border-box; overflow: hidden; padding: 2px 4px; border-radius: 3px; font-size: 10.5px; white-space: nowrap; }
@@ -93,7 +78,6 @@
 .hb-log li.is-end { color: var(--ink); font-weight: 600; }
 .hb-log li.is-warn { color: var(--ink); font-weight: 600; list-style-type: '! '; }
 
-/* column packing */
 .hb-pk__lane, .hb-ld__lane { position: relative; margin-left: 46px; border-left: 1px solid var(--line-strong); }
 .hb-pk__hr { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
 .hb-pk__hr span { position: absolute; right: calc(100% + 6px); top: -8px; color: var(--ink-muted); font-size: 11px; }
@@ -106,7 +90,6 @@
 .hb-w[data-hl="cols"] .hb-pk__tab { outline: 2px solid var(--accent); }
 .hb-pk__tab { max-height: none; }
 
-/* the signature */
 .hb-ld__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 24px; }
 @media (max-width: 759.98px) { .hb-ld__grid { grid-template-columns: minmax(0, 1fr); } }
 .hb-ld__pane { min-width: 0; }
@@ -131,7 +114,6 @@
 .hb-w[data-hl="marker"] .hb-row__r.is-marker { background: var(--accent-tint-strong); }
 .hb-w[data-hl="log"] .hb-ld__log { outline: 2px solid var(--accent); }
 
-/* shared legend glyphs in the prose */
 .a[data-form="one-task"] .xref[data-key="cluster"]::before { content: '⟧ '; color: var(--accent-ink); }
 .a[data-form="one-task"] .xref[data-key="row"]::before { content: '▤ '; color: var(--accent-ink); }
 
@@ -141,7 +123,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hb-mx, .hb-mx__q, .hb-mx__ax, .hb-ru__ghost, .hb-sw__cand, .hb-pk__b, .hb-row__r { transition: none; }
-  .hb-card__dl dd.is-new, .hb-ld.is-pending .hb-row { animation: none; }
+  .hb-ld.is-pending .hb-row { animation: none; }
 }
 
 @media (max-width: 599.98px) {
@@ -149,27 +131,22 @@
   .hb-ru__side .k-readout__v { font-size: 16px; }
 }
 
-/* The phone frame, for the demo and the core flows. Same values as the
-   phone in css/desk.css, which project.html does not load. */
 :root { --device: #1c1e23; }
 :root[data-theme='dark'] { --device: #0d0e11; }
 
-/* the demo is a phone recording (420x908): show it in the frame, at phone width */
 .a-demo { max-width: 300px; margin-inline: auto; }
 .a-demo video {
   box-sizing: content-box; width: calc(100% - 20px); aspect-ratio: 420 / 908;
   border: 10px solid var(--device); border-radius: 40px; background: var(--device);
 }
 
-/* Core flows (the `flows` block): one phone per flow on a pale stage,
-   three side by side; a swipe row on a phone, like the home tiles. */
 .a-flows__list {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
   margin: 0; padding: 0; list-style: none;
 }
 .a-flow { position: relative; padding: 20px; border-radius: var(--radius-sm); background: var(--bg-sunken); }
 .a-flow__num {
-  margin: 0 0 16px; padding-right: 64px; /* clear of the Pause button */ color: var(--ink-muted);
+  margin: 0 0 16px; padding-right: 64px; color: var(--ink-muted);
   font: 500 11px/1.4 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase;
 }
 .a-flow__screen {

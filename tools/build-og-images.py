@@ -20,7 +20,6 @@ OUT = os.path.join(ROOT, 'public', 'assets', 'og')
 W, H = 1200, 630
 PAPER, INK, SOFT, MUTED, ACCENT = '#f4f7fa', '#16283d', '#3c5a7a', '#4e6880', '#094e94'
 
-
 def font(names, size):
     for n in names:
         try:
@@ -29,15 +28,12 @@ def font(names, size):
             pass
     return ImageFont.load_default(size)
 
-
 SERIF = lambda s: font(['georgia.ttf', 'DejaVuSerif.ttf'], s)
 MONO = lambda s: font(['consola.ttf', 'DejaVuSansMono.ttf'], s)
-
 
 def data(fn):
     js = "process.stdout.write(JSON.stringify(require('./tools/data')." + fn + "()))"
     return json.loads(subprocess.check_output(['node', '-e', js], cwd=ROOT))
-
 
 def card(path, kind, title, tagline, picture):
     im = Image.new('RGB', (W, H), PAPER)
@@ -57,7 +53,7 @@ def card(path, kind, title, tagline, picture):
 
     pic = Image.open(picture).convert('RGB')
     box_w, box_h = 520, 520
-    k = min(box_w / pic.width, box_h / pic.height, 1.5)   # no more than 1.5x up
+    k = min(box_w / pic.width, box_h / pic.height, 1.5)
     pic = pic.resize((round(pic.width * k), round(pic.height * k)), Image.LANCZOS)
     px, py = 1200 - 56 - pic.width, (H - pic.height) // 2
     d.rectangle([px - 1, py - 1, px + pic.width, py + pic.height], outline='#c9d3de')
@@ -65,11 +61,9 @@ def card(path, kind, title, tagline, picture):
     im.save(path, 'JPEG', quality=86, optimize=True, progressive=True)
     print(os.path.relpath(path, ROOT))
 
-
 def biggest(paths):
     found = [p for p in paths if p and os.path.exists(os.path.join(ROOT, p))]
     return max(found, key=lambda p: Image.open(os.path.join(ROOT, p)).width, default=None)
-
 
 def main():
     os.makedirs(OUT, exist_ok=True)
@@ -85,7 +79,6 @@ def main():
         pic = os.path.join(ROOT, 'public', 'assets', 'hobbies', gid + '-1.webp')
         if os.path.exists(pic):
             card(os.path.join(OUT, 'hobby-' + gid + '.jpg'), 'Gallery', g['label'], g.get('note', ''), pic)
-
 
 if __name__ == '__main__':
     main()

@@ -29,10 +29,9 @@ except ImportError:
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "public", "assets")
 INDEX = os.path.join(ROOT, "index.html")
-CELLS = 64  # 240px slot / 64 = a 3.75px cell
+CELLS = 64
 MARKUP = ('<div class="info__portrait" role="img" '
           'aria-label="Portrait of Akshayaa Kashyap, in halftone dots"></div>')
-
 
 def tones(img, dark):
     """Return CELLS x CELLS dot sizes in 0..1, row by row."""
@@ -57,7 +56,6 @@ def tones(img, dark):
         out.append(t * min(d / edge, 1.0))
     return out
 
-
 def svg(ts):
     dots = []
     for i, t in enumerate(ts):
@@ -66,7 +64,6 @@ def svg(ts):
             dots.append('<circle cx="%g" cy="%g" r="%.2f"/>' % (i % CELLS + 0.5, i // CELLS + 0.5, r))
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d">\n' % (CELLS, CELLS) +
             "\n".join(dots) + "\n</svg>\n")
-
 
 def check():
     grad = Image.new("RGB", (CELLS, CELLS))
@@ -80,7 +77,6 @@ def check():
     assert light[0] < 0.1 and dark[CELLS - 1] < 0.1, "corners must fade out"
     assert "<circle" in svg(light)
     print("halftone self-test passed")
-
 
 def main():
     if len(sys.argv) != 2:
@@ -99,7 +95,6 @@ def main():
     with open(INDEX, "w", encoding="utf-8", newline="") as f:
         f.write(pat.sub(lambda m: m.group(1) + MARKUP + m.group(2), html, count=1))
     print("wrote public/assets/portrait-halftone.svg, portrait-halftone-dark.svg and the index.html slot")
-
 
 if __name__ == "__main__":
     main()

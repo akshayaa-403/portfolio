@@ -1,16 +1,5 @@
-/* Outbound Sales Pipeline — "From a map to a phone call".
-   One lead followed from a Google Maps search to a salesperson's phone.
-
-   The two figures run the rebuilt pipeline's own rules in the browser:
-   `scrape` is pipeline/enrich.py's scan() and contact_page() ported line for
-   line (the phone pattern trades Python's lookbehind for a capture group, which
-   older Safari can parse), and `call` is calls.py's outcome() over the fields
-   Bland and Retell return. The agency in both is made up; its numbers are in
-   the 555-01xx range kept for fiction. */
 (function () {
   'use strict';
-
-  /* ---------- the scrape ---------- */
 
   var BASE = 'https://sunnystays.example/';
   var LISTING = { phone: '+1 305-555-0100', status: 'OPERATIONAL' };
@@ -55,8 +44,6 @@
   function abs(u, base) { try { return new URL(u, base).href; } catch (e) { return ''; } }
   function hostOf(u) { try { return new URL(u).host.toLowerCase(); } catch (e) { return ''; } }
 
-  /* scan() and contact_page() from pipeline/enrich.py. It also keeps what it
-     turned away and why; the Python drops those silently. */
   function scan(html, base) {
     var doc = new DOMParser().parseFromString(html, 'text/html');
     var out = { emails: {}, phones: {}, social: {}, dropped: [], contact: null };
@@ -105,9 +92,6 @@
     return out;
   }
 
-  /* ---------- the call ---------- */
-
-  /* outcome() from pipeline/calls.py. */
   function outcome(provider, call) {
     if (provider === 'bland') {
       if (!call.completed) return 'pending';
@@ -155,73 +139,96 @@
 
   Article.register('outbound-pipeline', {
     form: 'pipeline',
-    scramble: '0123456789+()-.',
-    dek: 'An AI voice agent that calls vacation-rental agencies and hands the interested ones to a salesperson. For the 2025 campaign I reported a **65% answer rate**, and a **12% lift** in successful transfers after rewriting its tone. The call records aren’t in the repo.',
+    dek: 'An AI voice agent calls vacation-rental agencies and hands the interested ones to a salesperson. For the 2025 campaign I reported a **65% answer rate**, and a **12% lift** in successful transfers after rewriting its tone; the call records aren’t in the repo.',
 
     chapters: [
       {
         id: 'problem', title: 'The problem',
+        line: 'Before anyone could sell, someone had to find a person to call.',
         blocks: [
-          { p: 'In my last semester of college, in 2025, I joined Sygnius Digital as an AI Specialist. A web-design studio wanted to sell booking websites to vacation-rental agencies around Miami: small companies that manage holiday homes and rent them out by the week.' },
-          { p: 'My part was everything before the salesperson. Find the agencies, find a way to reach a person at each one, have an AI agent make the call, and hand over anyone interested. A salesperson’s time is the expensive part, so it should go only on people who had already agreed to a conversation.' }
+          { p: 'In my last semester of college, in 2025, I joined Sygnius Digital as an AI Specialist. A web-design studio wanted to sell booking websites to vacation-rental agencies around Miami: small companies that rent out holiday homes by the week.' },
+          { p: 'My part was everything before the salesperson. Their time is the expensive part, so it should go only to people who had agreed to talk.' }
         ]
       },
       {
         id: 'built', title: 'What I built',
+        line: 'I built the path from a map search to a live transfer.',
         blocks: [
-          { h: 'Finding leads, sixty at a time' },
-          { p: 'Nearly every agency had a Google Maps listing, so the list started there, with searches like “vacation home rental agency near 33101”. The Places API answers 20 places at a time and stops after three pages, so sixty is the ceiling for one query. The way round it is many smaller queries, one per ZIP code, with neighbours allowed to overlap.' },
-          { p: 'Overlap means duplicates. Every place has a stable ID, so the 2026 rebuild remembers the IDs it has written and skips them, across runs as well as within one.' },
-          { code: 'def search(query, key, pages=3):\n    token = None\n    for _ in range(pages):\n        body = {"textQuery": query, "pageSize": 20}\n        if token:\n            body["pageToken"] = token\n        r = requests.post(SEARCH_URL, json=body, timeout=30,\n                          headers={"X-Goog-Api-Key": key, "X-Goog-FieldMask": FIELD_MASK})\n        r.raise_for_status()\n        data = r.json()\n        yield from data.get("places", [])\n        token = data.get("nextPageToken")\n        if not token:\n            return',
-            lang: 'python', caption: 'pipeline/leads.py. The field mask asks for phone, website and business status in the same call.' },
-          { h: 'Reading the website' },
-          { p: 'A listing’s phone number is often a front desk or an answering service. The website usually knows more: an email, an owner’s direct line, the agency’s Instagram. So for every lead with a website, the pipeline reads the home page and, if it links one, the contact page.' },
-          { widget: 'scrape', size: 'wide', caption: 'A made-up agency’s site, read by the same rules as pipeline/enrich.py, ported to JavaScript and run in your browser. Step through the passes, or edit the HTML. The list at the bottom is what the rules turned away.' },
-          { p: 'Sites that draw their contact details with JavaScript get a second read in headless Chrome with Selenium. That is the fallback, not the default, because a browser per site is slow. The rebuild then marks each lead **qualified**: still trading, with at least one phone number or email. The 2025 campaign’s lists passed 600 leads, in two raw files of 600 and 710 rows; those lists aren’t in the repo, and they were never put through that check.' },
-          { h: 'Making the call' },
-          { p: 'The calls were made by an AI voice agent, on either Bland AI or Retell AI; the pipeline drives both. The agent waits for a greeting before it speaks, and hangs up on voicemail and phone menus. A robot leaving a robot voicemail is the worst first impression a studio could make.' },
-          { widget: 'call', size: 'wide', caption: 'Who answers decides the path. Below the steps are the fields each platform returns for that call, and what `outcome()` in pipeline/calls.py records from them.' },
-          { p: 'If a person answers, the agent asks how bookings come in, then follows one of three branches for the pain the owner names. Every branch ends in a live transfer to the sales line or a polite goodbye. The transfer is the point of the whole system.' },
-          { p: 'Behind the calls sat cold email for follow-ups. I set up SPF, DKIM and DMARC on the sending domains and warmed them up in Instantly.ai and Woodpecker. The rebuild checks those records in pipeline/deliverability.py.' }
+          { p: 'Nearly every agency had a Google Maps listing, so I started there. One search stops at sixty places, so the way round it is one search per ZIP code.' },
+          { diagram: 'public/assets/diagrams/sketches/outbound-pipeline.svg', sketch: true,
+            alt: 'A folded map lies on the ground with a few pins in it. A telephone line runs from one coloured pin across the floor to a desk phone. The phone’s handset has been lifted high off its cradle by someone out of view, and a small hello comes from it.',
+            caption: 'It starts as a pin on a map and ends with someone picking up.' },
+          { p: 'A listing’s number is often a front desk. The agency’s website usually knows more, like an owner’s direct line, so the pipeline reads that too.' },
+          { p: 'Then an AI voice agent calls. It hangs up on voicemail and phone menus. If a person answers, it asks how bookings come in, and ends in a live transfer to sales or a polite goodbye.' },
+          { widget: 'call', size: 'wide', caption: 'Pick who answers and see where the call goes. Below the steps are the fields each platform returns for that call, and what `outcome()` in pipeline/calls.py records from them.' },
+          { more: 'Getting past sixty results', blocks: [
+            { p: 'The searches were phrases like “vacation home rental agency near 33101”. The Places API answers 20 places at a time and stops after three pages. Neighbouring ZIP codes overlap, and overlap means duplicates, but every place has a stable ID: the 2026 rebuild remembers the IDs it has written and skips them, across runs as well as within one.' },
+            { code: 'def search(query, key, pages=3):\n    token = None\n    for _ in range(pages):\n        body = {"textQuery": query, "pageSize": 20}\n        if token:\n            body["pageToken"] = token\n        r = requests.post(SEARCH_URL, json=body, timeout=30,\n                          headers={"X-Goog-Api-Key": key, "X-Goog-FieldMask": FIELD_MASK})\n        r.raise_for_status()\n        data = r.json()\n        yield from data.get("places", [])\n        token = data.get("nextPageToken")\n        if not token:\n            return',
+              lang: 'python', caption: 'pipeline/leads.py. The field mask asks for phone, website and business status in the same call.' }
+          ] },
+          { more: 'Reading a website, pass by pass', blocks: [
+            { p: 'For every lead with a website, the pipeline reads the home page and, if it links one, the contact page, looking for an email, a phone number and the agency’s social profiles.' },
+            { widget: 'scrape', caption: 'A made-up agency’s site, read by the same rules as pipeline/enrich.py, ported to JavaScript and run in your browser. Step through the passes, or edit the HTML. The list at the bottom is what the rules turned away.' },
+            { p: 'Sites that draw their contact details with JavaScript get a second read in headless Chrome with Selenium. That is the fallback, not the default, because a browser per site is slow.' },
+            { p: 'The rebuild then marks each lead **qualified**: still trading, with at least one phone number or email. The 2025 campaign’s lists passed 600 leads, in two raw files of 600 and 710 rows; those lists aren’t in the repo, and they were never put through that check.' }
+          ] },
+          { more: 'What the agent says, and the email behind it', blocks: [
+            { p: 'The calls ran on either Bland AI or Retell AI; the pipeline drives both. The agent waits for a greeting before it speaks. After asking how bookings come in, it follows one of three branches for the pain the owner names. It leaves no messages, because a robot leaving a robot voicemail is the worst first impression a studio could make.' },
+            { p: 'Behind the calls sat cold email for follow-ups. I set up SPF, DKIM and DMARC on the sending domains and warmed them up in Instantly.ai and Woodpecker. The rebuild checks those records in pipeline/deliverability.py.' }
+          ] }
         ]
       },
       {
         id: 'hard', title: 'The hard part',
+        line: 'Web pages fooled the scraper, and a zero fooled me.',
         blocks: [
-          { p: 'Most of the scraping rules exist because a page fooled an earlier version. `logo@2x.png` has the shape of an email address, so anything ending in an image extension is dropped. `fax.com` contains `x.com`, so a social link has to match the whole host. A phone number needs separators where phone numbers have them, or a licence number in a footer becomes a call.' },
-          { p: 'The harder lesson was in the counting. Alongside the calls I kept an analysis notebook, mostly written by Colab’s built-in assistant, that pulled every batch back from Bland’s API: 34 batches, 980 calls requested, 310 failed. It reported zero completed calls in every batch.' },
-          { p: 'The completed count came back as a list, the code could not turn a list into a number, and the fix it settled on was to replace every list with 0. The chart rendered anyway. So that zero says nothing about the calls; it is the bug. The answer rate I reported at the time didn’t come from that notebook, and since neither the call records nor a working count survive, the two can’t be checked against each other.' },
-          { p: 'The rebuilt `report` asks each platform about each call and sorts it into one of six outcomes. Answer rate is people over everything dialled; transfer rate is transfers over people. Every call carries the name of its prompt, so two tones compare in one command.' },
-          { code: 'for variant, c in sorted(by.items()):\n    dialed = sum(c.values())\n    picked_up = c["answered"] + c["transferred"]\n    out[variant] = {\n        "answer_rate": picked_up / dialed,\n        "transfer_rate": c["transferred"] / picked_up if picked_up else 0.0,\n        ...\n    }',
-            lang: 'python', caption: 'pipeline/calls.py. A call still in progress is left out of both rates.' }
+          { p: '`logo@2x.png` has the shape of an email address. `fax.com` contains `x.com`. A licence number in a footer looks like something you could dial. Most of the scraping rules exist because a page fooled an earlier version.' },
+          { p: 'The harder lesson was in the counting. My analysis notebook, mostly written by Colab’s built-in assistant, pulled back 980 requested calls and reported zero completed in every batch. That zero was a bug, and the chart rendered anyway.' },
+          { p: 'The 65% I reported didn’t come from that notebook. Neither the call records nor a working count survive, so the two can’t be checked against each other.' },
+          { more: 'The rules that came out of it', blocks: [
+            { p: 'Anything ending in an image extension is dropped as an email. A social link has to match the whole host. A phone number needs separators where phone numbers have them, or a licence number becomes a call.' },
+            { p: 'The last notebook copy of the scraper failed on every row because it read its table of social networks before defining it. One test would have caught that; the rebuild has tests.' }
+          ] },
+          { more: 'Where the zero came from, and how calls are counted now', blocks: [
+            { p: 'The notebook read every batch from Bland’s API: 34 batches, 980 calls requested, 310 failed. The completed count came back as a list, the code could not turn a list into a number, and the fix it settled on was to replace every list with 0. So that zero says nothing about the calls.' },
+            { p: 'The rebuilt `report` asks each platform about each call and sorts it into one of six outcomes. Answer rate is people over everything dialled; transfer rate is transfers over people. Every call carries the name of its prompt, so two tones compare in one command.' },
+            { code: 'for variant, c in sorted(by.items()):\n    dialed = sum(c.values())\n    picked_up = c["answered"] + c["transferred"]\n    out[variant] = {\n        "answer_rate": picked_up / dialed,\n        "transfer_rate": c["transferred"] / picked_up if picked_up else 0.0,\n        ...\n    }',
+              lang: 'python', caption: 'pipeline/calls.py. A call still in progress is left out of both rates.' }
+          ] }
         ]
       },
       {
         id: 'results', title: 'Results',
+        line: 'By my 2025 report, asking before pitching won more transfers.',
         blocks: [
-          { p: 'For the 2025 campaign I reported a 65% answer rate; the call records aren’t in the repo, so the rebuild can’t recompute it. The first agent was polite and complete: it introduced the studio, listed the benefits, then asked if the owner wanted sales.' },
-          { p: 'I rewrote it to ask before it pitches, one question at a time, and to offer only the thing that matches the pain the owner named. Successful transfers rose: a 12% lift, as reported then.' },
-          { table: {
-              head: ['', 'Formal', 'Warm'],
-              rows: [
-                ['Opening', 'Introduces the studio and the service', 'A name, one line on what we do, “have you got a minute?”'],
-                ['Order', 'Pitch, then ask', 'Ask, listen, say it back, then offer'],
-                ['The offer', 'Every benefit, to everyone', 'The one that matches the pain they named'],
-                ['Objections', 'Not planned for', 'Acknowledged plainly, never argued'],
-                ['A no', 'Thank them and end', 'Thank them warmly; never push twice'],
-                ['Sentences', 'Complete and professional', 'Short and casual, no jargon']
-              ] },
-            caption: 'The two tones, from prompts/formal.txt and prompts/warm.txt.' }
+          { p: 'The first agent introduced the studio, listed the benefits, then asked if the owner wanted sales. I rewrote it to ask first, one question at a time, and to offer only what matches the pain the owner named.' },
+          { p: 'Successful transfers rose: a 12% lift, as reported then. The answer rate I reported was 65%. The call records aren’t in the repo, so the rebuild can’t recompute it.' },
+          { more: 'The two tones, side by side', blocks: [
+            { table: {
+                head: ['', 'Formal', 'Warm'],
+                rows: [
+                  ['Opening', 'Introduces the studio and the service', 'A name, one line on what we do, “have you got a minute?”'],
+                  ['Order', 'Pitch, then ask', 'Ask, listen, say it back, then offer'],
+                  ['The offer', 'Every benefit, to everyone', 'The one that matches the pain they named'],
+                  ['Objections', 'Not planned for', 'Acknowledged plainly, never argued'],
+                  ['A no', 'Thank them and end', 'Thank them warmly; never push twice'],
+                  ['Sentences', 'Complete and professional', 'Short and casual, no jargon']
+                ] },
+              caption: 'From prompts/formal.txt and prompts/warm.txt.' }
+          ] }
         ]
       }
     ],
 
     closing: {
+      line: 'I would build the counting before the calling.',
       blocks: [
-        { p: '**Write one script from day one.** Eight notebooks held one scraper, copied a dozen times. The last copy failed on every row because it read its table of social networks before defining it. One test would have caught that. The rebuild has tests.' },
-        { p: '**Keep keys out of the code.** Every API key was pasted into a cell. They have all been rotated, but they should never have been there.' },
-        { p: '**Check the summary against the source.** Zero completed calls out of 980 should have stopped me. The rebuild counts from each call.' },
-        { p: '**Measure the funnel end to end.** I never joined answers and transfers back to the lead list, so I can’t say which leads were likelier to take the transfer.' }
+        { list: [
+          '**Check the summary against the source.** Zero completed calls out of 980 should have stopped me; the rebuild counts from each call.',
+          '**Write one script from day one.** Eight notebooks held one scraper, copied a dozen times, and the last copy failed on every row.',
+          '**Keep keys out of the code.** Every API key was pasted into a cell; all have been rotated since.',
+          '**Measure the funnel end to end.** I never joined answers and transfers back to the lead list, so I can’t say which leads were likelier to take the transfer.'
+        ] }
       ]
     },
 
@@ -236,7 +243,6 @@
     ],
 
     widgets: {
-      /* ---- the scrape, pass by pass ---- */
       scrape: function (host, kit) {
         var src = { home: PAGES.home, contact: PAGES.contact };
         var pass = 2;
@@ -321,7 +327,7 @@
           var reach = Object.keys(now.emails).length + Object.keys(now.phones).length;
           var q = LISTING.status === 'OPERATIONAL' && !!(LISTING.phone || reach);
           outBox.appendChild(kit.el('p', { class: 'ob-q' }, kit.el('b', { text: 'qualified: ' + (q ? 'yes' : 'no') }),
-            ' — still trading, and there is a number or an address to reach a person on.'));
+            '. That means still trading, with a number or an address to reach a person on.'));
           if (now.note) outBox.appendChild(kit.el('p', { class: 'ob-note', text: now.note }));
           if (pass === 2 && !reach) {
             outBox.appendChild(kit.el('p', { class: 'ob-note',
@@ -339,7 +345,6 @@
         draw();
       },
 
-      /* ---- the call, by who answers ---- */
       call: function (host, kit) {
         var at = 'yes';
         var choice = kit.choice({ label: 'Who answers', value: at,

@@ -1,21 +1,3 @@
-#!/usr/bin/env node
-/* Generate static share pages so link previews work.
- *
- * Twitter, LinkedIn, Slack and Discord do not run JavaScript, so
- * project.html?id=x — which writes its <title>/description client-side —
- * previews as the generic "Project — Akshayaa Kashyap" everywhere it is
- * shared. One document cannot carry seven different previews.
- *
- * This writes one real HTML file per project and per hobby, each carrying its
- * own title, description and OG tags, and each redirecting a JS-capable
- * visitor straight to the existing renderer. Crawlers read the meta; people
- * land on the real page.
- *
- * The site itself stays buildless — nothing here runs at serve time. Re-run
- * this whenever js/project-data.js or the hobby groups change:
- *
- *     node tools/build-share-pages.js
- */
 'use strict';
 
 const fs = require('fs');
@@ -27,14 +9,10 @@ const { ROOT, esc, loadProjects, loadHobbies, loadDesk } = require('./data');
 const BASE = 'https://akshayaa-403.github.io/portfolio/';
 const OG_FALLBACK = BASE + 'public/assets/og-card.png';
 
-/* Assets are referenced one level up, since these live in work/ and hobbies/. */
 function page(o) {
-  // A project with no case study (article: false) sends readers to its repo.
   const href = /^https?:/.test(o.target) ? o.target : '../' + o.target;
   const target = esc(href);
-  // JSON.stringify leaves "</script>" intact; \u003c keeps the string inside its tag.
   const js = 'location.replace(' + JSON.stringify(href).replace(/</g, '\\u003c') + ');';
-  // The page's only script, allowed by hash: no 'unsafe-inline', nothing else runs.
   const csp = "default-src 'none'; script-src 'sha256-" +
     crypto.createHash('sha256').update(js).digest('base64') +
     "'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'";
@@ -69,9 +47,6 @@ function page(o) {
     '<link rel="icon" href="../public/assets/favicon.png" type="image/png">',
     '<link rel="apple-touch-icon" href="../public/assets/favicon.png">',
     '',
-    '<!-- A visitor with JS goes straight to the real renderer; a crawler stays',
-    '     here and reads the metadata above. replace() keeps this page out of',
-    '     the back-button history, so Back returns where they came from. -->',
     '<script>' + js + '</script>',
     '<meta http-equiv="refresh" content="0; url=' + target + '">',
     '<style>',
@@ -97,8 +72,6 @@ function page(o) {
   ].join('\n');
 }
 
-/* ---------- write ---------- */
-
 function writeAll() {
   const written = [];
 
@@ -107,8 +80,6 @@ function writeAll() {
   fs.mkdirSync(outWork, { recursive: true });
   fs.mkdirSync(outHob, { recursive: true });
 
-  // The preview cards are JPEG (tools/build-og-images.py): LinkedIn has been
-  // unreliable with WebP. A page without one gets the site card.
   const og = (name) => {
     const f = 'public/assets/og/' + name + '.jpg';
     return fs.existsSync(path.join(ROOT, f)) ? BASE + f : OG_FALLBACK;
@@ -127,7 +98,6 @@ function writeAll() {
       heading: p.title,
       body: p.tagline || ''
     }));
-    // No case study, so no page of its own worth indexing: kept for old links, left out of the sitemap.
     if (p.article !== false) written.push(path.relative(ROOT, file));
   }
 
@@ -151,17 +121,9 @@ function writeAll() {
   return written;
 }
 
-/* ---------- static project list ----------
-   The project tiles are real markup, written here between two markers, so
-   a crawler, a proxy that strips scripts or a reader with JS off sees the
-   work. Nothing re-renders them at run time; on the home page they carry
-   `reveal`, which js/script.js animates (and only when JS runs).
-
-   Re-run this tool after editing js/project-data.js and the block updates. */
 const LIST_BEGIN = '<!-- BEGIN generated:project-list — written by tools/build-share-pages.js, do not hand-edit -->';
 const LIST_END = '<!-- END generated:project-list -->';
 
-/* The groups, in render order. A project's `group` picks one. */
 const GROUPS = [
   { key: 'research', title: 'Research' },
   { key: 'products', title: 'Products' },
@@ -169,7 +131,6 @@ const GROUPS = [
   { key: 'industry', title: 'Industry' }
 ];
 
-// The first item of `screen` only: one picture per tile.
 const media = (src) => {
   const one = [].concat(src || [])[0];
   if (!one) return '';
@@ -178,7 +139,6 @@ const media = (src) => {
     : '<img src="' + esc(one) + '" alt="" loading="lazy" decoding="async">';
 };
 
-// Context · years. The real years, not p.year; Arteza has no repo dates.
 function metaOf(p) {
   const a = (p.created || '').slice(0, 4);
   const b = (p.updated || '').slice(0, 4);
@@ -198,11 +158,6 @@ function tileHtml(p, g, reveal) {
     '</a>';
 }
 
-/* projects.html: one card in two halves, the picture | group, title (the
-   link to the case study) and description, with the live build
-   linked when there is one. A whole-card link can't hold a second link, hence
-   not a .tile. The live build is `demo`, or `repo` when that is the site
-   itself (Arteza has no public repo). */
 function cardHtml(p, g) {
   const href = 'work/' + encodeURIComponent(p.id) + '.html';
   const live = p.demo || (/github\.com/.test(p.repo) ? '' : p.repo);
@@ -219,8 +174,6 @@ function cardHtml(p, g) {
     '</article>';
 }
 
-/* The home row is the shown projects; projects.html is every project, the
-   shown ones first, each set in GROUPS order. */
 function projectListHtml(projects, all) {
   const out = ['          <div class="tiles' + (all ? ' tiles--all' : '') + '">'];
   for (const archived of all ? [false, true] : [false]) {
@@ -232,7 +185,14 @@ function projectListHtml(projects, all) {
   return out.join('\n');
 }
 
-function writeProjectList(name, projects, all) {
+function resumeRowsHtml(projects) {
+  return projects.filter((p) => !p.archived).map((p) =>
+    '        <article class="cv__row"><h3><a href="work/' + encodeURIComponent(p.id) + '.html">' + esc(p.title) + '</a></h3>' +
+      '<p class="cv__when">' + metaOf(p) + '</p>' +
+      '<p>' + esc(p.tagline) + (p.metric ? ' ' + esc(p.metric) + '.' : '') + '</p></article>').join('\n');
+}
+
+function writeProjectList(name, html_) {
   const file = path.join(ROOT, name);
   const html = fs.readFileSync(file, 'utf8');
   const i = html.indexOf(LIST_BEGIN);
@@ -241,18 +201,14 @@ function writeProjectList(name, projects, all) {
     console.warn('  ! ' + name + ' has no generated:project-list markers — skipped');
     return false;
   }
-  const block = LIST_BEGIN + '\n' + projectListHtml(projects, all) + '\n        ' + LIST_END;
+  const block = LIST_BEGIN + '\n' + html_ + '\n        ' + LIST_END;
   fs.writeFileSync(file, html.slice(0, i) + block + html.slice(j + LIST_END.length));
   return true;
 }
 
-/* ---------- sitemap ----------
-   Points at the static pages rather than ten query-string variants of two
-   documents, which is what search engines were previously asked to
-   reconcile. */
 function writeSitemap(pages) {
   const today = new Date().toISOString().slice(0, 10);
-  const urls = [{ loc: BASE, pri: '1.0' }, { loc: BASE + 'projects.html', pri: '0.9' }].concat(
+  const urls = [{ loc: BASE, pri: '1.0' }, { loc: BASE + 'projects.html', pri: '0.9' }, { loc: BASE + 'resume.html', pri: '0.9' }].concat(
     pages.map(function (f) {
       return {
         loc: BASE + f.split(path.sep).join('/'),
@@ -274,12 +230,7 @@ function writeSitemap(pages) {
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), xml);
 }
 
-/* ---------- gallery image dimensions ----------
-   js/hobby-page.js needs each photo's intrinsic ratio before the file has
-   decoded, or every tile resizes on arrival and the gallery shifts under the
-   reader. Read the WebP headers here and emit them as a small map. */
 function webpSize(buf) {
-  // RIFF....WEBP then a chunk: VP8 (lossy), VP8L (lossless) or VP8X (extended).
   if (buf.length < 30 || buf.toString('ascii', 0, 4) !== 'RIFF' ||
       buf.toString('ascii', 8, 12) !== 'WEBP') return null;
   const chunk = buf.toString('ascii', 12, 16);
@@ -289,7 +240,6 @@ function webpSize(buf) {
              h: (buf.readUIntLE(27, 3) & 0xffffff) + 1 };
   }
   if (chunk === 'VP8 ') {
-    // Frame header: 3-byte tag, 3-byte start code, then 16-bit w/h (14 bits).
     const i = 23;
     if (buf[i] !== 0x9d || buf[i + 1] !== 0x01 || buf[i + 2] !== 0x2a) return null;
     return { w: buf.readUInt16LE(i + 3) & 0x3fff,
@@ -308,7 +258,6 @@ function writeHobbyDims() {
   if (!fs.existsSync(dir)) return 0;
 
   const rows = fs.readdirSync(dir)
-    // Skip the -600 responsive variants: the map describes source images.
     .filter(function (f) { return /\.webp$/i.test(f) && !/-600\.webp$/i.test(f); })
     .sort()
     .map(function (f) {
@@ -339,9 +288,6 @@ function writeHobbyDims() {
 const pages = writeAll();
 writeSitemap(pages);
 const dims = writeHobbyDims();
-/* The laptop's icons, for a reader with JS off. Same markup, order and
-   colours as initScreen() in js/desk-objects.js, which rebuilds it at run
-   time; written here so the two cannot drift. */
 function writeScreenList(projects) {
   const D = loadDesk();
   const T = ['var(--graph-projects)', 'var(--graph-hobbies)', 'var(--graph-name)'];
@@ -358,10 +304,11 @@ function writeScreenList(projects) {
   fs.writeFileSync(file, html.replace(re, (m, a, b) => a + lis + b));
 }
 
-const listed = writeProjectList('index.html', loadProjects(), false) &&
-               writeProjectList('projects.html', loadProjects(), true);
+const listed = writeProjectList('index.html', projectListHtml(loadProjects(), false)) &&
+               writeProjectList('projects.html', projectListHtml(loadProjects(), true)) &&
+               writeProjectList('resume.html', resumeRowsHtml(loadProjects()));
 writeScreenList(loadProjects());
 console.log('Wrote ' + pages.length + ' share pages + sitemap.xml + '
             + dims + ' gallery dimensions'
-            + (listed ? ' + the project tiles in index.html and projects.html' : ''));
+            + (listed ? ' + the project tiles in index.html, projects.html and resume.html' : ''));
 pages.forEach(function (p) { console.log('  ' + p); });

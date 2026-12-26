@@ -1,11 +1,3 @@
-/* Project IVY — "The ladder, and who climbs it".
-   One request from the demo script followed down IVY's escalation ladder.
-
-   Shared state: the question typed into the matcher lives in ASK, and the
-   widgets that read it re-evaluate it. The ladder itself is drawn by the
-   diagrams (public/assets/diagrams/ivy, tools/render-mermaid.py). KB is the local knowledge base
-   as shipped: intent names, categories and token sets only — no utterances,
-   no responses (see the caption under the matcher for what was withheld). */
 (function () {
   'use strict';
 
@@ -13,7 +5,7 @@
 
   var ASK = {
     q: 'My timesheet won’t submit and the deadline is in an hour',
-    extra: [],               // intents approved in the learning-loop widget
+    extra: [],
     fns: [],
     on: function (fn) { ASK.fns.push(fn); },
     set: function (q, src) {
@@ -22,7 +14,6 @@
     }
   };
 
-  /* ---------- the matcher: a port of invoke_local_kb ---------- */
   var STOP = ('the a an to of in on for and or is are am i my me you your it this that how do can cant ' +
     'cannot not with at be have has get getting unable issue issues problem help please need want when ' +
     'what why if im ive was were from').split(' ');
@@ -61,7 +52,6 @@
       if (m.length) scored.push({ i: i, name: r.name, cat: r.cat, matched: m,
         score: m.reduce(function (a, t) { return a + w(t); }, 0) / den, extra: !!r.extra });
     });
-    // file order breaks ties, as the strict > in the Python does
     scored.sort(function (a, b) { return b.score - a.score || a.i - b.i; });
     return { tokens: qt.map(function (t) { return { t: t, idf: w(t), df: K.df[t] || 0 }; }),
              top: scored.slice(0, 5), best: scored[0] || null, n: K.n };
@@ -69,7 +59,6 @@
   var MIN = 0.30;
   function f3(x) { return x.toFixed(3); }
 
-  /* ---------- OCR data, from ocr/results/benchmark_summary.json at f53e67a ---------- */
   var GT = {
     pcq: ['PCQ Access', 'Access Denied', 'Error: You do not have access to PCQ',
           'Contact IT support to request access.', 'User needs PCQ application access.',
@@ -79,7 +68,6 @@
          'Week ending: 30 Jun 2026', 'Request: help me submit my locked timesheet',
          'Project IVY unmatched image-flow test screenshot']
   };
-  // Each engine's prediction, stored as edits to the ground truth lines.
   function edit(card, f) { var l = GT[card].slice(); f(l); return l; }
   var PRED = {
     easyocr: {
@@ -100,7 +88,6 @@
     { id: 'mistral', label: 'Mistral OCR', load: 1419.9, lat: 822.6, acc: 100 }
   ];
   function normWs(s) { return String(s).trim().replace(/\s+/g, ' '); }
-  // Levenshtein with a backtrace, the same DP as ocr/metrics.py
   function diff(pred, ref) {
     var a = pred.split(''), b = ref.split(''), n = a.length, m = b.length, D = [], i, j;
     for (i = 0; i <= n; i++) { D[i] = [i]; }
@@ -118,7 +105,6 @@
     return { dist: D[n][m], ops: ops.reverse() };
   }
 
-  /* ---------- the learning loop's four tickets (agents/connectors.py) ---------- */
   var TICKETS = [
     { id: 'SUP-1001', cat: 'Password & Auth', summary: 'Can’t reset my ADAM account password',
       req: 'Reset ADAM privileged password', ph: ['reset my ADAM password', 'ADAM self service link errors'] },
@@ -166,8 +152,6 @@
   function pascal(s) {
     return (String(s).match(/[0-9A-Za-z]+/g) || []).map(function (p) { return p.charAt(0).toUpperCase() + p.slice(1); }).join('');
   }
-  // label_cluster with the mock's three canned labels; a fourth cluster
-  // exhausts the queue and falls back to _fallback_name.
   var CANNED = ['AdamPasswordReset', 'VpnDisconnecting', 'SmartsheetAccess'];
   function label(cl, i) {
     if (i < CANNED.length) return CANNED[i];
@@ -177,10 +161,7 @@
     return pascal(cl.cat) + pascal(top.join(' '));
   }
 
-  /* ---------- who keeps the utterance ---------- */
   // Shared strings between ApplicationLicenses (51) and five specific intents.
-  // Strings are shown only where reviewed as free of internal names, URLs and
-  // people; the rest are counted but withheld.
   var SHARED = [
     ['Smartsheet License', ['Requesting for smartsheet License', null, 'How do I get access Smartsheet?', null]],
     ['Wiz portal access', ['Could I please get access to Wiz?', null, 'I need access to Wiz.', 'I’d also like to request access to the Wiz app please']],
@@ -198,111 +179,126 @@
 
   Article.register('ivy-slack-agent', {
     form: 'ladder',
-    scramble: 'L1L2L3L4→↓▮▯#@',
     hero: { diagram: 'public/assets/diagrams/ivy/1-ladder.svg', size: 'wide',
       alt: 'IVY’s escalation ladder: Lex V2, then the knowledge base, then an LLM, then a person, each reached by a button; with the flag off, the original path.',
       caption: 'The ladder as the worker decides it, with the real button labels. The flag defaults to off, and without a knowledge base the worker skips that rung by itself.' },
-    dek:'IVY answers internal IT questions in Slack, and when its first answer misses, a ladder I built takes the question down through a local knowledge base and a language model to a person. Here one timesheet question goes all the way down.',
+    dek: 'IVY answers internal IT questions in Slack. When its first answer misses, a ladder I built takes the question to a local knowledge base, then a language model, then a person, one button at a time.',
 
     chapters: [
       {
         id: 'lex', title: 'The problem',
+        line: 'A real question rarely fits a list of known ones.',
         blocks: [
-          { p: 'IVY was a Slack bot for internal IT questions at InnovyQ, built in the summer of 2026. Its first layer is **Lex V2**, an intent model: it only knows the intents it was given, 333 in the full export, 65 of which run a Lambda and actually do something.' },
-          { p: 'Lex is cheap and cannot make things up. But a real request rarely fits an intent. Take the question from the demo script I wrote: "My timesheet won’t submit and the deadline is in an hour." It names a symptom, not a system, and it has a clock on it. Lex has nothing confident for it.' },
-          { diagram: 'public/assets/diagrams/ivy/2-flow.svg', size: 'wide', scroll: true,
-            alt: 'How one message moves through IVY: Slack, API Gateway, the handler, SQS, the worker, and from the worker to each rung and back to Slack.',
-            caption: 'How one message moves. The handler deduplicates by `event_id`, so a slow reply never becomes two replies; the worker keeps one session per issue in DynamoDB; a hand-over goes to the dispatcher.' },
-          { p: 'My job was what happens next. The matcher below re-runs on any question you type into it.' }
+          { p: '“My timesheet won’t submit and the deadline is in an hour.” The question is from the demo script I wrote. It names a symptom, not a system, and it has a clock on it.' },
+          { p: 'IVY was a Slack bot for internal IT questions at InnovyQ, built in the summer of 2026. Its first layer, **Lex V2**, is cheap and cannot make things up, but it only knows the intents it was given. It has nothing confident for this one.' },
+          { p: 'My job was what happens next.' },
+          { more: 'How one message moves through IVY', blocks: [
+            { p: 'Lex is an intent model. The full export holds 333 intents, and 65 of them run a Lambda and actually do something.' },
+            { diagram: 'public/assets/diagrams/ivy/2-flow.svg', scroll: true,
+              alt: 'How one message moves through IVY: Slack, API Gateway, the handler, SQS, the worker, and from the worker to each rung and back to Slack.',
+              caption: 'The handler deduplicates by `event_id`, so a slow reply never becomes two replies; the worker keeps one session per issue in DynamoDB; a hand-over goes to the dispatcher.' }
+          ] }
         ]
       },
       {
         id: 'kb', title: 'What I built',
-        art: function (c) {
-          return '<line x1="10" y1="60" x2="150" y2="60" stroke="' + c.a + '" stroke-dasharray="4 3"/>' +
-            '<rect x="20" y="30" width="16" height="70" fill="' + c.a + '"/><rect x="50" y="52" width="16" height="48" fill="' + c.m + '"/>' +
-            '<rect x="80" y="74" width="16" height="26" fill="' + c.p + '"/><rect x="110" y="86" width="16" height="14" fill="' + c.p + '"/>';
-        },
+        line: 'When the first answer misses, the question goes down a ladder.',
         blocks: [
-          { h: 'The ladder' },
-          { p: 'When Lex misses and a knowledge base exists, IVY does **not** run it straight away. It asks: *"Want me to search the knowledge base?"* The user presses a button to go down a rung, so each layer reads as its own step. If no knowledge base is provisioned, the worker skips the rung by itself and runs the next one.' },
-          { p: 'Every button carries its own state: the next rung and the question, cut to 1,500 characters, so no extra session record is needed. The whole ladder sits behind `ENABLE_ESCALATION_LADDER`, which defaults to off; with it off, the worker runs its original path and none of these buttons appear.' },
-          { diagram: 'public/assets/diagrams/ivy/3-timesheet.svg',
-            alt: 'One timesheet question, all the way down: Lex has nothing confident, the knowledge base matches Workday queries at 0.439, and if the user is still stuck the LLM and then a person.',
-            caption: 'The timesheet question as a sequence. The button labels are the worker’s own; 0.439 is the matcher’s score for this question, re-run below.' },
-          { h: 'A knowledge base in memory' },
-          { p: 'The worker can call a Bedrock knowledge base for the second rung, but none was provisioned, so the rung that runs is a local stand-in I wrote, data/intent_kb.json: the 330 exported intents that have an answer, 2,672 utterances in 13 categories, loaded from one JSON file and searched in memory.' },
-          { p: 'The matcher is keyword overlap, weighted so rare words count for more. A word in one intent, like [[pcq|pcq]], weighs 6.11. A word in 150 of them, like [[access|access]], weighs 1.79. The score is the share of your question’s weight an intent covers, and a hit needs at least 0.30.' },
-          { diagram: 'public/assets/diagrams/ivy/4-matcher.svg',
-            alt: 'The knowledge-base matcher: words, weights, a score for each of 330 intents, and a hit at 0.30 or more.',
-            caption: 'The matcher as a pipeline. The formulas below are its exact form; the note at the bottom is the failure described under The hard part.' },
-          { tex: '\\mathrm{idf}(t) = \\ln\\frac{N+1}{\\mathrm{df}(t)+1} + 1',
-            caption: 'A word’s weight. N = 330, and a word the knowledge base has never seen weighs 1.' },
-          { tex: '\\mathrm{score}(d) = \\frac{\\sum_{t \\in q ∩ d} \\mathrm{idf}(t)}{\\sum_{t \\in q} \\mathrm{idf}(t)}',
-            caption: 'An intent’s score: the share of the question’s weight it covers. Ties go to the earlier intent in the file.' },
-          { widget: 'matcher', size: 'wide', caption: 'Your question, tokenised the way the worker does it, scored against the 330 intents. Chip size is the word’s weight; greyed chips are stopwords or under three letters. The dashed rule is the 0.30 threshold. 84 tokens naming people, internal hosts or codenames were removed, so a question containing one scores slightly differently from the original.' },
-          { h: 'The LLM, with one fixed rule' },
-          { p: 'Rung 3 is a language model: Claude on Bedrock by default, or Mistral, or Gemini. The original fallback prompt asked one clarifying question when a request was ambiguous, which in a helpdesk is often a dead end. I rewrote it to lead with the most likely fix, raised the budget from 500 to 800 tokens and moved the call to Bedrock’s Converse API.' },
-          { code: '"You are IVY, an IT and support assistant. "\n"Give a clear, concrete, step-by-step solution the user can act on right away, "\n"using short numbered steps and leading with the most likely fix. "\n"Only ask a clarifying question if you genuinely cannot give any useful "\n"guidance without more detail; otherwise provide the best actionable steps. "\n"Do not claim that a ticket was created."', lang: 'python',
-            caption: 'The rewritten system prompt, lambda_o3_claude_fallback.py. The last line is kept from the original.' },
-          { p: 'That last sentence never moved: *Do not claim that a ticket was created.* Only deterministic code may say that something happened. Once the ladder reaches the LLM, follow-ups stay there with a transcript cut to its last 6,000 characters, for up to 50 turns, and then IVY offers a person.' },
-          { p: 'The bottom rung, "Talk to a support agent", goes to a dispatcher. It reserves the least-loaded agent on shift with a conditional write that only succeeds while they have fewer than 5 open chats; if nobody has room, the ticket queues.' },
-          { h: 'A closed ticket becomes a rung' },
-          { p: 'The ladder only helps if the top rungs keep learning. So I built a loop that turns resolved Jira tickets into new Lex intents, with a person approving each batch in Slack.' },
-          { diagram: 'public/assets/diagrams/ivy/5-loop.svg',
-            alt: 'The learning loop: resolved Jira tickets, one LLM call per ticket, clustering by Jaccard at 0.3, named clusters, and a Slack card to approve or deny.',
-            caption: '`/generate-intents`, step by step. One LLM call per ticket at temperature 0 distils a request, a resolution, a category and the user’s phrasings; **Approve & load** puts the new intents into Lex.' },
-          { p: 'Two of the four sample tickets are about Smartsheet. "Get access to Smartsheet" and "Get a Smartsheet license for planning" share one word in four, a Jaccard of {{jac|0.25}}, so at 0.3 they stay apart and the card proposes {{clusters|4}} intents.' },
-          { widget: 'loop', size: 'wide', caption: 'The four sample tickets (SUP-1001 to 1004, synthetic), clustered with the real algorithm. Move the threshold and switch the wording of SUP-1004. A fourth cluster gets a name built from its words, as the code does when the label queue runs dry. Approve adds the proposals to the matcher above, in this page only.' },
-          { p: 'Press Approve and scroll back up to the matcher. "my vpn keeps dropping" now goes to VpnDisconnecting, because that is how the person in SUP-1002 put it. The mock data is convenient on purpose, but the idea holds: a question that needed a person last week can be answered by the ladder this week.' }
+          { p: 'When Lex misses and there is a knowledge base, IVY asks before it searches: *“Want me to search the knowledge base?”* Each button takes the question down one rung, so each layer reads as its own step.' },
+          { diagram: 'public/assets/diagrams/sketches/ivy-slack-agent.svg', sketch: true,
+            alt: 'A question mark slides along three sloping shelves called intents, notes and a model. Each shelf has holes cut in known shapes, and the question fits none of them, so it drops off the end to the next. It ends in an in-tray on a desk beside a steaming mug.',
+            caption: 'When nothing fits, the question drops a level, until it reaches a person’s desk.' },
+          { p: 'The knowledge base is a local stand-in I wrote: 330 exported intents in one JSON file, searched in memory. It looks for words your question shares with each intent, and rare words count for more.' },
+          { widget: 'matcher', size: 'wide', caption: 'Type a question. Bigger words weigh more, struck-out ones are ignored, and the dashed line is the 0.30 a hit needs. 84 tokens naming people, internal hosts or codenames were removed, so a question containing one scores slightly differently from the original.' },
+          { p: 'The next rung is a language model. I rewrote its prompt to lead with the most likely fix, and left one line alone: *Do not claim that a ticket was created.* Only deterministic code may say that something happened.' },
+          { p: 'The last rung is a person. Once a Jira ticket is resolved, a loop I built can turn it into a new Lex intent, after someone approves it in Slack.' },
+          { more: 'The ladder, button by button', blocks: [
+            { p: 'Every button carries its own state: the next rung and the question, cut to 1,500 characters, so no extra session record is needed. If no knowledge base is provisioned, the worker skips that rung by itself.' },
+            { p: 'The whole ladder sits behind `ENABLE_ESCALATION_LADDER`, which defaults to off. With it off, the worker runs its original path and none of these buttons appear.' },
+            { diagram: 'public/assets/diagrams/ivy/3-timesheet.svg',
+              alt: 'One timesheet question, all the way down: Lex has nothing confident, the knowledge base matches Workday queries at 0.439, and if the user is still stuck the LLM and then a person.',
+              caption: 'The timesheet question as a sequence. The button labels are the worker’s own; 0.439 is the matcher’s score for this question.' },
+            { p: 'The bottom rung, “Talk to a support agent”, goes to a dispatcher. It reserves the least-loaded agent on shift with a conditional write that only succeeds while they have fewer than 5 open chats; if nobody has room, the ticket queues.' }
+          ] },
+          { more: 'How the matcher scores', blocks: [
+            { p: 'The worker can call a Bedrock knowledge base for this rung, but none was provisioned, so the rung that runs is my local one, data/intent_kb.json: the 330 exported intents that have an answer, with 2,672 utterances in 13 categories.' },
+            { p: 'A word in one intent, like [[pcq|pcq]], weighs 6.11. A word in 150 of them, like [[access|access]], weighs 1.79. The score is the share of your question’s weight an intent covers, and a hit needs at least 0.30.' },
+            { tex: '\\mathrm{idf}(t) = \\ln\\frac{N+1}{\\mathrm{df}(t)+1} + 1',
+              caption: 'A word’s weight. N = 330, and a word the knowledge base has never seen weighs 1.' },
+            { tex: '\\mathrm{score}(d) = \\frac{\\sum_{t \\in q ∩ d} \\mathrm{idf}(t)}{\\sum_{t \\in q} \\mathrm{idf}(t)}',
+              caption: 'An intent’s score. Ties go to the earlier intent in the file. Stopwords and words under three letters are dropped first.' },
+            { diagram: 'public/assets/diagrams/ivy/4-matcher.svg',
+              alt: 'The knowledge-base matcher: words, weights, a score for each of 330 intents, and a hit at 0.30 or more.',
+              caption: 'The matcher as a pipeline. The note at the bottom is the failure described under The hard part.' }
+          ] },
+          { more: 'What the language model is told', blocks: [
+            { p: 'This rung is Claude on Bedrock by default, or Mistral, or Gemini. The original fallback prompt asked one clarifying question when a request was ambiguous, which in a helpdesk is often a dead end. I rewrote it, raised the budget from 500 to 800 tokens and moved the call to Bedrock’s Converse API.' },
+            { code: '"You are IVY, an IT and support assistant. "\n"Give a clear, concrete, step-by-step solution the user can act on right away, "\n"using short numbered steps and leading with the most likely fix. "\n"Only ask a clarifying question if you genuinely cannot give any useful "\n"guidance without more detail; otherwise provide the best actionable steps. "\n"Do not claim that a ticket was created."', lang: 'python',
+              caption: 'The rewritten system prompt, lambda_o3_claude_fallback.py. The last line is kept from the original.' },
+            { p: 'Once the ladder reaches the model, follow-ups stay there with a transcript cut to its last 6,000 characters, for up to 50 turns, and then IVY offers a person.' }
+          ] },
+          { more: 'How a closed ticket becomes a new answer', blocks: [
+            { diagram: 'public/assets/diagrams/ivy/5-loop.svg',
+              alt: 'The learning loop: resolved Jira tickets, one LLM call per ticket, clustering by Jaccard at 0.3, named clusters, and a Slack card to approve or deny.',
+              caption: '`/generate-intents`, step by step. One LLM call per ticket at temperature 0 distils a request, a resolution, a category and the user’s phrasings; **Approve & load** puts the new intents into Lex.' },
+            { p: 'Two of the four sample tickets are about Smartsheet. “Get access to Smartsheet” and “Get a Smartsheet license for planning” share one word in four, a Jaccard of 0.25, so at 0.3 they stay apart and the card proposes 4 intents.' },
+            { widget: 'loop', caption: 'The four sample tickets (SUP-1001 to 1004, synthetic), clustered with the real algorithm. Move the threshold and switch the wording of SUP-1004. A fourth cluster gets a name built from its words, as the code does when the label queue runs dry. Approve adds the proposals to the matcher above, in this page only.' },
+            { p: 'Press Approve and scroll back up to the matcher. “my vpn keeps dropping” now goes to VpnDisconnecting, because that is how the person in SUP-1002 put it. The mock data is convenient on purpose, but the idea holds: a question that needed a person last week can be answered by the ladder this week.' }
+          ] }
         ]
       },
       {
         id: 'hard', title: 'The hard part',
-        art: function (c) {
-          return '<rect x="30" y="24" width="100" height="70" rx="6" fill="none" stroke="' + c.l + '"/>' +
-            '<rect x="30" y="24" width="100" height="14" fill="' + c.m + '"/>' +
-            '<line x1="42" y1="56" x2="110" y2="56" stroke="' + c.i + '"/><line x1="42" y1="70" x2="96" y2="70" stroke="' + c.a + '" stroke-dasharray="3 2"/>';
-        },
+        line: 'Two wrong answers scored higher than a right one.',
         blocks: [
-          { h: 'Who keeps a shared phrasing' },
-          { p: 'A Lex V2 build fails if one sample utterance belongs to two intents. The export had 2,672 utterances, 2,615 distinct: 54 strings were shared, and 57 copies had to go.' },
-          { p: 'My rule in `dedupe_cross_intent_utterances`: the intent with the fewest utterances keeps it. The specific intent keeps its phrasing and the catch-all lets it go. Under that rule, [[ApplicationLicenses|al]] drops from 51 utterances to {{al-count|23}}.' },
-          { diagram: 'public/assets/diagrams/ivy/6-dedupe.svg',
-            alt: 'Who keeps a shared phrasing: 57 copies must go; the smallest-intent rule empties 4 intents, first in file 12, biggest 13.',
-            caption: 'The three rules over the whole export. Only the shipped rule keeps the specific access intents alive.' },
-          { widget: 'tug', size: 'wide', caption: 'ApplicationLicenses against the five intents whose every utterance it also holds. Pick a rule and see who keeps each shared phrasing. Phrasings that name internal systems, links or people are counted but withheld. The 57 removals and emptied-intent counts are for the whole export under each rule.' },
-          { p: 'Pick either other rule and the five specific intents end up empty, so Lex prunes them. Then "How do I request access to github?" lands on a generic licence intent. Nothing errors; the bot just gets vaguer.' },
-          { h: 'Confident and wrong' },
-          { p: 'Try "my vpn keeps dropping" in the matcher. It goes to BluetoothIssue at 0.469: "keeps" appears in only 6 intents and "vpn" in 9, so the filler word outweighs the subject. "I tried that but it still shows an error" scores 0.777 for a vSphere intent, because "but" was never a stopword.' },
-          { p: 'Both clear the threshold easily. The matcher isn’t uncertain; it is confidently wrong, and a threshold can’t catch that. Making "but" and "keeps" stopwords fixes these two, not the cause: on 330 short documents, rarity is a weak signal for meaning.' },
-          { h: 'Reading screenshots' },
-          { p: 'People often paste a screenshot of the error and type nothing else. With the ladder on, the text read off the picture goes down the same rungs as typed text. Choosing the OCR engine meant a benchmark: four engines scored against my hand-typed transcriptions of the five synthetic cards already in the repo, as one minus edit distance over length.' },
-          { figure: 'public/assets/projects/ivy-timesheet-card.webp', alt: 'A synthetic error card: TimeTrack Portal, Timesheet submission failed, Error: Timesheet period is locked for payroll processing, Employee: Test User.', caption: 'One of the five synthetic test cards already in the repo’s fixtures, transcribed by hand for the benchmark.', size: 'column' },
-          { diagram: 'public/assets/diagrams/ivy/7-ocr.svg',
-            alt: 'Choosing an OCR engine: accuracy barely separated four engines, model load did; PaddleOCR was packaged but IVY’s OCR is Textract.',
-            caption: 'How the benchmark narrowed. The ten-screenshot container is modelled from measured numbers, not a measured deployment.' },
-          { widget: 'ocr', size: 'wide', caption: 'Each engine’s real output on two of the cards, diffed against the ground truth in your browser. Below, a model of a cold Lambda: model load plus N images times the mean latency, from the benchmark. Arithmetic on measured numbers, not a measured deployment.' },
-          { p: 'Accuracy barely separated them: Mistral OCR read every card perfectly and Textract scored 99.9%. Start-up cost did. PaddleOCR took 10.6 seconds to load and EasyOCR 12.1, which a Lambda pays every time it scales out. With {{n|10}} screenshots per container, the fastest is {{lead|Mistral OCR}}.' },
-          { p: 'I still packaged PaddleOCR as a container image, with the weights baked in at build time, since only `/tmp` is writable at runtime. Under the local emulator a cold call took 4.3 seconds. It never went further: IVY’s OCR is Textract.' }
+          { p: 'Type “my vpn keeps dropping” into the matcher and it answers BluetoothIssue, at 0.469. “Keeps” appears in only 6 intents and “vpn” in 9, so the filler word outweighs the subject.' },
+          { p: 'The timesheet question, which it gets right, scores 0.439. So a threshold can’t catch this. The matcher isn’t uncertain; it is confidently wrong.' },
+          { p: 'Lex had a sharing problem of its own: its build fails if one phrasing belongs to two intents. My rule: the intent with the fewest phrasings keeps it, so the specific one wins and the catch-all lets go.' },
+          { p: 'Then there were the screenshots. People often paste one of the error and type nothing else, so I tested four OCR engines on five synthetic cards like this one. Accuracy barely separated them. Start-up time did.' },
+          { figure: 'public/assets/projects/ivy-timesheet-card.webp', alt: 'A synthetic error card: TimeTrack Portal, Timesheet submission failed, Error: Timesheet period is locked for payroll processing, Employee: Test User.', caption: 'One of the five test cards, transcribed by hand for the benchmark. IVY reads screenshots with Textract.' },
+          { more: 'The other wrong answer', blocks: [
+            { p: '“I tried that but it still shows an error” scores 0.777 for a vSphere intent, because “but” was never a stopword.' },
+            { p: 'The matcher above can make “but” and “keeps” stopwords. That moves both questions to other intents; it doesn’t fix the cause. On 330 short documents, rarity is a weak signal for meaning.' }
+          ] },
+          { more: 'Who keeps a shared phrasing', blocks: [
+            { p: 'The export had 2,672 utterances, 2,615 distinct: 54 strings were shared, and 57 copies had to go. Under my rule in `dedupe_cross_intent_utterances`, [[ApplicationLicenses|al]] drops from 51 utterances to 23.' },
+            { widget: 'tug', caption: 'ApplicationLicenses against the five intents whose every utterance it also holds. Pick a rule and see who keeps each shared phrasing. Phrasings that name internal systems, links or people are counted but withheld. The 57 removals and emptied-intent counts are for the whole export under each rule.' },
+            { p: 'Pick either other rule and the five specific intents end up empty, so Lex prunes them. Then “How do I request access to github?” lands on a generic licence intent. Nothing errors; the bot just gets vaguer.' },
+            { diagram: 'public/assets/diagrams/ivy/6-dedupe.svg',
+              alt: 'Who keeps a shared phrasing: 57 copies must go; the smallest-intent rule empties 4 intents, first in file 12, biggest 13.',
+              caption: 'The three rules over the whole export. Only the shipped rule keeps the specific access intents alive.' }
+          ] },
+          { more: 'Choosing a screenshot reader', blocks: [
+            { p: 'With the ladder on, the text read off a picture goes down the same rungs as typed text. I scored each engine against my hand-typed transcriptions of the five synthetic cards already in the repo, as one minus edit distance over length.' },
+            { widget: 'ocr', caption: 'Each engine’s real output on two of the cards, diffed against the ground truth in your browser. Below, a model of a cold Lambda: model load plus N images times the mean latency, from the benchmark. Arithmetic on measured numbers, not a measured deployment.' },
+            { p: 'Mistral OCR read every card perfectly and Textract scored 99.9%. PaddleOCR took 10.6 seconds to load and EasyOCR 12.1, which a Lambda pays every time it scales out. With {{n|10}} screenshots per container, the fastest is {{lead|Mistral OCR}}.' },
+            { p: 'I still packaged PaddleOCR as a container image, with the weights baked in at build time, since only `/tmp` is writable at runtime. Under the local emulator a cold call took 4.3 seconds. It never went further: IVY’s OCR is Textract.' },
+            { diagram: 'public/assets/diagrams/ivy/7-ocr.svg',
+              alt: 'Choosing an OCR engine: accuracy barely separated four engines, model load did; PaddleOCR was packaged but IVY’s OCR is Textract.',
+              caption: 'How the benchmark narrowed. The ten-screenshot container is modelled from measured numbers, not a measured deployment.' }
+          ] }
         ]
       },
       {
         id: 'results', title: 'Results',
+        line: 'It routes my test question correctly, but I can’t show real use.',
         blocks: [
-          { p: 'For the timesheet question, the knowledge base answers with {{kb-top|Workday queries}} at {{kb-score|0.439}}. That is right: timesheets live in Workday there, and the matcher got it from the word "timesheet" alone.' },
-          { p: 'The dedupe rule keeps the five specific access intents alive, where either other rule empties them. In the OCR benchmark, Mistral OCR scored 100% and Textract 99.9% on the synthetic cards. The learning loop’s agent tests ran 38 passed, 1 failed.' },
+          { p: 'The knowledge base answers the timesheet question with Workday queries, at 0.439. That is right: timesheets live in Workday there.' },
+          { p: 'On the synthetic cards, Mistral OCR scored 100% and Textract 99.9%. My dedupe rule keeps the five specific access intents alive, where either other rule empties them. The learning loop’s agent tests ran 38 passed, 1 failed.' },
           { p: 'What I can’t claim: the ladder is off by default and nothing in the repo shows it ran for real users. Everything here is how it decides, not how often it helped.' }
         ]
       }
     ],
 
     closing: {
+      line: 'I measured the reading when I should have measured the routing.',
       blocks: [
-        { p: '**Score the routing, not just the OCR.** I measured characters on clean cards. What decides whether IVY helps is whether a question lands on the right intent, and "vpn keeps dropping" going to Bluetooth shows I never checked. A hundred labelled real requests would have caught it in an afternoon.' },
-        { p: '**Make the matcher earn a hit.** A 0.30 share of the weight can be all filler. I would require the heaviest matched word to be a subject word, or move to embeddings; the clustering already has a `similarity_fn` hook for that.' },
-        { p: '**Keep the benchmark.** I deleted the harness when I chose Textract, which left the Dockerfile still saying `OCR_ENGINE=paddleocr`. I’d keep it, fix that line and test on real screenshots.' },
-        { p: '**Test the card I ship.** The failing test expects an Edit button the review card no longer has. A loop that adds answers to a bot needs its approval step tested more strictly than anything else.' }
+        { list: [
+          '**Score the routing, not just the OCR.** A hundred labelled real requests would have caught “vpn keeps dropping” going to Bluetooth in an afternoon.',
+          '**Make the matcher earn a hit.** I would require the heaviest matched word to be a subject word, or move to embeddings; the clustering already has a `similarity_fn` hook for that.',
+          '**Keep the benchmark.** I deleted the harness when I chose Textract, which left the Dockerfile still saying `OCR_ENGINE=paddleocr`; I’d keep it, fix that line and test on real screenshots.',
+          '**Test the card I ship.** The failing test expects an Edit button the review card no longer has, and a loop that adds answers to a bot needs its approval step tested hardest.'
+        ] }
       ]
     },
 
@@ -318,7 +314,6 @@
     ],
 
     widgets: {
-      /* ---- who keeps the utterance ---- */
       tug: function (host, kit) {
         var rule = 'small';
         var ch = kit.choice({ label: 'Rule', value: rule, options: Object.keys(RULES).map(function (k) { return { value: k, label: RULES[k].label }; }),
@@ -343,7 +338,7 @@
             if (specificKeeps) s[1].forEach(function (u) { ul.appendChild(chip(u)); });
             return kit.el('div', { class: 'iv-tug__col' + (specificKeeps ? '' : ' is-empty') },
               kit.el('p', { class: 'iv-tug__h' }, s[0], kit.el('b', { text: ' ' + (specificKeeps ? s[1].length : 0) })),
-              specificKeeps ? ul : kit.el('p', { class: 'iv-tug__gone', text: 'emptied — Lex prunes it' }));
+              specificKeeps ? ul : kit.el('p', { class: 'iv-tug__gone', text: 'emptied, so Lex prunes it' }));
           });
           var alUl = kit.el('ul', { class: 'iv-tug__chips' });
           alShared.forEach(function (u) { alUl.appendChild(chip(u)); });
@@ -356,14 +351,12 @@
           board.appendChild(right);
           rEmp.set(String(RULES[rule].emptied));
           rAl.set(String(al));
-          kit.live('al-count', String(al));
           kit.announce(RULES[rule].label + ': ApplicationLicenses keeps ' + al + ', ' + RULES[rule].emptied + ' intents emptied.');
         }
         kit.onKey(function (k) { board.classList.toggle('is-al', k === 'al'); });
         draw();
       },
 
-      /* ---- the IDF matcher ---- */
       matcher: function (host, kit) {
         var id = kit.id('mq');
         var input = kit.el('input', { type: 'text', id: id, class: 'iv-ask__in', value: ASK.q, maxlength: '300', autocomplete: 'off' });
@@ -414,8 +407,6 @@
             : b.score >= MIN ? 'Hit: ' + b.name + ' (' + b.cat + ') at ' + f3(b.score) + '.'
             : 'Best is ' + b.name + ' at ' + f3(b.score) + ', under 0.30: a miss, so the user is offered the LLM.';
           verdict.textContent = txt;
-          kit.live('kb-top', b ? b.name : 'nothing');
-          kit.live('kb-score', b ? f3(b.score) : '0');
         }
         input.addEventListener('input', function () { ASK.set(input.value, 'matcher'); });
         ASK.on(function (src) { if (src !== 'matcher') input.value = ASK.q; draw(); });
@@ -423,7 +414,6 @@
         draw();
       },
 
-      /* ---- OCR diff + cold-start arithmetic ---- */
       ocr: function (host, kit) {
         var eng = 'easyocr', card = 'pcq';
         var row = kit.el('div', { class: 'k-row' });
@@ -476,7 +466,7 @@
           table.textContent = '';
           tot.forEach(function (t) {
             table.appendChild(kit.el('li', { class: 'iv-bar' + (t === best ? ' is-win' : '') },
-              kit.el('span', { class: 'iv-bar__n', text: t.e.label + (t === best ? ' — fastest' : '') }),
+              kit.el('span', { class: 'iv-bar__n', text: t.e.label + (t === best ? ' (fastest)' : '') }),
               kit.el('span', { class: 'iv-bar__track' },
                 kit.el('span', { class: 'iv-bar__load', style: { width: (t.e.load / mx * 100).toFixed(2) + '%' } }),
                 kit.el('span', { class: 'iv-bar__fill', style: { width: (n * t.e.lat / mx * 100).toFixed(2) + '%' } })),
@@ -492,7 +482,6 @@
         cold();
       },
 
-      /* ---- the learning loop ---- */
       loop: function (host, kit) {
         var th = 0.3, wording = 'mock', approved = false;
         var s = kit.slider({ label: 'Threshold', min: 0, max: 1, step: 0.05, value: th,
@@ -532,7 +521,7 @@
           card.textContent = '';
           card.appendChild(kit.el('p', { class: 'iv-card__t', text: cl.length + ' proposed intent(s) from 4 tickets' }));
           var ul = kit.el('ul', { class: 'iv-card__l' });
-          cl.forEach(function (c, i) { ul.appendChild(kit.el('li', { text: label(c, i) + ' — ' + c.items.length + ' ticket(s)' })); });
+          cl.forEach(function (c, i) { ul.appendChild(kit.el('li', { text: label(c, i) + ': ' + c.items.length + ' ticket(s)' })); });
           card.appendChild(ul);
           var ap = kit.button(approved ? 'Approved' : 'Approve & load', function () {
             ASK.extra = cl.map(function (c, i) {
@@ -551,8 +540,6 @@
           var dn = kit.button('Deny (get CSV)', function () { res.textContent = 'Denied: the proposals would come back to you as a CSV file in Slack. Nothing is loaded.'; });
           var undo = approved ? kit.button('Undo', function () { ASK.extra = []; approved = false; res.textContent = ''; ASK.set(ASK.q, 'loop'); draw(); }) : null;
           card.appendChild(kit.el('div', { class: 'k-row' }, ap, dn, undo));
-          kit.live('jac', j.toFixed(2));
-          kit.live('clusters', String(cl.length));
           kit.announce('Jaccard ' + j.toFixed(2) + ' between the Smartsheet requests; ' + cl.length + ' intents at threshold ' + th.toFixed(2));
         }
         draw();

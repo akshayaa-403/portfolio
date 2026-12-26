@@ -1,19 +1,10 @@
-/* Arteza — case study.
-   Every number here is in `sources`. Paintings are never drawn: each widget
-   uses coloured placeholder rectangles in the page's own colours. */
 (function () {
   'use strict';
 
-  /* ---------- data (live catalogue, read 2026-10-16) ---------- */
-
-  // [stated W, stated H, 1 if frameMetrics would transpose it against the
-  // repo's own photograph]. Photo aspects measured 2026-10-18 from
-  // public/img/paintings in the arteza repo; 3 rows had no local file (0).
   var SHELF = [[24,36,0],[24,36,1],[24,36,0],[18,24,0],[24,36,0],[12,12,0],[12,12,0],[36,36,0],[12,12,0],[12,12,0],[12,12,0],[12,12,0],[24,36,0],[12,12,0],[24,36,0],[24,36,1],[24,36,0],[24,18,0],[24,36,0],[18,24,0],[36,24,1],[18,24,0],[18,24,0],[12,12,0],[4,4,0],[4,4,0],[24,36,0],[12,12,0],[4,4,0],[4,4,0],[4,4,0],[12,8,1],[16,20,0],[4,4,0],[4,4,0],[4,4,0],[4,4,0],[8,12,0],[8,6,0],[8,6,0],[12,8,0],[8,12,0],[12,8,0],[8,12,0],[12,8,0],[8,12,0],[8,12,0],[8,6,0],[8,12,1],[12,8,1],[4,4,0],[12,10,1],[8,6,0],[10,12,0],[4,4,0],[4,4,0],[4,4,0],[8,12,0],[12,8,1],[8,6,0],[6,6,0],[8,8,0],[10,12,0],[8,12,0],[8,12,0],[12,16,0],[10,14,0],[8,12,0],[12,8,1],[8,12,1],[10,12,0],[8,12,0],[8,12,0],[8,12,0],[8,12,0],[8,12,0],[8,12,0],[12,17,0],[16,6,0],[12,17,0],[14,14,0],[36,24,1],[16,6,0],[8,8,0],[16,12,0],[8,8,0],[8,6,0],[12,16,0],[12,12,0],[12,12,0],[16,20,0],[12,12,0],[12,18,0],[6,6,0],[14,18,0],[12,12,0],[24,24,0],[24,24,0],[36,36,0],[12,18,0],[16,11,0],[12,12,0],[12,18,0],[18,18,0],[12,16,0],[24,22,0]];
 
   var PRICES = [500,500,500,500,500,500,500,500,500,500,500,500,500,500,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1200,1200,1200,1500,2000,2000,2000,2000,2000,2000,2000,2000,2000,2000,2500,3000,3000,3000,3000,3000,3000,3000,3000,3000,3000,3200,3500,4000,4500,4500,4500,4800,5000,5800,5800,6500,7000,7500,8000,8000,8500,8500,8500,9500,9500,11000,11000,11500,12000,12000,13000,14000,15000,16500,18000,18000,18000,18000,20000,22000,23500,25000,25000,28000,28000,30000,32000,35000,125000];
 
-  // Six real rows for the counter (titles and prices, no images).
   var SAMPLE = [
     { title: 'Sapphire Irises: Marbled Dreams', price: 3000, ok: true },
     { title: 'Teal Window: Red Roses Ascending', price: 3000, ok: true },
@@ -26,7 +17,6 @@
   var inr = function (n) { return '₹' + Number(n).toLocaleString('en-IN'); };
   var SVGNS = 'http://www.w3.org/2000/svg';
 
-  /* ---------- the drum's maths, ported line for line from src/lib/arc-ring.ts ---------- */
   var DEG = Math.PI / 180, MAX_STEP = 36, EDGE_FADE = 0.18;
   function wrapIndex(offset, count) {
     if (count === 0) return 0;
@@ -54,10 +44,8 @@
     };
   }
 
-  /* ---------- the shelf's maths, from src/lib/artwork-aspect.ts ---------- */
   function scaleOf(h, exp, floor) { return Math.min(1, Math.max(floor, Math.pow(h / 36, exp))); }
 
-  /* ---------- create-order, ported from supabase/functions/create-order ---------- */
   function createOrder(raw, log) {
     var body;
     try { body = JSON.parse(raw); } catch (e) { return [500, { error: 'Could not create order' }, []]; }
@@ -71,7 +59,7 @@
         Object.keys(i).forEach(function (k) {
           if (['id', 'painting_id', 'title', 'painting_title', 'quantity'].indexOf(k) === -1) said.push('"' + k + '" ignored: the server never reads it');
         });
-        var q = Math.max(1, Math.min(99, Number(i.quantity) || 1));
+        var q = 1;
         if (String(q) !== String(i.quantity)) said.push('quantity ' + JSON.stringify(i.quantity) + ' became ' + q);
         return {
           painting_title: typeof i.painting_title === 'string' ? i.painting_title : (typeof i.title === 'string' ? i.title : null),
@@ -81,7 +69,7 @@
       });
       var hour = Date.now() - 3600e3;
       var recent = log.filter(function (o) { return o.at > hour; });
-      if (recent.length >= 20 || (phone && recent.filter(function (o) { return o.phone === phone; }).length >= 5)) {
+      if (recent.length >= 5 || (phone && recent.filter(function (o) { return o.phone === phone; }).length >= 5)) {
         return [429, { error: 'Too many orders right now. Please try again later or message us on WhatsApp.' }, said];
       }
       var resolved = [];
@@ -103,8 +91,6 @@
     }
   }
 
-  /* ---------- the hero's numbers, from EditorialHero.tsx + index.css ---------- */
-  // [left %, top %, width %, aspect, inset top/right/bottom/left %]
   var FRAMES = [
     [4.63, 6.91, 16, 0.891, [21.81, 25.17, 22.43, 24.83]],
     [68.65, 3.21, 30, 1.349, [23.12, 16.39, 16.58, 17.13]],
@@ -122,7 +108,6 @@
     return n;
   }
 
-  /* ---------- timeline events (UTC) ---------- */
   function U(mo, d, h, mi, s) { return Date.UTC(2026, mo - 1, d, h || 0, mi || 0, s || 0); }
   var T0 = U(1, 25), T1 = U(10, 15, 17, 59, 47);
   var EVENTS = [
@@ -170,8 +155,7 @@
 
   Article.register('arteza', {
     form: 'rooms',
-    scramble: '॥।०१२३४५◇◆▪',
-    dek: 'arteza.site sells a painter’s 106 one-of-one works through a checkout that takes no money and trusts nothing the browser sends, on a wall that zooms (and, until November 2026, a drum that turned and a shelf that knew inches). The largest image now downloads once per load instead of four times.',
+    dek: 'A shop for a painter’s 107 one-of-one works, where the checkout takes no money and ends in a WhatsApp chat. The home page’s largest image now downloads once per load instead of four times.',
     demo: { src: 'public/assets/demos/arteza.mp4', poster: 'public/assets/demos/arteza.webp',
       alt: 'On arteza.site, the home page’s four empty gilt frames fill with paintings under the headline “Made by hand. Made once. Made Yours”, then the page scrolls down to the artist’s section and on to the shop’s shelf of framed works.',
       caption: 'Recorded from arteza.site, at 1.35x speed.' },
@@ -179,114 +163,123 @@
     chapters: [
       {
         id: 'problem', title: 'The problem',
-        art: function (c) {
-          return '<path d="M8 60 C 40 20, 60 100, 80 60 S 120 20, 152 60" fill="none" stroke="' + c.i + '" stroke-width="10" stroke-linecap="round"/>' +
-            '<path d="M8 60 C 40 20, 60 100, 80 60 S 120 20, 152 60" fill="none" stroke="' + c.p + '" stroke-width="4.5" stroke-linecap="round"/>';
-        },
+        line: 'A painter had 107 one-of-one paintings and no single place to show them.',
         blocks: [
-          { p: 'A painter needed a shop for 106 paintings. Every one is one of one, the smallest is a 4″ study and the largest a 36″ canvas, and the prices run from ₹500 to ₹1,25,000.' },
-          { p: 'That makes three problems. The gallery has to show work of wildly different sizes without lying about them. It has to stay fast on a phone, on a free hosting tier where a gallery is mostly egress. And the checkout has to sell something that can only be sold once, without the browser ever deciding the price.' },
-          { p: 'The section borders are Madhubani line work, so even the ornament had a rule to follow: the double outline, every figure drawn twice with bare ground between the lines. My `DoubleLine` component strokes one path twice, wide in ink, then at 0.45 of that width in the colour of the ground.' },
-          { widget: 'border', caption: 'One path, stroked twice. The second stroke is the ground showing through. Diagrammatic: the curve is drawn for this page, not taken from the site.' }
+          { p: 'How do you hang a 4″ study beside a 36″ canvas? This catalogue has both, priced from ₹500 to ₹1,25,000.' },
+          { p: 'The gallery had to show very different sizes without lying about them. It also had to stay fast on a phone, on a free hosting tier where a gallery is mostly egress.' },
+          { p: 'And the checkout had to sell things that can only be sold once, without the browser ever deciding the price.' },
+          { more: 'The double line in the borders', blocks: [
+            { p: 'The section borders are Madhubani line work, so even the ornament had a rule to follow: the double outline, every figure drawn twice with bare ground between the lines. My `DoubleLine` component strokes one path twice, wide in ink, then at 0.45 of that width in the colour of the ground.' },
+            { widget: 'border', caption: 'One path, stroked twice. The second stroke is the ground showing through. Diagrammatic: the curve is drawn for this page, not taken from the site.' },
+            { p: 'One code comment there is wrong. It says the gap equals each line, when at 0.45 it is 1.6 times a line.' }
+          ] }
         ]
       },
       {
         id: 'built', title: 'What I built',
-        art: function (c) {
-          return '<g stroke="' + c.l + '" stroke-dasharray="3 4">' +
-            '<line x1="80" y1="104" x2="10" y2="10"/><line x1="80" y1="104" x2="150" y2="10"/></g>' +
-            '<rect x="14" y="16" width="34" height="38" fill="' + c.p + '" stroke="' + c.i + '" stroke-width="2"/>' +
-            '<rect x="108" y="14" width="40" height="32" fill="' + c.p + '" stroke="' + c.i + '" stroke-width="2"/>' +
-            '<rect x="70" y="56" width="20" height="25" fill="' + c.m + '" stroke="' + c.a + '" stroke-width="2"/>' +
-            '<circle cx="80" cy="104" r="4" fill="' + c.a + '"/>';
-        },
+        line: 'I built a wall that grows until one painting takes the centre.',
         blocks: [
-          { h: 'A wall that zooms' },
-          { p: 'The home page opens on a wall: four gilt frames, a headline and a small blank polaroid that says “Scroll to reveal”. Scroll, and the whole wall grows until the polaroid, now holding a painting, sits in the middle of the screen. It is one CSS transform, `scale(1 + z × 2)`, driven by one number `z` that moves from 0 to 1 over a section two screens tall.' },
-          { p: 'A scale keeps one point fixed: the transform-origin. Scale about the centre and the polaroid, which rests low at 66% of the stage, slides off the bottom. So I solved for the origin instead. A point C scaled by s about O lands at O + s(C − O). Set that equal to where the card should land, T, and the origin falls out.' },
-          { tex: 'O = \\frac{T - s \\cdot C}{1 - s}', caption: 'The origin that makes C land on T at scale s.' },
-          { p: 'On desktop the scale ends at 3, [[the polaroid|card]] starts at 66% and should land at 42%, so [[the origin|origin]] sits at (42 − 3 × 66) / (1 − 3) = 78%. Drag the [[landing point|target]] and the origin re-solves: right now it is at {{origin|78%}}.' },
-          { widget: 'wall', size: 'wide', caption: 'The hero’s real geometry, with coloured blocks standing in for the paintings. Dashed rays run from the origin O through each corner: every point travels along its ray, which is why O is the only thing that does not move. Switch to Phone to see the origin leave the screen.' },
-          { p: 'On phones the card rests at the right and lands centred, a scale of 1.854, and the horizontal origin comes out at 103.2%: past the right edge of the screen. Nothing is wrong. The fixed point just isn’t on the screen.' },
-          { p: 'Everything else rides the same `z`. The headline fades out by z ≈ 0.28, the painting fades in from 0.18, and past 0.3 the headline stops taking taps, because an invisible caption was swallowing the buttons under it.' },
-          { figure: 'public/assets/projects/arteza-home.webp', alt: 'The live home page: four gilt frames around the headline “Made by hand. Made once. Made Yours”, with a blank polaroid reading Scroll to reveal.', caption: 'The wall at z = 0 on arteza.site.', size: 'wide' },
-          { h: 'A drum that turned' },
-          { p: 'Below the wall, the paintings turned on a drum. All 106 were in the loop and at most five were ever drawn. Every card was placed by one function I wrote, `arcPlacement`, from one signed angle: neighbours were bent apart by `step = curve × 36°`. Both the drum and the shelf below were retired in the 6 November 2026 redesign, which replaced them with a plain grid.' },
-          { code: 'const pos = wrapIndex(index - offset, count);\nconst step = arcStep(curve);          // clamp(curve, -1, 1) * 36\nconst a = pos * step;\nconst rad = a * DEG;\nconst radius = chord / 2 / Math.sin((step / 2) * DEG);\nx = radius * Math.sin(rad);\nz = radius * Math.cos(rad) - radius;  // front card stays at z = 0',
-            lang: 'ts', caption: 'From `src/lib/arc-ring.ts` (as of 97bb9d9; removed in 6fd37ef).' },
-          { p: 'The sign carried the shape. [[A positive bend|ring]] wrapped the cards round a drum. [[Zero|row]] laid them flat. [[A negative bend|bowl]] gave a negative radius, which turned the drum inside out into a bowl, with no second case in the code. At the shop’s spacing of 408px the radius was {{radius|660 px}}.' },
-          { widget: 'drum', size: 'wide', caption: 'Real CSS 3D, placed by the `arcPlacement` maths that shipped under its 1800px perspective, scaled to fit. The plan underneath is the same track seen from above. Drag the cards, or use the buttons.' },
-          { p: 'The bend was per card, not divided by the count, so going from 6 paintings to 106 only made the loop longer: at the idle 0.3 cards a second one lap took {{lap|353 s}}. A drag only counted after 5px, so a tap still opened the painting. Eleven tests pinned the geometry down, the inside-out case included.' },
-          { h: 'A shelf that knew inches' },
-          { p: 'Every painting stood in a frame on a shelf. Draw them all the same size and the shelf lies. Draw them truthfully and the 4″ studies disappear. `frameMetrics` (in `src/lib/artwork-aspect.ts`, as of 97bb9d9; removed in 6fd37ef) sat between the two.' },
-          { scrolly: 'shelf', caption: 'All 106 works at their stated inches, sorted by drawn height. Placeholders, not paintings. A triangle under a frame means it hit the floor.',
-            steps: [
-              { p: 'Start with the truth: scale each frame by its height against a 36″ reference. The 4″ studies come out a ninth the height of the largest canvas, specks at the end of the shelf.', state: { exp: 1, floor: 0, repair: true } },
-              { p: 'At an exponent of 0.5, a square root, a 4″ study rises to a third of the 36″ canvas. Better, but the long tail is still hard to read.', state: { exp: 0.5, floor: 0, repair: true } },
-              { p: 'What shipped was 0.45, with a floor at 0.45. Anything 6″ or under stopped at the floor: **23 of 106**. Largest to smallest became 2.2×, not 9×.', state: { exp: 0.45, floor: 0.45, repair: true } },
-              { p: 'Then the data. Some rows were typed height-first. “The Crimson Muse” is listed as 36″ × 24″, a landscape, but its photograph is portrait. Taken literally, it sat in a wide frame with fat bands either side.', state: { exp: 0.45, floor: 0.45, repair: false, focus: true } },
-              { p: '`frameMetrics` turned the measurements round when the stated shape and the photograph disagreed and both were more than 4% from square. The photo decided orientation; the inches still decided size. **11 of 106** rows got turned.', state: { exp: 0.45, floor: 0.45, repair: true, focus: true } }
+          { p: 'The home page opens on four gilt frames, a headline and a small blank polaroid that says “Scroll to reveal”. Scroll, and the whole wall grows until the polaroid, now holding a painting, sits in the middle of the screen.' },
+          { p: 'A growing wall keeps one point still. Choose the centre and [[the polaroid|card]] slides off the bottom, so I solved for the point that lands it where I want. Drag the [[landing point|target]] and [[the still point|origin]] moves: right now it is at {{origin|78%}}.' },
+          { widget: 'wall', size: 'wide', caption: 'The hero’s real geometry, with coloured blocks standing in for the paintings. Every point travels along its dashed ray from O, the only thing that does not move. Switch to Phone to see O leave the screen.' },
+          { p: 'Two more pieces hung the paintings until 6 November 2026, when a redesign replaced them with a plain grid: a drum that turned, and a shelf that sized each work by its real inches.' },
+          { p: 'The photographs had to fit a free tier too: 5 GB of egress a month. I wrote a script that copies each one into the site as WebP, at up to four widths.' },
+          { more: 'How the wall zooms', blocks: [
+            { p: 'It is one CSS transform, `scale(1 + z × 2)`, driven by one number `z` that moves from 0 to 1 over a section two screens tall.' },
+            { p: 'A scale keeps one point fixed: the transform-origin. A point C scaled by s about O lands at O + s(C − O). Set that equal to where the card should land, T, and the origin falls out.' },
+            { tex: 'O = \\frac{T - s \\cdot C}{1 - s}', caption: 'The origin that makes C land on T at scale s.' },
+            { p: 'On desktop the scale ends at 3, the polaroid starts at 66% and should land at 42%, so the origin sits at (42 − 3 × 66) / (1 − 3) = 78%.' },
+            { p: 'On phones the card rests at the right and lands centred, a scale of 1.854, and the horizontal origin comes out at 103.2%: past the right edge of the screen. Nothing is wrong. The fixed point just isn’t on the screen.' },
+            { p: 'Everything else rides the same `z`. The headline fades out by z ≈ 0.28, the painting fades in from 0.18, and past 0.3 the headline stops taking taps, because an invisible caption was swallowing the buttons under it.' },
+            { figure: 'public/assets/projects/arteza-home.webp', alt: 'The live home page: four gilt frames around the headline “Made by hand. Made once. Made Yours”, with a blank polaroid reading Scroll to reveal.', caption: 'The wall at z = 0 on arteza.site.', size: 'wide' }
+          ] },
+          { more: 'The drum that turned (until November 2026)', blocks: [
+            { p: 'All 106 paintings were in the loop and at most five were ever drawn. Every card was placed by one function I wrote, `arcPlacement`, from one signed angle: neighbours were bent apart by `step = curve × 36°`.' },
+            { code: 'const pos = wrapIndex(index - offset, count);\nconst step = arcStep(curve);          // clamp(curve, -1, 1) * 36\nconst a = pos * step;\nconst rad = a * DEG;\nconst radius = chord / 2 / Math.sin((step / 2) * DEG);\nx = radius * Math.sin(rad);\nz = radius * Math.cos(rad) - radius;  // front card stays at z = 0',
+              lang: 'ts', caption: 'From `src/lib/arc-ring.ts` (as of 97bb9d9; removed in 6fd37ef).' },
+            { p: 'The sign carried the shape. [[A positive bend|ring]] wrapped the cards round a drum. [[Zero|row]] laid them flat. [[A negative bend|bowl]] gave a negative radius, which turned the drum inside out into a bowl, with no second case in the code. At the shop’s spacing of 408px the radius was {{radius|660 px}}.' },
+            { widget: 'drum', size: 'wide', caption: 'Real CSS 3D, placed by the `arcPlacement` maths that shipped under its 1800px perspective, scaled to fit. The plan underneath is the same track seen from above. Drag the cards, or use the buttons.' },
+            { p: 'The bend was per card, not divided by the count, so going from 6 paintings to 106 only made the loop longer: at the idle 0.3 cards a second one lap took {{lap|353 s}}. A drag only counted after 5px, so a tap still opened the painting. Eleven tests pinned the geometry down, the inside-out case included.' }
+          ] },
+          { more: 'The shelf that knew inches (until November 2026)', blocks: [
+            { p: 'Every painting stood in a frame on a shelf. Draw them all the same size and the shelf lies. Draw them truthfully and the 4″ studies disappear. `frameMetrics` (in `src/lib/artwork-aspect.ts`, as of 97bb9d9; removed in 6fd37ef) sat between the two.' },
+            { list: [
+              '**The truth.** Scale each frame by its height against a 36″ reference, and the 4″ studies come out a ninth the height of the largest canvas, specks at the end of the shelf.',
+              '**A square root.** At an exponent of 0.5, a 4″ study rises to a third of the 36″ canvas. Better, but the long tail is still hard to read.',
+              '**What shipped.** 0.45, with a floor at 0.45. Anything 6″ or under stopped at the floor: 23 of 106. Largest to smallest became 2.2×, not 9×.'
             ] },
-          { figure: 'public/assets/projects/arteza-shop.webp', alt: 'The shop as it was: frames of different sizes on shelves, a small 4 by 4 inch study among larger canvases, one marked Sold out.', caption: 'The shelf as it was on arteza.site in October 2026.', size: 'wide' },
-          { h: 'Images the free tier can afford' },
-          { p: 'The photographs started in Supabase Storage, where the free tier allows 5 GB of egress a month. So I wrote `sync-images.mjs`: it copies each photo into the site as WebP at 400, 800, 1,200 and 1,600 pixels wide, never wider than the original. It applies the camera’s EXIF rotation first, and the WebP output drops EXIF, GPS included.' },
-          { table: { head: ['Widest copy', 'Paintings'], rows: [['1,600 px (all four widths)', '39'], ['1,200 px', '52'], ['800 px', '13'], ['400 px', '2']] },
-            caption: 'Counted from `src/data/image-manifest.ts`: 106 paintings, 340 files, 45 MB.' }
+            { widget: 'shelf', size: 'wide', caption: 'All 106 works at their stated inches, sorted by drawn height. Placeholders, not paintings. A triangle under a frame means it hit the floor.' },
+            { p: 'Then the data. Some rows were typed height-first. “The Crimson Muse” is listed as 36″ × 24″, a landscape, but its photograph is portrait. Taken literally, it sat in a wide frame with fat bands either side.' },
+            { p: '`frameMetrics` turned the measurements round when the stated shape and the photograph disagreed and both were more than 4% from square. The photo decided orientation; the inches still decided size. **11 of 106** rows got turned.' },
+            { figure: 'public/assets/projects/arteza-shop.webp', alt: 'The shop as it was: frames of different sizes on shelves, a small 4 by 4 inch study among larger canvases, one marked Sold out.', caption: 'The shelf as it was on arteza.site in October 2026.', size: 'wide' }
+          ] },
+          { more: 'How the photographs shrink', blocks: [
+            { p: 'The photographs started in Supabase Storage, which is where the 5 GB limit applies. `sync-images.mjs` copies each one into the site at 400, 800, 1,200 and 1,600 pixels wide, never wider than the original. It applies the camera’s EXIF rotation first, and the WebP output drops EXIF, GPS included.' },
+            { table: { head: ['Widest copy', 'Paintings'], rows: [['1,600 px (all four widths)', '40'], ['1,200 px', '52'], ['800 px', '13'], ['400 px', '2']] },
+              caption: 'Counted from `src/data/image-manifest.ts`: 107 paintings, 344 files, 55 MB.' }
+          ] }
         ]
       },
       {
         id: 'hard', title: 'The hard part',
-        art: function (c) {
-          return '<line x1="8" y1="70" x2="152" y2="70" stroke="' + c.l + '" stroke-width="2"/>' +
-            '<line x1="54" y1="40" x2="54" y2="100" stroke="' + c.a + '" stroke-width="1"/>' +
-            '<line x1="128" y1="40" x2="128" y2="100" stroke="' + c.a + '" stroke-width="1"/>' +
-            '<rect x="82" y="70" width="10" height="34" fill="' + c.m + '"/>' +
-            '<circle cx="54" cy="36" r="4" fill="' + c.a + '"/><circle cx="128" cy="36" r="4" fill="' + c.a + '"/>';
-        },
+        line: 'The hard part was deciding what the checkout should not do.',
         blocks: [
-          { p: 'The hard part was the checkout, and most of it was deciding what it should not do. Here is its history from git, to scale. Look for the payment pages. [[The first|qr]] went in on 8 March at 19:07 UTC and came out at 19:30. Twenty-one minutes later the checkout ended in a WhatsApp share button instead.' },
-          { widget: 'timeline', size: 'wide', caption: 'Commit times, to scale, 25 January to 15 October 2026. The two payment pages are hairlines at this scale; switch the view to the evening each one lived. Below the axis, checkout code removed. The card says what the repo’s checkout ended in at the scrubbed moment.' },
-          { p: 'On [[5 June|cut]] the accounts, admin dashboard, checkout page, order confirmation and order tracking went in one commit: 18 files, 3,804 lines. Two minutes later the checkout became what it still is: a name, an optional phone, and “Continue to WhatsApp”.' },
-          { p: '[[The second payment page|utr]] was mine. On 3 October I added a UTR claim: pay by UPI, then type the 12-digit transaction reference, with a unique index so one payment can’t be claimed twice. Twenty minutes later I took it out again, −626 lines.' },
-          { p: 'Every time, what came back was the conversation. A person settles the money on WhatsApp. What the code has to do is make sure the order that reaches that person is true.' },
-          { h: 'A counter that trusts nothing' },
-          { p: 'The browser sends a name, an optional phone, and for each item a title and a quantity. No price. The `create-order` function trims the fields, allows 1 to 50 items, clamps each quantity to 1–99, then reads the real price and availability from the database. Sold work is refused by name. The total is computed on the server, and the buyer gets a `wa.me` link with the order already written out.' },
-          { code: "quantity: Math.max(1, Math.min(99, Number(i.quantity) || 1)),\n\nif ((await tooMany(supabaseClient, 'orders', 20, 60)) ||\n    (customer_phone && (await tooMany(supabaseClient, 'orders', 5, 60, ['customer_phone', customer_phone])))) {\n  return json(req, { error: 'Too many orders right now…' }, 429);\n}",
-            lang: 'ts', caption: 'From `create-order/index.ts`: the quantity clamp, which was already there, and the rate limit I added on 3 October.' },
-          { p: 'In October I closed the other doors: 20 orders an hour overall, 5 per phone, and direct inserts revoked from the browser’s roles, so the function is the only way an order can be written. Try to cheat it.' },
-          { widget: 'cheat', size: 'wide', caption: 'A port of `create-order` running in this page against six real rows of the catalogue. Nothing is sent anywhere. Edit the request, or use the buttons: name your own price, order 500, add the sold painting, or send six from one phone.' },
-          { p: 'The limiter is deliberately plain. It counts rows from the last hour, and if the count itself fails it lets the order through, because losing a real customer’s order is worse than letting a spammer past for an hour.' },
-          { figure: 'public/assets/projects/arteza-cart.webp', alt: 'The live cart: an order summary reading Shipping: Discussed on WhatsApp, and an Inquire on WhatsApp button.', caption: 'The counter in October 2026: no card form, no payment page, a button to a conversation.', size: 'wide' }
+          { p: 'Twice the shop had a payment page, and twice it was gone within the half hour. [[The first|qr]] went in on 8 March at 19:07 UTC and came out at 19:30. [[The second|utr]] was mine, on 3 October: pay by UPI, then type the 12-digit reference. I took it out after twenty minutes.' },
+          { diagram: 'public/assets/diagrams/sketches/arteza.svg', sketch: true,
+            alt: 'A gallery wall with framed paintings on nails. One nail is empty, with a dotted outline where a painting hung. That painting now sits inside a chat bubble, and a reply bubble below it is still typing. There is no till anywhere.',
+            caption: 'Each painting sells once, and the sale is a conversation.' },
+          { widget: 'timeline', size: 'wide', caption: 'The checkout’s history from git, to scale. The two payment pages are hairlines here; switch the view to the evening each one lived. Below the axis, checkout code removed. The card says what the checkout ended in at the scrubbed moment.' },
+          { p: 'Every time, what came back was the conversation. A person settles the money on WhatsApp. The code’s job is to make sure the order that reaches that person is true.' },
+          { p: 'So the browser sends a name, an optional phone and the paintings it wants, but no price. The server reads the price from the database and refuses sold work by name.' },
+          { more: 'What each change took out', blocks: [
+            { p: 'Twenty-one minutes after the first payment page came out, the checkout ended in a WhatsApp share button instead.' },
+            { p: 'On [[5 June|cut]] the accounts, admin dashboard, checkout page, order confirmation and order tracking went in one commit: 18 files, 3,804 lines. Two minutes later the checkout became what it still is: a name, an optional phone, and “Continue to WhatsApp”.' },
+            { p: 'My UTR claim had a unique index, so one payment couldn’t be claimed twice. Taking it out removed 626 lines.' }
+          ] },
+          { more: 'Try to cheat the checkout', blocks: [
+            { p: 'For each item the browser sends a title and a quantity. The `create-order` function trims the fields, allows 1 to 50 items, sets every quantity to 1, then reads the real price and availability from the database. The total is computed on the server, and the buyer gets a `wa.me` link with the order already written out.' },
+            { widget: 'cheat', size: 'wide', caption: 'A port of `create-order` running in this page against six real rows of the catalogue. Nothing is sent anywhere. Edit the request, or use the buttons: name your own price, order 500, add the sold painting, or send six from one phone.' },
+            { p: 'In October I closed the other doors: a limit on orders an hour (since December: 5 per caller, 5 per phone, 100 overall), and direct inserts revoked from the browser’s roles, so the function is the only way an order can be written.' },
+            { code: "quantity: 1,\n\nif ((await tooMany(supabaseClient, 'orders', 5, 60, ['ip_hash', ip])) ||\n    (customer_phone && (await tooMany(supabaseClient, 'orders', 5, 60, ['customer_phone', customer_phone]))) ||\n    (await tooMany(supabaseClient, 'orders', 100, 60))) {\n  return json(req, { error: 'Too many orders right now…' }, 429);\n}",
+              lang: 'ts', caption: 'From `create-order/index.ts`: the fixed quantity, and the rate limit I added on 3 October, tightened in December.' },
+            { p: 'The limiter is deliberately plain. It counts rows from the last hour, and if that count fails it falls back to a rough count in memory, so a database error neither loses a real customer’s order nor lifts the limit.' },
+            { figure: 'public/assets/projects/arteza-cart.webp', alt: 'The live cart: an order summary reading Shipping: Discussed on WhatsApp, and an Inquire on WhatsApp button.', caption: 'The counter in October 2026: no card form, no payment page, a button to a conversation.', size: 'wide' }
+          ] }
         ]
       },
       {
         id: 'results', title: 'Results',
-        art: function (c) {
-          return '<line x1="8" y1="96" x2="152" y2="96" stroke="' + c.i + '" stroke-width="3"/>' +
-            '<rect x="16" y="24" width="48" height="72" fill="' + c.p + '" stroke="' + c.a + '" stroke-width="2"/>' +
-            '<rect x="76" y="50" width="36" height="46" fill="' + c.p + '" stroke="' + c.a + '" stroke-width="2"/>' +
-            '<rect x="124" y="74" width="22" height="22" fill="' + c.m + '" stroke="' + c.a + '" stroke-width="2"/>';
-        },
+        line: 'Big images download once now, and sold paintings no longer vanish.',
         blocks: [
           { list: [
-            'The hero’s largest image downloads once per load, not four times: it had been redrawn on every render, 1.1 MB of it. The wall also dropped `will-change`, which had rasterised it at 1× and stretched it to 3×.',
-            'The smallest painting draws at 45% of the largest instead of 11%, and 11 mistyped rows of 106 stand the right way up.',
-            'Every image exists at up to four widths; 39 paintings get all four.',
-            'No order can be written except through one function that prices it from the database, with 20-an-hour and 5-per-phone limits.',
-            'Sold paintings stay on the site, in an Archive, instead of returning 404.',
-            '25 tests covered the drum (11) and the shelf (14) until both were retired.'
+            '**One download, not four.** The hero’s largest image, 1.1 MB, had been redrawn on every render.',
+            '**One way in.** No order can be written except through the function that prices it from the database, with hourly limits of 5 per caller, 5 per phone and 100 overall.',
+            '**Sold work stays.** It moves to an Archive instead of returning 404.'
+          ] },
+          { more: 'The smaller results', blocks: [
+            { list: [
+              'The wall dropped `will-change`, which had rasterised it at 1× and stretched it to 3×.',
+              'Every image exists at up to four widths; 40 paintings get all four.',
+              'On the shelf, the smallest painting drew at 45% of the largest instead of 11%, and 11 mistyped rows of 106 stood the right way up.',
+              '25 tests covered the drum (11) and the shelf (14) until both were retired.'
+            ] }
           ] }
         ]
       }
     ],
 
     closing: {
+      line: 'One ₹1,25,000 painting squeezed all the others on the price slider.',
       blocks: [
-        { p: 'In October the price filter was a two-thumb slider, linear from ₹500 to ₹1,25,000 in 100 steps of ₹1,245. The median price is ₹3,000, so 62 of 106 paintings sit in the first 2% of the track. One Tanjore in gold foil sets the scale for the other 105; the next dearest is ₹35,000. I’d use a log or quantile track.' },
-        { widget: 'price', size: 'wide', caption: 'All 106 prices as dots on the slider’s track. Linear is what shipped.' },
-        { p: 'The cart once let you raise the quantity of a one-of-one painting; it now holds each painting once. The server still clamps to 99, and I’d cap it at one there too.' },
-        { p: 'On 2026-10-16 every route returned the same empty shell; prerendering is live now, and each painting’s page arrives with its own title.' },
-        { p: 'And one code comment is wrong: the border’s says the gap equals each line, when at 0.45 it is 1.6 times a line.' }
+        { list: [
+          '**Space the price slider by paintings, not rupees.** In October, 62 of 106 sat in the first 2% of its track, so I’d use a log or quantile scale.',
+          '**Treat one of one as one from the start.** The cart once let you raise a painting’s quantity; it now holds each one once, and since December the server sets every quantity to one too.',
+          '**Prerender sooner.** On 16 October 2026 every route returned the same empty shell; now each painting’s page arrives with its own title.'
+        ] },
+        { more: 'All 106 prices on the slider', blocks: [
+          { p: 'In October the price filter was a two-thumb slider, linear from ₹500 to ₹1,25,000 in 100 steps of ₹1,245. The median price is ₹3,000. One Tanjore in gold foil sets the scale for the other 105; the next dearest is ₹35,000.' },
+          { widget: 'price', size: 'wide', caption: 'All 106 prices as dots on the slider’s track. Linear is what shipped.' }
+        ] }
       ]
     },
 
@@ -300,7 +293,6 @@
       ['Live shell', '`curl` on arteza.site `/`, `/shop`, `/sitemap.xml`, 2026-10-16; painting pages again on 2026-11-14.']
     ],
     widgets: {
-      /* ---------------- the wall ---------------- */
       wall: function (host, kit) {
         var view = 'desk', z = 0, ty = VIEWS.desk.ty;
         var root = kit.el('div', { class: 'az-wall' });
@@ -350,7 +342,6 @@
           var ox = Ox / 100 * W, oy = Oy / 100 * H;
           function tr(x, y, k) { return [ox + k * (x - ox), oy + k * (y - oy)]; }
 
-          // rays: from O through each corner, out to where the corner ends at full scale
           var rays = S('g', { class: 'az-rays' });
           var pts = [];
           if (V.frames) FRAMES.forEach(function (f) {
@@ -376,7 +367,6 @@
           pol.appendChild(S('rect', { x: ccx - cw * 0.42, y: ccy - ch * 0.42, width: cw * 0.84, height: ch * 0.66, fill: col.accent, 'fill-opacity': paint }));
           wall.appendChild(pol);
           g.appendChild(wall);
-          // headline copy is not on the wall: it fades instead of growing
           var copy = Math.max(0, 1 - 3.6 * z);
           var hx = view === 'desk' ? W * 0.32 : W * 0.06, hw = view === 'desk' ? W * 0.36 : W * 0.38;
           var hy = view === 'desk' ? H * 0.3 : H * 0.34;
@@ -386,7 +376,6 @@
           g.appendChild(S('rect', { class: 'az-copy', x: land[0] - cw * 0.9, y: land[1] + H * 0.03, width: cw * 1.8, height: H * 0.02, rx: 3, opacity: capO }));
           svg.appendChild(g);
 
-          // the card's path, C to T
           var tx = V.tx / 100 * W, tyy = ty / 100 * H;
           svg.appendChild(S('line', { class: 'az-path', x1: ccx, y1: ccy, x2: tx, y2: tyy }));
           var T = S('g', { class: 'az-t' });
@@ -435,7 +424,6 @@
         return {};
       },
 
-      /* ---------------- the drum ---------------- */
       drum: function (host, kit) {
         var COUNTS = [6, 10, 24, 40, 106];
         var ci = 4, curve = 1, offset = 0, v = 0, vt = 0, goal = null;
@@ -558,23 +546,20 @@
         return {};
       },
 
-      /* ---------------- the shelf (scrolly) ---------------- */
       shelf: function (host, kit) {
         var st = { exp: 0.45, floor: 0.45, repair: true, focus: false };
-        var narrow = window.matchMedia('(max-width: 959.98px)');
         var exp = kit.slider({ label: 'Exponent', min: 0.2, max: 1, step: 0.01, value: 0.45, format: function (v) { return v.toFixed(2); }, onInput: function (v) { st.exp = v; cv.draw(); } });
         var dl = kit.el('datalist', { id: kit.id('ticks') }, kit.el('option', { value: '0.45', label: 'shipped' }), kit.el('option', { value: '0.5', label: 'comment' }));
         exp.input.setAttribute('list', dl.id); exp.el.appendChild(dl);
         var fl = kit.slider({ label: 'Floor', min: 0, max: 0.6, step: 0.01, value: 0.45, format: function (v) { return v.toFixed(2); }, onInput: function (v) { st.floor = v; cv.draw(); } });
         var rep = kit.choice({ label: 'Dimensions', value: 'rep', options: [{ value: 'stated', label: 'Stated' }, { value: 'rep', label: 'Repaired' }], onChange: function (v) { st.repair = v === 'rep'; cv.draw(); } });
+        var show = kit.choice({ label: 'Show', value: 'all', options: [{ value: 'all', label: 'All 106' }, { value: 'muse', label: 'The Crimson Muse' }], onChange: function (v) { st.focus = v === 'muse'; cv.draw(); } });
         var info = kit.el('p', { class: 'az-shelf__info' });
         host.appendChild(kit.el('div', { class: 'k-row' }, exp.el, fl.el));
-        host.appendChild(kit.el('div', { class: 'k-row' }, rep.el, kit.el('span', { class: 'az-shelf__mark', text: '0.45 shipped · 0.5 is what the comment said' })));
+        host.appendChild(kit.el('div', { class: 'k-row' }, rep.el, show.el, kit.el('span', { class: 'az-shelf__mark', text: '0.45 shipped · 0.5 is what the comment said' })));
         var boxes = [];
-        var cv = kit.canvas(host, { draw: draw });
+        var cv = kit.canvas(host, { height: 330, draw: draw });
         host.appendChild(info);
-        function size() { cv.el.style.height = (narrow.matches ? Math.round(Math.min(200, window.innerHeight * 0.24)) : 330) + 'px'; }
-        size(); narrow.addEventListener('change', function () { size(); cv.draw(); });
 
         function frames() {
           return SHELF.map(function (r, i) {
@@ -619,7 +604,6 @@
           info.textContent = 'At the floor (▲): ' + nFloor + ' of 106  ·  largest ÷ smallest: ' + (mx / mn).toFixed(1) + '×  ·  turned: ' + nT;
         }
         function drawFocus(ctx, w, h, col, font) {
-          // "The Crimson Muse": stated 36 × 24, photograph 0.64 (portrait)
           var stated = !st.repair, fw, fh, pad = 16;
           var avail = h - 40;
           if (stated) { fh = avail * 0.6; fw = fh * 1.5; } else { fh = avail; fw = fh * (24 / 36); }
@@ -640,16 +624,9 @@
           boxes.forEach(function (b) { if (mx >= b[0] && mx <= b[0] + b[2] && my >= b[1] && my <= b[1] + b[3]) hit = b[4]; });
           if (hit) cv.el.title = hit.sw + '″ × ' + hit.sh + '″ stated' + (hit.t ? ', turned' : '') + ' · drawn at ' + hit.s.toFixed(2);
         });
-        return {
-          set: function (s) {
-            st.exp = s.exp; st.floor = s.floor; st.repair = s.repair; st.focus = !!s.focus;
-            exp.set(s.exp, true); fl.set(s.floor, true); rep.set(s.repair ? 'rep' : 'stated', true);
-            cv.draw();
-          }
-        };
+        return {};
       },
 
-      /* ---------------- the checkout's history ---------------- */
       timeline: function (host, kit) {
         var win = 'year', t = T0, hl = null;
         var choice = kit.choice({ label: 'View', value: 'year', options: [{ value: 'year', label: 'Whole year' }, { value: 'mar', label: '8 March' }, { value: 'oct', label: '3 October' }],
@@ -684,7 +661,6 @@
           function X(tt) { return L + (R - L) * (tt - W[0]) / (W[1] - W[0]); }
           function inW(tt) { return tt >= W[0] && tt <= W[1]; }
           svg.appendChild(S('line', { class: 'az-axis', x1: L, y1: ax, x2: R, y2: ax }));
-          // month or time ticks
           if (win === 'year') {
             for (var m = 1; m <= 10; m++) { var mt = U(m, 1); if (!inW(mt)) continue; svg.appendChild(S('line', { class: 'az-tick', x1: X(mt), y1: ax - 4, x2: X(mt), y2: ax + 4 })); var tx = S('text', { class: 'az-lbl', x: X(mt) + 2, y: ax + 16 }); tx.textContent = MON[m - 1]; svg.appendChild(tx); }
           } else {
@@ -732,7 +708,6 @@
         return {};
       },
 
-      /* ---------------- try to cheat the counter ---------------- */
       cheat: function (host, kit) {
         var DEFAULT = { customer_name: 'Asha', customer_phone: '+91 98100 00000', items: [
           { painting_title: SAMPLE[0].title, quantity: 1 }, { painting_title: SAMPLE[2].title, quantity: 1 }] };
@@ -762,7 +737,7 @@
           try { var b = JSON.parse(ta.value); ph = typeof b.customer_phone === 'string' ? b.customer_phone.trim().slice(0, 20) : ''; } catch (e) {}
           var hr = Date.now() - 3600e3;
           var rec = log.filter(function (o) { return o.at > hr; });
-          counts.textContent = 'Orders in the last hour: ' + rec.length + ' of 20  ·  from this phone: ' + rec.filter(function (o) { return ph && o.phone === ph; }).length + ' of 5';
+          counts.textContent = 'Orders from you in the last hour: ' + rec.length + ' of 5  ·  from this phone: ' + rec.filter(function (o) { return ph && o.phone === ph; }).length + ' of 5';
           kit.announce(status.textContent);
         }
         host.appendChild(kit.el('label', { 'for': id, class: 'az-label', text: 'The request the cart sends (edit it)' }));
@@ -781,7 +756,6 @@
         return {};
       },
 
-      /* ---------------- the double line ---------------- */
       border: function (host, kit) {
         var r = 0.45;
         var svg = S('svg', { viewBox: '0 0 600 150', class: 'az-border', 'aria-hidden': 'true' });
@@ -808,7 +782,6 @@
         return {};
       },
 
-      /* ---------------- Closing: the price slider ---------------- */
       price: function (host, kit) {
         var scale = 'linear', noTanjore = false, lo = 0, hi = 100;
         var box = kit.el('div', { class: 'az-price' });
@@ -868,7 +841,7 @@
           var mn = ps[0], mx = ps[ps.length - 1];
           var first = ps.filter(function (p) { return pos(p) <= 0.0201; }).length;
           var win1 = ps.filter(function (p) { return p <= at(1); }).length;
-          var lump = svg.querySelector('.az-lbl--lump'); lump.setAttribute('x', L); lump.textContent = scale === 'linear' ? '↑ ' + first + ' paintings in the first 2% of the track' : '';
+          var lump = svg.querySelector('.az-lbl--lump'); lump.setAttribute('x', L); lump.textContent = scale === 'linear' ? '↑ ' + first + ' in the first 2%' : '';
           var tj = svg.querySelector('.az-lbl--tj'); tj.setAttribute('x', R); tj.textContent = noTanjore ? 'top: ' + inr(mx) : '◯ the Tanjore, ' + inr(125000);
           rIn.set(String(inN));
           rStep.set(scale === 'linear' ? inr(Math.max(1, Math.round((mx - mn) / 100))) : scale === 'log' ? '× ' + Math.pow(mx / mn, 0.01).toFixed(3) : '≈ 1 painting');

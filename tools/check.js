@@ -1,23 +1,11 @@
-#!/usr/bin/env node
-/* Static checks for a site with no build step and no test runner.
- *
- * Catches the classes of bug this repo has actually shipped: nav links to
- * anchors that no longer exist, <img>/<script>/<link> pointing at missing
- * files, target="_blank" without rel="noreferrer", and pages that drifted
- * apart from one another.
- *
- *     node tools/check.js
- *
- * Exits non-zero when anything fails, so it works as a pre-push hook or a CI
- * step. No dependencies.
- */
 'use strict';
 
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const PAGES = ['index.html', 'project.html', 'hobby.html', 'projects.html', '404.html'];
+const PAGES = ['index.html', 'project.html', 'hobby.html', 'projects.html', '404.html', 'resume.html'];
+const PLAIN = 'resume.html';
 
 let failures = 0;
 let checked = 0;
@@ -31,13 +19,9 @@ function read(p) {
   return fs.readFileSync(path.join(ROOT, p), 'utf8');
 }
 
-/* Comments contain example markup (`<use href="#id">`), which would otherwise
-   be scanned as real links. Strip them before matching. */
 function readLive(p) {
   return read(p).replace(/<!--[\s\S]*?-->/g, '');
 }
-
-/* ---------- collect every id defined across the site ---------- */
 
 const idsByPage = {};
 for (const page of PAGES) {
@@ -46,8 +30,6 @@ for (const page of PAGES) {
     Array.from(html.matchAll(/\sid="([^"]+)"/g), (m) => m[1])
   );
 }
-
-/* ---------- 1. internal anchors resolve ---------- */
 
 console.log('\n1. internal anchors');
 for (const page of PAGES) {
@@ -67,8 +49,6 @@ for (const page of PAGES) {
   }
 }
 
-/* ---------- 2. referenced local files exist ---------- */
-
 console.log('2. asset references');
 for (const page of PAGES) {
   const html = readLive(page);
@@ -82,8 +62,6 @@ for (const page of PAGES) {
     }
   }
 }
-
-/* ---------- 3. external links are safe ---------- */
 
 console.log('3. target=_blank safety');
 for (const page of PAGES) {
@@ -99,8 +77,6 @@ for (const page of PAGES) {
   }
 }
 
-/* ---------- 4. every page carries the shared furniture ---------- */
-
 console.log('4. per-page requirements');
 for (const page of PAGES) {
   const html = read(page);
@@ -112,17 +88,15 @@ for (const page of PAGES) {
     ['referrer meta', /name="referrer"/],
     ['dark theme-color', /theme-color[^>]*prefers-color-scheme: dark/],
     ['util.js first', /js\/util\.js/],
-    // Not deferred, on purpose: it has to run before first paint.
     ['boot.js in head', /<script src="js\/boot\.js"><\/script>/],
     ['nav toggle', /data-nav-toggle/]
   ];
   for (const [label, re] of need) {
+    if (page === PLAIN && label === 'nav toggle') continue;
     checked++;
     if (!re.test(html)) fail(page, 'missing ' + label);
   }
 
-  // script-src is 'self' only: an inline script or handler would be blocked
-  // by the CSP, and re-adding 'unsafe-inline' would undo the protection.
   checked++;
   if (/script-src[^;"]*'unsafe-inline'/.test(html)) fail(page, "CSP script-src allows 'unsafe-inline'");
   const inline = html.replace(/<!--[\s\S]*?-->/g, '')
@@ -130,8 +104,7 @@ for (const page of PAGES) {
   if (inline) fail(page, 'inline <script> (move it to a js/ file): ' + inline[0]);
   if (/<[a-z][^>]*\son[a-z]+=/i.test(html)) fail(page, 'inline event handler attribute');
 
-  // The skip link has to be the first focusable thing in the body.
-  const body = html.slice(html.indexOf('<body>'));
+  const body = html.slice(html.indexOf('<body'));
   const firstFocusable = body.search(/<(?:a|button)\s/);
   const skip = body.indexOf('class="skip-link"');
   checked++;
@@ -140,8 +113,6 @@ for (const page of PAGES) {
   }
 }
 
-/* ---------- 5. nav is identical across pages ---------- */
-
 console.log('5. nav consistency');
 function navLinks(html) {
   const m = html.match(/<nav class="nav"[^>]*>([\s\S]*?)<\/nav>/);
@@ -149,7 +120,7 @@ function navLinks(html) {
   return Array.from(m[1].matchAll(/>([^<>]+)<\/a>/g), (x) => x[1].trim())
     .join(' | ');
 }
-const navs = PAGES.map((p) => [p, navLinks(readLive(p))]);
+const navs = PAGES.filter((p) => p !== PLAIN).map((p) => [p, navLinks(readLive(p))]);
 const reference = navs[0][1];
 for (const [page, nav] of navs) {
   checked++;
@@ -160,7 +131,18 @@ for (const [page, nav] of navs) {
   }
 }
 
-/* ---------- 6. project data is renderable ---------- */
+{
+  const flat = (s) => s.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const cv = flat(readLive(PLAIN));
+  const lines = Array.from(readLive('index.html').matchAll(/<ul class="xp__lines">([\s\S]*?)<\/ul>/g), (m) => m[1])
+    .join('').match(/<li>[\s\S]*?<\/li>/g) || [];
+  const src = read('js/info.js');
+  const skills = Array.from(src.slice(src.indexOf('var SKILLS'), src.indexOf('\n  ];', src.indexOf('var SKILLS'))).matchAll(/\['([^']+)', '/g), (m) => m[1]);
+  for (const x of lines.map(flat).concat(skills)) {
+    checked++;
+    if (!cv.includes(x)) fail(PLAIN, 'does not say: ' + x.slice(0, 80));
+  }
+}
 
 console.log('6. project data');
 const PROJECTS = require('./data').loadProjects();
@@ -177,8 +159,6 @@ for (const p of PROJECTS) {
   if (!Array.isArray(p.tech) || !p.tech.length) fail('project-data', p.id + '.tech is empty');
   checked++;
   if (!['research', 'products', 'experiments', 'industry'].includes(p.group)) {
-    // projectListHtml filters by group, so a project without one silently
-    // vanishes from the home page and projects.html.
     fail('project-data', p.id + ' has no valid group');
   }
   checked++;
@@ -186,12 +166,12 @@ for (const p of PROJECTS) {
     fail('project-data', p.id + '.screen points at a missing file');
   }
   checked++;
+  if (!Array.isArray(p.nest) || p.nest.length < 3) fail('project-data', p.id + ' has no matryoshka (nest)');
+  checked++;
   if (!p.glance || !p.glance.problem || !p.glance.built || !p.glance.result) {
     fail('project-data', p.id + '.glance needs problem, built and result');
   }
 }
-
-/* ---------- 7. generated share pages are current ---------- */
 
 console.log('7. generated pages');
 for (const p of PROJECTS) {
@@ -203,13 +183,6 @@ for (const p of PROJECTS) {
     fail('generated', 'work/' + p.id + '.html is stale — re-run tools/build-share-pages.js');
   }
 }
-
-/* ---------- 8. header facts ----------
-
-   The two dates are transcribed from the GitHub API rather than fetched at
-   run time, so nothing at run time can catch a typo in them. Tags are
-   outbound links and get the same rel/protocol treatment as every other
-   external link on the site. */
 
 console.log('8. header facts');
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -239,21 +212,12 @@ for (const p of PROJECTS) {
   }
 }
 
-/* ---------- 9. the articles ----------
-
-   Each case study is js/articles/<id>.js (plus its stylesheet), rendered by
-   js/article.js. The engine drops what it cannot render rather than failing,
-   so the mistakes that matter are silent ones, and this is where they are
-   caught: a block of no known kind, a widget name with no function behind it,
-   and a figure or demo recording that points at no file. */
-
 console.log('9. articles');
 const vm = require('vm');
 const KINDS = ['p', 'h', 'quote', 'callout', 'list', 'figure', 'code', 'tex',
-               'table', 'widget', 'scrolly', 'flows'];
-KINDS.push('diagram'); // an SVG from tools/render-mermaid.py
+               'table', 'widget', 'scrolly', 'flows', 'more'];
+KINDS.push('diagram');
 
-// A diagram block (or hero): its rendered SVG exists and it has alt text.
 function checkDiagram(where, d) {
   checked += 2;
   if (!fs.existsSync(path.join(ROOT, d.diagram))) fail(where, 'diagram file missing: ' + d.diagram);
@@ -272,7 +236,7 @@ function loadArticle(id) {
 }
 
 for (const p of PROJECTS) {
-  if (p.article === false) continue; // no case study yet; links go to the repo
+  if (p.article === false) continue;
   const where = 'articles/' + p.id;
   checked += 2;
   if (!fs.existsSync(path.join(ROOT, 'css', 'articles', p.id + '.css'))) {
@@ -311,7 +275,11 @@ for (const p of PROJECTS) {
       else if (ids.has(c.id)) fail(where, 'duplicate chapter id ' + c.id);
       ids.add(c.id);
     }
-    for (const b of c.blocks || []) {
+    const flatten = (bs, inFold) => (bs || []).flatMap((b) => {
+      if (inFold && b.scrolly) fail(where, 'scrolly inside a fold: ' + b.scrolly);
+      return b.more ? [b].concat(flatten(b.blocks, true)) : [b];
+    });
+    for (const b of flatten(c.blocks)) {
       checked++;
       const kinds = KINDS.filter((k) => b[k] != null);
       if (kinds.length !== 1) {
@@ -343,8 +311,6 @@ for (const p of PROJECTS) {
     }
   }
 }
-
-/* ---------- report ---------- */
 
 console.log('\n' + (failures
   ? failures + ' problem(s) across ' + checked + ' checks'

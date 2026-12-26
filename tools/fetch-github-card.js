@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /* Copy the GitHub hover card's numbers into js/link-card-data.js.
 
    Run by hand now and then; the output is committed and never fetched live:
@@ -36,8 +35,6 @@ async function get(url, as) {
   const user = await get('https://api.github.com/users/' + USER, 'json');
   const html = await get('https://github.com/users/' + USER + '/contributions');
 
-  // Every day cell is a <td> with both data-date and data-level (the legend's
-  // squares carry data-level but no date, so they never match).
   const days = [];
   for (const m of html.matchAll(/<td\b[^>]*>/g)) {
     const date = /data-date="(\d{4}-\d\d-\d\d)"/.exec(m[0]);

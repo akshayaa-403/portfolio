@@ -1,16 +1,3 @@
-/* Detail-page-only styles.
-
-   One centred column: the facts (dates, links, stack, tags) are part of the
-   header, so the prose gets the middle of the page. The case-study column
-   and header are laid out in css/article.css. */
-
-.detail {
-  /* Block padding only: a `0` on the sides here cancelled .wrap's gutter,
-     which put the gallery flush against both edges of a phone and 24px off
-     the header's rail on a desktop. */
-  padding-block: 40px var(--section-gap);
-}
-
 .detail__back {
   display: inline-flex;
   align-items: center;
@@ -21,10 +8,14 @@
 }
 .detail__back:hover { color: var(--accent-ink); }
 
+.detail {
+  padding-block: 40px var(--section-gap);
+}
+
 .detail__head { margin-bottom: 40px; }
 
 .detail__title {
-  font-size: clamp(2rem, 6vw, 3.2rem);
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
   line-height: 1.1;
   letter-spacing: -0.03em;
   margin-bottom: var(--gap);
@@ -37,62 +28,36 @@
   line-height: 1.5;
 }
 
-/* ---------- at a glance ----------
-   Three rows at the head of a long article: problem, what got built, what
-   came out of it. The prose below is worth the ten minutes; this is for
-   deciding whether to spend them. */
 .detail__glance {
   display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 10px 22px;
-  margin: 0 0 var(--gap-xl, 48px);
-  padding: 20px 22px;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--radius);
-  background: var(--bg-sunken);
+  grid-template-columns: 116px minmax(0, 1fr);
+  gap: 14px 24px;
+  margin: 0 0 40px;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--line);
 }
 h2.detail__k { margin: 0 0 8px; font-weight: 500; line-height: 1.4; }
 .detail__glance > div { display: contents; }
-.detail__glance dt {
-  color: var(--ink-muted);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  line-height: 1.9;
-  white-space: nowrap;
-}
+.detail__glance dt { color: var(--ink); font-size: 13.5px; line-height: 1.65; }
 .detail__glance dd {
   margin: 0;
-  color: var(--ink-body);
-  font-size: 14.5px;
-  line-height: 1.6;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.65;
 }
 @media (max-width: 640px) {
-  .detail__glance { grid-template-columns: 1fr; gap: 4px; }
-  .detail__glance dt { margin-top: 12px; }
+  .detail__glance { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .detail__glance dt { margin-top: 12px; font-weight: 600; }
 }
 
-/* ---------- all the way down: the matryoshka ----------
-   The project as nested dolls (`nest` in project-data.js, drawn by
-   js/project-detail.js). Painted in the day's three Wada colours; the face
-   is --surface and the lines are --ink, so it follows the theme. The words
-   are the list under the row, which is what a screen reader gets.
-
-   It sits in the left margin beside "At a glance", at a third of its old
-   size, and only from 1180px, where there is a margin to sit in. In the
-   column it pushed the article 400px down and read as a toy. */
-.nest { display: none; }
-@media (min-width: 1180px) {
-  .detail__body { position: relative; }
-  .nest {
-    display: block;
-    position: absolute;
-    top: 0;
-    right: calc(100% + 8px);
-    width: 168px;
-  }
+.nest {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 28px;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--line);
 }
+.nest__h, .nest__btn { grid-column: 1 / -1; }
 .nest__h {
   margin: 0 0 8px;
   color: var(--ink-muted);
@@ -101,12 +66,11 @@ h2.detail__k { margin: 0 0 8px; font-weight: 500; line-height: 1.4; }
   text-transform: uppercase;
 }
 .nest__row {
-  --k: 0.34;
+  --k: 0.62;
   display: flex;
-  flex-wrap: wrap;
   align-items: flex-end;
   gap: 2px 6px;
-  min-height: 84px;
+  min-height: 128px;
   cursor: pointer;
 }
 .nest__doll { display: block; flex: none; width: calc(var(--h) * 0.5 * var(--k, 1)); height: calc(var(--h) * 1.25 * var(--k, 1)); }
@@ -121,7 +85,6 @@ h2.detail__k { margin: 0 0 8px; font-weight: 500; line-height: 1.4; }
 .nest__eye { fill: var(--ink); }
 .nest__cheek { fill: var(--doll-c); opacity: 0.55; }
 .nest__mouth { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-linecap: round; }
-/* Opened: the head lifted off and tipped back. */
 .nest__top { transform-box: fill-box; transform-origin: 15% 100%; }
 .nest__doll.is-open .nest__top { transform: translateY(-8px) rotate(-12deg); }
 .nest__doll.is-solid .nest__top { transform: none; }
@@ -137,10 +100,12 @@ h2.detail__k { margin: 0 0 8px; font-weight: 500; line-height: 1.4; }
   25% { transform: rotate(-7deg); }
   75% { transform: rotate(7deg); }
 }
-.nest__list { display: grid; gap: 6px; margin: 10px 0; padding-left: 1.4em; color: var(--ink-body); font-size: 12px; line-height: 1.45; }
+.nest__list { display: grid; align-content: end; gap: 6px; margin: 0 0 12px; padding-left: 1.4em; color: var(--ink-body); font-size: 13px; line-height: 1.5; }
 .nest__list b { color: var(--ink); font-weight: 600; }
 .nest__list em { color: var(--ink-muted); }
 .nest__btn {
+  justify-self: start;
+  margin-top: 12px;
   min-height: 28px;
   padding: 4px 10px;
   border: 1px solid var(--line-strong);
@@ -151,6 +116,10 @@ h2.detail__k { margin: 0 0 8px; font-weight: 500; line-height: 1.4; }
   cursor: pointer;
 }
 .nest__btn:hover { border-color: var(--accent); color: var(--accent-ink); }
+@media (max-width: 640px) {
+  .nest { grid-template-columns: minmax(0, 1fr); }
+  .nest__row { --k: 0.52; min-height: 106px; margin-bottom: 12px; }
+}
 .nest__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .detail__nav {
@@ -164,11 +133,8 @@ h2.detail__k { margin: 0 0 8px; font-weight: 500; line-height: 1.4; }
 }
 .detail__nav a { color: var(--ink-soft); }
 .detail__nav a:hover { color: var(--accent-ink); }
-/* Real text ("start of list" / "end of list"), not decoration, so it takes a
-   token that clears AA rather than the dimmest thing that looks right. */
 .detail__nav span { color: var(--ink-soft); }
 
-/* Missing / unknown project id */
 .detail__missing {
   padding: 60px 0;
   text-align: center;
@@ -182,9 +148,6 @@ h2.detail__k { margin: 0 0 8px; font-weight: 500; line-height: 1.4; }
   margin-bottom: var(--gap-lg);
 }
 
-/* ==========================================================================
-   Typeset formulas (js/tex.js)
-   ========================================================================== */
 .formula {
   overflow-x: auto;
   padding: 20px 22px;
@@ -193,10 +156,6 @@ h2.detail__k { margin: 0 0 8px; font-weight: 500; line-height: 1.4; }
   border-radius: var(--radius-sm);
   background: var(--bg-sunken);
   color: var(--ink);
-  /* Serif italic is the maths convention for variables; the mono stack the
-     rest of the site uses reads as code, not notation. */
-  /* Georgia first: 'Cormorant Garamond' was never loaded by any page, so the
-     stack always silently fell through to it anyway. */
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 21px;
   font-style: italic;
@@ -210,7 +169,6 @@ h2.detail__k { margin: 0 0 8px; font-weight: 500; line-height: 1.4; }
   line-height: 0;
 }
 
-/* Fractions: stacked numerator over denominator with a real rule between. */
 .tex-frac {
   display: inline-flex;
   flex-direction: column;
@@ -221,7 +179,6 @@ h2.detail__k { margin: 0 0 8px; font-weight: 500; line-height: 1.4; }
 .tex-num { padding: 0 0.35em 2px; border-bottom: 1px solid currentColor; }
 .tex-den { padding: 3px 0.35em 0; }
 
-/* Sums/products with a lower limit set beneath the operator. */
 .tex-bigop { font-size: 1.35em; font-style: normal; }
 .tex-limits {
   display: inline-flex;
@@ -232,7 +189,6 @@ h2.detail__k { margin: 0 0 8px; font-weight: 500; line-height: 1.4; }
 }
 .tex-under { font-size: 0.62em; line-height: 1.1; }
 
-/* \text{} and operator names are upright — they are words, not variables. */
 .tex-text, .tex-op { font-style: normal; }
 .tex-op { margin: 0 0.12em; }
 .tex-mathcal { font-family: 'Brush Script MT', cursive; font-style: normal; }
@@ -246,9 +202,6 @@ h2.detail__k { margin: 0 0 8px; font-weight: 500; line-height: 1.4; }
   .formula { font-size: 17px; padding: 15px 16px; }
 }
 
-/* ==========================================================================
-   Code blocks
-   ========================================================================== */
 .a-code {
   margin: 0 0 32px;
   border: 1px solid var(--line);
@@ -305,9 +258,6 @@ h2.detail__k { margin: 0 0 8px; font-weight: 500; line-height: 1.4; }
 }
 .a-code figcaption { padding: 0 14px 12px; margin-top: 10px; }
 
-/* ==========================================================================
-   Hobby gallery page (hobby.html)
-   ========================================================================== */
 .hobby__blurb {
   max-width: var(--measure-narrow);
   margin: 0 0 26px;
@@ -316,12 +266,6 @@ h2.detail__k { margin: 0 0 8px; font-weight: 500; line-height: 1.4; }
   line-height: 1.65;
 }
 
-/* A mosaic: masonry columns. Each photograph keeps its own proportions
-   (aspect-ratio from --ar, written by js/hobby-page.js from
-   js/hobby-dims.js, so the box is right before the file arrives) and stacks
-   in the shortest column, so portraits and landscapes interlock with no
-   holes and no crop. Three columns, two on a tablet or phone. It replaced
-   justified rows (2026-10-30), whose rows all shared one height. */
 .hob-shots {
   columns: 3;
   column-gap: 10px;
@@ -338,7 +282,6 @@ h2.detail__k { margin: 0 0 8px; font-weight: 500; line-height: 1.4; }
   background: var(--bg-sunken);
 }
 
-/* The whole tile is the control that opens the popover. */
 .hob-shot__btn {
   display: block;
   width: 100%;
@@ -394,16 +337,10 @@ h2.detail__k { margin: 0 0 8px; font-weight: 500; line-height: 1.4; }
   .js .hob-shot:hover figcaption { opacity: 1; }
 }
 
-/* ==========================================================================
-   Phone (<=599px)
-   Detail pages carry the densest content on the site — tables, code, formulas
-   — so they need the most narrow-width attention.
-   ========================================================================== */
 @media (max-width: 599.98px) {
   .detail__title { font-size: clamp(26px, 8vw, 34px); }
   .detail__tagline { font-size: 15px; }
 
-  /* Tables: a phone cannot show four columns, so let them scroll and hint it. */
   .table-scroll {
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;

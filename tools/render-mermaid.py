@@ -34,7 +34,6 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 BASE = os.path.join(ROOT, "public", "assets", "diagrams")
 MERMAID = "https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"
 
-# sentinel -> token. Grey levels nobody would choose, so a stray match is unlikely.
 SENT = {1: "--surface", 2: "--line-strong", 3: "--ink", 4: "--ink-soft",
         5: "--accent", 6: "--bg", 7: "--accent-tint", 8: "--line"}
 S = {k: "#%02x%02x%02x" % (k, k, k) for k in SENT}
@@ -50,8 +49,6 @@ TV = dict(
     noteTextColor=S[3], activationBkgColor=S[7], activationBorderColor=S[5],
     sequenceNumberColor=S[1], fontFamily="'IBM Plex Mono', monospace", fontSize="13px")
 
-# Colours Mermaid writes itself, whatever the theme: shadows, greys, the sequence
-# diagram's loop box and actor lines. Each goes to the nearest token.
 FIXED = {"#000000": "--ink", "#000": "--ink", "#666": "--ink-soft", "#999": "--line-strong",
          "#eaeaea": "--line", "#f9f9f9": "--surface", "rgba(185,185,185,1)": "--line-strong",
          "rgba(0,0,0,0.2)": "--line", "rgb(0 0 0 / 0.4)": "--line",
@@ -60,7 +57,6 @@ FIXED = {"#000000": "--ink", "#000": "--ink", "#666": "--ink-soft", "#999": "--l
 
 COLOR_RE = re.compile(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b|rgba?\([^)]*\)|hsla?\([^)]*\)"
                       r"|(?<=[:\"' ])(?:white|black)\b(?=[;\"' }])")
-
 
 def tokenise(svg):
     def sub(m):
@@ -71,7 +67,6 @@ def tokenise(svg):
                 return "var(%s)" % tok
             nums = re.findall(r"[\d.]+", low)
             if low.startswith("rgb") and len(nums) >= 3 and all(float(n) == k for n in nums[:3]):
-                # rgba(6, 6, 6, 0.5): a sentinel Mermaid faded; keep the token, drop the fade
                 return "var(%s)" % tok
         if low in FIXED:
             return "var(%s)" % FIXED[low]
@@ -79,7 +74,6 @@ def tokenise(svg):
     out = COLOR_RE.sub(sub, svg)
     left = [c for c in COLOR_RE.findall(out)]
     return out, left
-
 
 def main():
     sets = [sys.argv[1]] if len(sys.argv) > 1 else sorted(
@@ -103,7 +97,6 @@ def main():
         for s in sets:
             for f in sorted(glob.glob(os.path.join(BASE, s, "*.mmd"))):
                 name = os.path.splitext(os.path.basename(f))[0]
-                # Ids share the page's namespace once inlined (markers, aria-labelledby).
                 rid = "dg-" + re.sub(r"[^a-z0-9-]", "-", (s + "-" + name).lower())
                 src = open(f, encoding="utf-8").read()
                 svg = pg.evaluate("async ([id, s]) => (await mermaid.render(id, s)).svg", [rid, src])
@@ -117,7 +110,6 @@ def main():
                 print("%s/%s.svg  %d bytes" % (s, name, len(svg.encode("utf-8"))))
         b.close()
     sys.exit(1 if bad else 0)
-
 
 if __name__ == "__main__":
     main()

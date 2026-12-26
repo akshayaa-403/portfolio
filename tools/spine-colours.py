@@ -26,7 +26,6 @@ except ImportError:
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 DATA = os.path.join(ROOT, "js", "readings-data.js")
 
-
 def dominant(path):
     """The cover's most prominent real colour, never black, white or grey.
 
@@ -43,8 +42,6 @@ def dominant(path):
         im.thumbnail((160, 160))
         raw = im.tobytes()
     px = zip(raw[0::3], raw[1::3], raw[2::3])
-    # Per bin: total weight, weighted lightness, weighted saturation, and the
-    # hue as a weighted vector (hue is circular, so it is averaged as one).
     bins = [[0.0, 0.0, 0.0] for _ in range(24)]
     vec = [[0.0, 0.0] for _ in range(24)]
     for r, g, b in px:
@@ -66,12 +63,10 @@ def dominant(path):
         h = (math.atan2(vec[k][1], vec[k][0]) / (2 * math.pi)) % 1
         hls = (h, bins[k][1] / w, bins[k][2] / w)
     if hls is None:
-        # A wholly monochrome cover: a deep ink blue rather than a grey.
         hls = (0.6, 0.45, 0.6)
     h, l, s = hls
     r, g, b = colorsys.hls_to_rgb(h, min(0.58, max(0.38, l)), max(0.6, s))
     return "#%02x%02x%02x" % (round(r * 255), round(g * 255), round(b * 255))
-
 
 def main():
     raw = open(DATA, encoding="utf-8", newline="").read()
@@ -86,7 +81,6 @@ def main():
 
     s = re.sub(r"( +)cover: '([^']+)',\n(?: +spine: '[^']*',\n)?", put, s)
     open(DATA, "w", encoding="utf-8", newline="").write(s.replace("\n", nl))
-
 
 if __name__ == "__main__":
     main()

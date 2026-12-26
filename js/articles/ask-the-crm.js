@@ -1,57 +1,71 @@
-/* Ask the CRM — case study. A public rebuild, on invented data, of the methods
-   behind the owner's Artenos work. Every figure here comes from the artenos
-   repo (github.com/akshayaa-403/artenos); nothing is Artenos's data or results. */
 (function () {
   'use strict';
 
   Article.register('ask-the-crm', {
     form: 'pipeline',
-    dek: 'A sales team’s plain-English questions, answered from a CRM by checked, read-only SQL, and a Monday summary whose every number is looked up before it is shown. The number checker caught **all 84** planted wrong numbers with **no false alarms** on 36 clean summaries; the 34 real numbers moved under the wrong label got through, and it says so.',
+    dek: 'A sales team’s plain-English questions, answered from an invented CRM by checked, read-only SQL. A second check caught **all 84** planted wrong numbers in the weekly summary with **no false alarms**, but missed 34 real numbers under the wrong label.',
 
     chapters: [
       {
         id: 'problem', title: 'The problem',
+        line: 'I wanted to measure a model’s answers instead of trusting them.',
         blocks: [
-          { p: 'At Artenos Network I built dashboards for a sales team and ran LLM benchmarking and prompt testing. That work used the company’s data, so none of it can be shown. This is the method rebuilt in public, on a CRM where every company, person and deal is invented.' },
-          { p: 'Two things go wrong when a language model sits between a salesperson and the data. The model that writes the SQL can be confidently wrong, and the answer looks just as sure either way. The model that writes the weekly summary can put a number in a sentence that was never in the data. I wanted both to be measured, not trusted.' }
+          { p: 'What can go wrong when a language model sits between a salesperson and the data? Its SQL can be wrong while the answer looks just as sure. Its summary can hold a number that was never in the data.' },
+          { p: 'At Artenos Network I built dashboards for a sales team and ran LLM benchmarking and prompt testing. None of that can be shown, so this is the method rebuilt in public, with every company, person and deal invented.' }
         ]
       },
       {
         id: 'built', title: 'What I built',
+        line: 'Every query is checked before it runs, every number before it shows.',
         blocks: [
-          { h: 'A CRM that is the same on every machine' },
-          { p: 'A seeded generator writes the database: 48 accounts, 7 products, 15 agents under 3 managers, 2,400 deals and 706 deal notes, with “today” fixed at 28 June 2026. Same seed, same rows, so every score can be re-run.' },
-          { h: 'A question set, split before the first prompt' },
-          { p: '155 questions. 133 have a gold SQL query, and 22 ask for things the data doesn’t hold, like satisfaction scores, quotas or next quarter’s revenue, where the right move is to decline. A seeded, stratified shuffle puts a third of them in a **test** split before any prompt ran. Prompts are only changed while looking at **dev**.' },
-          { p: 'An answer counts as right if the model’s query returns the same rows as the gold query: row order ignored, numbers compared at two decimals, extra columns allowed, missing ones not. Those rules were written before the first prompt.' },
-          { table: {
-              head: ['Version', 'Adds'],
-              rows: [
-                ['v1', 'The schema and the question (the baseline)'],
-                ['v2', 'Plain notes on what the columns mean'],
-                ['v3', 'Six worked examples, none from the question set'],
-                ['v4', 'Rules for common text-to-SQL mistakes'],
-                ['v5', 'Permission to say “the data can’t answer that”']
-              ] },
-            caption: 'Each version adds one thing, so the difference between two versions is what that one thing was worth. core/ask.py.' },
-          { h: 'A guard between the model and the database' },
-          { p: 'Every query the model writes goes through four checks, each enough on its own for the common cases: one statement only, and it must be a SELECT; the file is opened read-only; an SQLite authorizer refuses anything but reads; and at most 200 rows come back, with the query stopped after 2 seconds.' },
-          { h: 'A summary that is checked, not trusted' },
-          { p: 'The Monday summary’s figures come from SQL. The model only writes the sentences. Then a checker finds every number in the text, including words like “doubled”, “half of” and “twelve”, and looks it up in the week’s figures, allowing for the rounding the text itself shows: “$48.3k” stands for anything from $48,250 to $48,350. The live version asks for one rewrite when anything is missing.' },
-          { h: 'Running it' },
-          { p: 'One Docker container on Render: Next.js pages exported to static files and served by FastAPI next to the API. Every model call is traced with its latency, tokens, cost and outcome, and a visitor can mark an answer helpful or not. Questions marked unhelpful are exported to be labelled and added to the dev split. The demo spends my own key, so it is capped per visitor and per day.' }
+          { p: 'You ask in plain English and the model writes a query. A guard lets it through only if it is a single, read-only SELECT.' },
+          { diagram: 'public/assets/diagrams/sketches/ask-the-crm.svg', sketch: true,
+            alt: 'Coins stamped with numbers roll down a rail. Under the rail are three trapdoors, one for each number in the data, and each coin has dropped through its own door into a tube. The last coin, stamped 41, has no door. It rolled past every one and is stopped at the end of the rail.',
+            caption: 'A number with no door in the data does not get through.' },
+          { p: 'That is scored on 155 questions. 22 of them ask for things the data doesn’t hold, where the right move is to decline. A third were set aside as a **test** split before any prompt ran.' },
+          { p: 'For the Monday summary, the figures come from SQL and the model only writes the sentences. A checker then looks up every number, and the live version asks for one rewrite when any is missing.' },
+          { more: 'The data and the scoring rules', blocks: [
+            { p: 'A seeded generator writes the database: 48 accounts, 7 products, 15 agents under 3 managers, 2,400 deals and 706 deal notes, with “today” fixed at 28 June 2026. Same seed, same rows, so every score can be re-run.' },
+            { p: '133 questions have a gold SQL query. The other 22 ask for things like satisfaction scores, quotas or next quarter’s revenue. The split is a seeded, stratified shuffle, and prompts are only changed while looking at the other part, **dev**.' },
+            { p: 'An answer counts as right if the model’s query returns the same rows as the gold query: row order ignored, numbers compared at two decimals, extra columns allowed, missing ones not. Those rules were written before the first prompt.' }
+          ] },
+          { more: 'Five prompts, each adding one thing', blocks: [
+            { table: {
+                head: ['Version', 'Adds'],
+                rows: [
+                  ['v1', 'The schema and the question (the baseline)'],
+                  ['v2', 'Plain notes on what the columns mean'],
+                  ['v3', 'Six worked examples, none from the question set'],
+                  ['v4', 'Rules for common text-to-SQL mistakes'],
+                  ['v5', 'Permission to say “the data can’t answer that”']
+                ] },
+              caption: 'The difference between two versions is what that one thing was worth. core/ask.py.' }
+          ] },
+          { more: 'How the guard and the checker work', blocks: [
+            { p: 'Every query goes through four checks, each enough on its own for the common cases: one statement only, and it must be a SELECT; the file is opened read-only; an SQLite authorizer refuses anything but reads; and at most 200 rows come back, with the query stopped after 2 seconds.' },
+            { p: 'The checker finds every number in the summary, including words like “doubled”, “half of” and “twelve”, and looks it up in the week’s figures. It allows for the rounding the text itself shows: “$48.3k” stands for anything from $48,250 to $48,350.' }
+          ] },
+          { more: 'How it runs', blocks: [
+            { p: 'One Docker container on Render: Next.js pages exported to static files and served by FastAPI next to the API. The demo spends my own key, so it is capped per visitor and per day.' },
+            { p: 'Every model call is traced with its latency, tokens, cost and outcome, and a visitor can mark an answer helpful or not. Questions marked unhelpful are exported to be labelled and added to the dev split.' }
+          ] }
         ]
       },
       {
         id: 'hard', title: 'The hard part',
+        line: 'Deciding what counts as right took longer than writing the prompts.',
         blocks: [
-          { p: 'Deciding what counts as the same answer took longer than writing the prompts. “Which agent won the most?” can come back as a name, or a name and a count. A win rate can come back as 0.53 or 53. I allowed the extra column and refused the fraction, because the data notes the model is given say a win rate is a percentage.' },
-          { p: 'The checker needed the same care. Its first run flagged every one of 36 clean summaries, all for the same word: “60”, as in “engaging for more than 60 days”. Sixty is a definition, not a result, and it sits in the label of a fact. Numbers in a fact’s own label now count as supported. False alarms went to zero.' },
-          { p: 'Then the free tier ran out. Gemini allows 500 requests a day per model on a free key, and the prompt-version run needs 775. Halfway through, every call came back refused, and the eval was about to score each refusal as a wrong answer. It now refuses to save any result if a single call failed, and resumes from its cache the next day.' }
+          { p: '“Which agent won the most?” can come back as a name, or a name and a count. A win rate can come back as 0.53 or 53. I allowed the extra column and refused the fraction, because the model’s notes say a win rate is a percentage.' },
+          { p: 'The checker’s first run flagged every one of 36 clean summaries, all over the “60” in “engaging for more than 60 days”. Sixty is part of the fact’s label, not a result. Once numbers in labels counted as supported, false alarms went to zero.' },
+          { more: 'Then the free tier ran out', blocks: [
+            { p: 'Gemini allows 500 requests a day per model on a free key, and the prompt-version run needs 775. Halfway through, every call came back refused, and the eval was about to score each refusal as a wrong answer.' },
+            { p: 'It now refuses to save any result if a single call failed, and resumes from its cache the next day.' }
+          ] }
         ]
       },
       {
         id: 'results', title: 'Results',
+        line: 'The checker caught all 84 wrong numbers and missed all 34 misplaced ones.',
         blocks: [
           { table: {
               head: ['Planted error', 'Caught'],
@@ -62,19 +76,24 @@
                 ['A real number moved under the wrong label', '0 of 34']
               ] },
             caption: 'evals/checker_eval.py: 36 clean summaries written from the real facts, no false alarms on any of them, then one error planted per copy.' },
-          { p: 'The last row is the blind spot. The checker checks values, not which label a value belongs to, so “we won 34 deals” passes when 34 is real but belongs to something else. I measured it rather than leave it out.' },
-          { p: 'The guard refuses all seven write and trick queries in its tests, including a DELETE hidden behind a WITH, and stops a runaway recursive query at the 2-second limit.' },
-          { p: 'The prompt-version scores, v1 to v5 on the frozen test split, are being measured; the run stopped at the free tier’s daily limit and resumes from its cache. They will be in RESULTS.md in the repo.' }
+          { p: 'The last row is the blind spot: “we won 34 deals” passes when 34 is real but belongs to something else.' },
+          { p: 'The five prompt versions have no scores here yet. The run stopped at the free tier’s daily limit; the scores will be in RESULTS.md in the repo.' },
+          { more: 'What the guard refused', blocks: [
+            { p: 'The guard refuses all seven write and trick queries in its tests, including a DELETE hidden behind a WITH, and stops a runaway recursive query at the 2-second limit.' }
+          ] }
         ]
       }
     ],
 
     closing: {
+      line: 'Next, the checker should know what each number belongs to.',
       blocks: [
-        { p: '**Budget the quota before the run.** I sized the eval in questions, not in requests per day, and found the limit by hitting it.' },
-        { p: '**Let the gate stop the deploy, not just the build.** CI re-scores the live prompt, but Render deploys on every push whether CI passes or not. The gate should sit in front of the deploy.' },
-        { p: '**Close the checker’s blind spot.** A sentence knows which number goes with which label; the checker should check the pair, not only the value.' },
-        { p: '**Keep telemetry somewhere that survives a restart.** On Render’s free plan the log resets whenever the service sleeps.' }
+        { list: [
+          '**Close the checker’s blind spot.** It should check each number with its label, not only the value.',
+          '**Budget the quota before the run.** I sized the eval in questions, not requests per day, and found the limit by hitting it.',
+          '**Let the gate stop the deploy, not just the build.** CI re-scores the live prompt, but Render deploys on every push whether CI passes or not.',
+          '**Keep telemetry somewhere that survives a restart.** On Render’s free plan the log resets whenever the service sleeps.'
+        ] }
       ]
     },
 

@@ -22,8 +22,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REF = os.path.join(ROOT, '.claude', 'references')
 OUT = os.path.join(ROOT, 'public', 'assets', 'desk')
-MAX_SIDE = 520          # about twice the largest size anything is shown at
-
+MAX_SIDE = 520
 
 def ref(prefix):
     """Open a reference by the start of its (sometimes very long) name."""
@@ -31,9 +30,8 @@ def ref(prefix):
     assert len(hits) == 1, (prefix, hits)
     path = os.path.join(REF, hits[0])
     if os.name == 'nt':
-        path = '\\\\?\\' + path            # names past MAX_PATH
+        path = '\\\\?\\' + path
     return cv2.cvtColor(np.asarray(Image.open(path).convert('RGB')), cv2.COLOR_RGB2BGR)
-
 
 def ground(img, greys, tol, sat_max=16, seeds=()):
     """Mask of background pixels: near one of `greys`, unsaturated, and
@@ -51,7 +49,6 @@ def ground(img, greys, tol, sat_max=16, seeds=()):
         keep.add(lab[y, x])
     keep.discard(0)
     return np.isin(lab, list(keep))
-
 
 def save(name, img, alpha, crop=True, max_side=MAX_SIDE):
     """Feather the edge a pixel, trim to the object, cap the size, write."""
@@ -71,7 +68,6 @@ def save(name, img, alpha, crop=True, max_side=MAX_SIDE):
     im.save(path, 'WEBP', quality=86, method=6)
     print('%-16s %4dx%-4d %6d B' % (name, im.width, im.height, os.path.getsize(path)))
 
-
 def laptop():
     """The MacBook: white ground off, and the wallpaper inside the bezel off
     too, so the page can paint its own screen behind the photograph."""
@@ -79,7 +75,6 @@ def laptop():
     alpha = ~ground(img, (255,), 6, sat_max=8)
     g = img.astype(int)
     dark = g.max(2) < 70
-    # The glass: the largest region inside the bezel that is not bezel-dark.
     h, w = dark.shape
     inner = (~dark).astype(np.uint8)
     n, lab, stats, _ = cv2.connectedComponentsWithStats(inner, connectivity=4)
@@ -88,8 +83,7 @@ def laptop():
     alpha &= ~glass
     ys, xs = np.nonzero(glass)
     print('laptop glass box (px of %dx%d): x %d-%d, y %d-%d' % (w, h, xs.min(), xs.max(), ys.min(), ys.max()))
-    save('laptop', img, alpha, crop=False, max_side=10 ** 4)   # shown larger than its 710px
-
+    save('laptop', img, alpha, crop=False, max_side=10 ** 4)
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)

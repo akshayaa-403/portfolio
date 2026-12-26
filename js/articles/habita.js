@@ -1,38 +1,29 @@
-/* Habita: one task, "Write the incident report", followed through every layer
-   as the app's own test file does. The rail is the task's model; every widget
-   writes to it through TASK below. Constants and algorithms are copied from
-   the Habita repo (file:line beside each). */
 (function () {
   'use strict';
 
-  /* ---------- the app's constants, verbatim ---------- */
-  var PX_PER_HOUR = 64;          // timeline.js:11
-  var SNAP_MINUTES = 15;         // tasks.js:16
-  var DEFAULT_DURATION = 30;     // storage.js:10
-  var DRAG_THRESHOLD = 6;        // timeline.js:15
-  var PLUS_THRESHOLD = 8;        // ui.js:326
+  var PX_PER_HOUR = 64;
+  var SNAP_MINUTES = 15;
+  var DEFAULT_DURATION = 30;
+  var DRAG_THRESHOLD = 6;
+  var PLUS_THRESHOLD = 8;
   var MS_PER_MINUTE = 60000;
   var M = MS_PER_MINUTE, H = 60 * M;
 
-  // tasks.js:130-133
   function snapTime(millis) {
     var step = SNAP_MINUTES * 60000;
     return Math.round(millis / step) * step;
   }
-  // Not in the app: the alternative the closing argues for.
   function ceilTime(millis) {
     var step = SNAP_MINUTES * 60000;
     return Math.ceil(millis / step) * step;
   }
-  function pixelsToMinutes(p) { return (p / PX_PER_HOUR) * 60; }   // timeline.js:44
+  function pixelsToMinutes(p) { return (p / PX_PER_HOUR) * 60; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function hhmm(ms) {
     var m = Math.round(ms / M);
     return pad(Math.floor(m / 60)) + ':' + pad(((m % 60) + 60) % 60);
   }
 
-  /* The app's quadrant colours (calendar.js:17-22), shown only as swatches
-     beside a glyph and a name, never as a ground for text. */
   var Q = {
     1: { name: 'Focus', hex: '#EE544F', g: '●', sub: 'urgent · important' },
     2: { name: 'Goals', hex: '#00B9D5', g: '▲', sub: 'important · not urgent' },
@@ -40,57 +31,39 @@
     4: { name: 'Backburner', hex: '#01C0A6', g: '■', sub: 'neither' }
   };
 
-  /* ---------- the task, shared by every widget and the rail ---------- */
   var TASK = { title: 'Write the incident report', quadrant: null, start: null,
-    duration: DEFAULT_DURATION, eventId: null, synced: 'browser: no calendar', check: '' };
-  var subs = [];
-  var touched = {};
-  function setTask(patch, ch) {
-    if (ch) touched[ch] = true;
+    duration: DEFAULT_DURATION, eventId: null, synced: 'browser: no calendar' };
+  function setTask(patch) {
     Object.keys(patch).forEach(function (k) { TASK[k] = patch[k]; });
-    subs.forEach(function (f) { try { f(); } catch (e) {} });
   }
-  function onTask(fn) { subs.push(fn); }
-
-  /* Where the test has left the task by each chapter. Applied when a chapter
-     is reached, unless the reader has already used that chapter's figure. */
-  var SNAP = {
-    problem: { quadrant: null, start: null, duration: 30, eventId: null, synced: 'browser: no calendar', check: '✓ starts with an empty model' },
-    built: { quadrant: 1, start: 10 * H, duration: 30, eventId: null, synced: 'browser: no calendar', check: '✓ dragging a chip onto the grid schedules it at that hour' },
-    hard: { quadrant: 1, start: 12 * H, duration: 90, check: '? no check covers the native calendar' },
-    results: { start: null, eventId: null, synced: 'unscheduled', check: '✓ state survives a reload' },
-    differently: { check: 'What I’d do differently' }
-  };
 
   function tile(host, kit) { host.classList.add('hb-w'); return host; }
 
   Article.register('habita', {
     form: 'one-task',
-    scramble: '0123456789:—▢▣',
-    rail: 'card',
-    dek: 'Habita turns an Eisenhower matrix into a day timeline: drag a task into a box, drop it on an hour, and it is meant to land in the phone’s own calendar. Its test file follows one task through every layer and passes **18 of 18 checks**; the calendar write itself is the part no test covers.',
+    dek: 'Habita turns an Eisenhower matrix into a day timeline: drag a task into a box, drop it on an hour, and it is meant to land in the phone’s own calendar. All **18 of 18** checks pass, but none covers the calendar write.',
     demo: { src: 'public/assets/demos/habita.mp4', poster: 'public/assets/demos/habita.webp',
       alt: 'In Habita, the plus button is dragged onto Focus to add ‘Send the invoice’, then onto Goals to add ‘Plan the sprint’; both quadrant counters go to 1, and in the Day view each task is tapped and placed as a block on today’s timeline.',
       caption: 'Recorded from the browser build, at 1.35x speed.' },
 
     chapters: [
       { id: 'problem', title: 'The problem',
-        art: function (c) {
-          return '<rect x="20" y="20" width="44" height="80" rx="8" fill="none" stroke="' + c.l + '" stroke-width="1.5" stroke-dasharray="4 4"/>' +
-            '<text x="42" y="64" text-anchor="middle" font-size="10" fill="' + c.i + '" font-family="monospace">Swift</text>' +
-            '<path d="M70 60H90" stroke="' + c.a + '" stroke-width="1.5"/><path d="M86 56l4 4-4 4" fill="none" stroke="' + c.a + '" stroke-width="1.5"/>' +
-            '<rect x="98" y="30" width="44" height="60" fill="none" stroke="' + c.i + '" stroke-width="1.5"/>' +
-            '<rect x="104" y="48" width="32" height="14" fill="' + c.a + '"/>';
-        },
+        line: 'A second place to check is a place you stop checking.',
         blocks: [
-          { p: 'A to-do list with its own private calendar is one more thing to open. I wanted the time I block out for a task to land in the calendar my phone already shows me, so I never have to remember to look.' },
-          { quote: 'A second place to check is a place you stop checking.' },
-          { p: 'Habita started on 19 April 2026 as a SwiftUI app with habits, CloudKit sync and an “AI Rate” button. The next day I deleted all the Swift and started again for the web. One line of that first spec survived: *Once placed, task is time-blocked on the calendar for its duration.* It shipped on 12 August, when the day timeline, the Android calendar plugin and the test file landed in one commit.' },
-          { p: 'Rather than tour the features, I’ll follow one task the way the test file, `tests/timeline.test.mjs`, does. It loads the real page in jsdom, presses the real interface and checks the saved model. Its first task is *Write the incident report*, filed under Focus. The card beside this text (above it, on a phone) is that task’s model. It changes as you read and as you use the figures.' }
+          { p: 'You block out an hour for a task. Where does that hour go? If the to-do list keeps its own private calendar, that is one more thing to open.' },
+          { p: 'I wanted the hour to land in the calendar my phone already shows me, so I never have to remember to look.' },
+          { p: 'The first version lasted a day. I started Habita as a SwiftUI app on 19 April 2026, deleted all the Swift the next day and began again for the web.' },
+          { more: 'The one line that survived', blocks: [
+            { p: 'That first app had habits, CloudKit sync and an “AI Rate” button. One line of its spec made it across: *Once placed, task is time-blocked on the calendar for its duration.* It shipped on 12 August, when the day timeline, the Android calendar plugin and the test file landed in one commit.' }
+          ] }
         ] },
 
       { id: 'built', title: 'What I built',
+        line: 'Drag a task into a box, then drop it on an hour.',
         blocks: [
+          { diagram: 'public/assets/diagrams/sketches/habita.svg', sketch: true,
+            alt: 'On the left, a tray split into four boxes holds task cards, with a dotted gap where one card was. On the right, a day runs from a sun to a moon, marked in hours. The missing card has landed on the day as a coloured block at ten, between two blocks already there.',
+            caption: 'A task becomes part of the day once it has an hour.' },
           { flows: [
             { label: 'File it', src: 'public/assets/demos/habita-flow-file.mp4', poster: 'public/assets/demos/habita-flow-file.webp',
               alt: 'The plus is dragged onto Focus; the Focus list opens, ‘Send the invoice’ is typed, and back on the matrix Focus shows 1.',
@@ -104,74 +77,98 @@
               alt: '‘Send the invoice’ is dragged from 10:00 to 10:45, where it overlaps ‘Plan the sprint’ and the two sit side by side; then its bottom edge is pulled down to 11:45.',
               title: 'Drag a block to move it; pull its edge to change how long it takes.',
               text: 'Blocks snap to 15 minutes, and overlapping blocks sit side by side instead of hiding each other.' }
-          ], size: 'wide', caption: 'Recorded from the browser preview, which has no calendar sync. 01 and 02 are cut from the recording above (1.35x speed); 03 is at real speed.' },
-          { h: 'A matrix to file it' },
-          { p: 'The matrix is the Eisenhower grid: urgent against important, four boxes. Habita names them **Focus** (both), **Goals** (important, not urgent), **Fit In** (urgent, not important) and **Backburner** (neither). To add a task you drag the **+** in the middle onto a box. Pressing it opens a gap between the boxes and shows the axis labels; past 8 pixels of movement, every box but the one under your finger goes pale.' },
-          { widget: 'axes', caption: 'Press and hold the **+**, or drag it onto a box. With a keyboard, press the **+** to open the seams, then choose a box. The swatches are the app’s own colours. The switch swaps the seam labels between what ships and what the box names say.' },
-          { p: 'Look at the labels as shipped. The CSS puts *Urgent* on the top arm and *Important* on the left. Read that way, the top-right box is urgent and not important, but the app calls it Goals. The axes are transposed. I found it while writing this; the names, colours and saved data are right, only the pressed state is wrong.' },
-          { h: 'A timeline to place it' },
-          { p: 'The Day view is 24 rows of 64 pixels. `PX_PER_HOUR = 64` is the whole conversion between your finger and the clock, so a quarter-hour is [[sixteen pixels|quarter]]. Blocks snap to 15 minutes by rounding to the nearest quarter, so the jump happens at [[the midpoint|mid]]. A press only counts as a drag after [[six pixels|threshold]] on either axis; less than that is a tap.' },
-          { widget: 'ruler', size: 'wide', caption: 'True scale: 64 px is an hour, so the strip shows 08:00 to 12:00. Drag the chip onto it, or move the slider and press **Drop it there**. Once placed, drag the block or its bottom edge, or focus it and use ↑ ↓ and + −.' },
-          { p: 'The test presses the chip and lets go at y = 640. 640 ÷ 64 is 10, so the task starts at exactly 10:00. In the figure your pointer is at y = {{rawy|640}} px, which snaps to {{snapat|10:00}}. Then the test drags the block to 12:00 and pulls its bottom edge down an hour: 90 minutes, never less than 15.' },
-          { h: 'A tap that finds a gap' },
-          { p: 'Dragging one-handed down a long day is fiddly, so a tap on a chip runs a sweep instead. It sorts everything already in the day, Habita’s blocks and the phone’s own events, and walks through them until the task fits.' },
-          { code: 'for (const span of busy) {\n  if (candidate + length <= span.start) break;\n  if (candidate < span.end) candidate = app.snapTime(span.end);\n}\n// If the day is genuinely full, land at the end rather than refusing.\nif (candidate + length > end) candidate = end - length;', lang: 'javascript', caption: 'The sweep, from src/features/timeline/timeline.js.' },
-          { scrolly: 'sweep', caption: 'The two meetings are invented; the loop and `snapTime` are the app’s. Change where the review ends and how the sweep rounds, or press Play.', steps: [
-            { p: 'A stand-up and a design review from the phone’s calendar (hatched), and our task at 12:00 (solid). *Plan next quarter* needs 30 minutes.', state: { upto: 0, mode: 'round' } },
-            { p: 'The candidate starts at 08:00, inside the stand-up, so it jumps to `snapTime(08:30)`.', state: { upto: 1, mode: 'round' } },
-            { p: 'The review runs 08:45 to 10:50. 08:30 plus 30 overruns it, so it jumps to `snapTime(10:50)`: the nearest quarter is **10:45**.', state: { upto: 2, mode: 'round' } },
-            { p: '10:45 plus 30 ends before 12:00, so the loop stops. The task lands five minutes inside the review.', state: { upto: 3, mode: 'round' } },
-            { p: 'With `Math.ceil` instead of `Math.round`, it lands at 11:00 and nothing overlaps.', state: { upto: 3, mode: 'ceil' } }
+          ], size: 'wide', caption: 'Recorded from the browser preview, which has no calendar sync. 01 and 02 are at 1.35x speed; 03 is at real speed.' },
+          { p: 'The four boxes are the Eisenhower grid, urgent against important: **Focus** (both), **Goals** (important, not urgent), **Fit In** (urgent, not important) and **Backburner** (neither).' },
+          { p: 'In the day view an hour is 64 pixels tall. That one number is the whole conversion between your finger and the clock.' },
+          { p: 'Habita doesn’t stop you double-booking. It makes sure you can see it.' },
+          { more: 'The plus, and the labels I got wrong', blocks: [
+            { p: 'To add a task you drag the **+** in the middle onto a box. Pressing it opens a gap between the boxes and shows the axis labels; past 8 pixels of movement, every box but the one under your finger goes pale.' },
+            { widget: 'axes', caption: 'Press and hold the **+**, or drag it onto a box. With a keyboard, press the **+** to open the seams, then choose a box. The swatches are the app’s own colours. The switch swaps the seam labels between what ships and what the box names say.' },
+            { p: 'Look at the labels as shipped. The CSS puts *Urgent* on the top arm and *Important* on the left. Read that way, the top-right box is urgent and not important, but the app calls it Goals. The axes are transposed. I found it while writing this; the names, colours and saved data are right, only the pressed state is wrong.' }
           ] },
-          { p: 'With the review ending at {{revend|10:50}}, the task lands at {{landed|10:45}}, {{overlap|5 minutes inside the meeting}}. The test still passes, fairly: it has no phone events, and rounding only bites when someone else’s meeting ends off the grid. If the day is full, the task lands at the very end instead of being refused. That I chose on purpose; a tap that does nothing felt worse.' },
-          { h: 'Side by side when you double-book' },
-          { p: 'Habita doesn’t stop you double-booking; it makes sure you can see it. `assignColumns` sorts blocks by start. A block that starts after the latest end so far closes the current [[cluster|cluster]]. Inside a cluster each block takes the first free column, and every block shares the width equally.' },
-          { widget: 'pack', caption: 'Drag a block up or down, or focus it and use ↑ ↓ (move 15 minutes) and + − (resize). The layout is re-run with the app’s `assignColumns` on every change. Half scale: 32 px per hour.' },
-          { p: 'Blocks that only touch keep the full width. Try *The long meeting*: three blocks fit in two columns, because the second short one reuses the column the first freed. The live [[columnEnds|cols]] show it. It’s the arrangement a calendar app’s day view uses, so a block looks roughly the way it will look over there.' }
+          { more: 'How a finger becomes a time', blocks: [
+            { p: 'The Day view is 24 rows of 64 pixels, so a quarter-hour is [[sixteen pixels|quarter]]. Blocks snap to 15 minutes by rounding to the nearest quarter, so the jump happens at [[the midpoint|mid]]. A press only counts as a drag after [[six pixels|threshold]] on either axis; less than that is a tap.' },
+            { widget: 'ruler', size: 'wide', caption: 'True scale: 64 px is an hour, so the strip shows 08:00 to 12:00. Drag the chip onto it, or move the slider and press **Drop it there**. Once placed, drag the block or its bottom edge, or focus it and use ↑ ↓ and + −.' },
+            { p: 'The app’s test presses the chip and lets go at y = 640. 640 ÷ 64 is 10, so the task starts at exactly 10:00. In the figure your pointer is at y = {{rawy|640}} px, which snaps to {{snapat|10:00}}. Then the test drags the block to 12:00 and pulls its bottom edge down an hour: 90 minutes, never less than 15.' }
+          ] },
+          { more: 'How a tap finds a gap', blocks: [
+            { p: 'Dragging one-handed down a long day is fiddly, so a tap on a chip runs a sweep instead. It sorts everything already in the day, Habita’s blocks and the phone’s own events, and walks through them until the task fits.' },
+            { code: 'for (const span of busy) {\n  if (candidate + length <= span.start) break;\n  if (candidate < span.end) candidate = app.snapTime(span.end);\n}\n// If the day is genuinely full, land at the end rather than refusing.\nif (candidate + length > end) candidate = end - length;', lang: 'javascript', caption: 'The sweep, from src/features/timeline/timeline.js.' },
+            { p: 'Here *Plan next quarter* needs 30 minutes, around a stand-up and a design review from the phone’s calendar (hatched) and our task at 12:00 (solid). The log under the lane shows each jump.' },
+            { widget: 'sweep', size: 'wide', caption: 'The two meetings are invented; the loop and `snapTime` are the app’s. Change where the review ends and how the sweep rounds, or press Play.' },
+            { p: 'With the review ending at {{revend|10:50}}, the task lands at {{landed|10:45}}, {{overlap|5 minutes inside the meeting}}. The nearest quarter to 10:50 is 10:45; with `Math.ceil` instead of `Math.round` it would be 11:00, and nothing would overlap.' },
+            { p: 'The test still passes, fairly: it has no phone events, and rounding only bites when someone else’s meeting ends off the grid. If the day is full, the task lands at the very end instead of being refused. That I chose on purpose; a tap that does nothing felt worse.' }
+          ] },
+          { more: 'How overlapping blocks share the day', blocks: [
+            { p: '`assignColumns` sorts blocks by start. A block that starts after the latest end so far closes the current [[cluster|cluster]]. Inside a cluster each block takes the first free column, and every block shares the width equally.' },
+            { widget: 'pack', caption: 'Drag a block up or down, or focus it and use ↑ ↓ (move 15 minutes) and + − (resize). The layout is re-run with the app’s `assignColumns` on every change. Half scale: 32 px per hour.' },
+            { p: 'Blocks that only touch keep the full width. Try *The long meeting*: three blocks fit in two columns, because the second short one reuses the column the first freed. The live [[columnEnds|cols]] show it. It’s the arrangement a calendar app’s day view uses, so a block looks roughly the way it will look over there.' }
+          ] }
         ] },
 
       { id: 'hard', title: 'The hard part',
-        art: function (c) {
-          return '<rect x="14" y="24" width="56" height="72" fill="none" stroke="' + c.l + '" stroke-width="1.5"/>' +
-            '<rect x="22" y="44" width="40" height="22" fill="' + c.a + '"/>' +
-            '<path d="M76 55H90" stroke="' + c.i + '" stroke-width="1.4" stroke-dasharray="3 3"/>' +
-            '<rect x="96" y="24" width="52" height="72" fill="none" stroke="' + c.i + '" stroke-width="1.5"/>' +
-            '<path d="M102 38H142M102 50H142M102 62H130" stroke="' + c.l + '" stroke-width="1.2"/>' +
-            '<rect x="102" y="72" width="24" height="10" fill="' + c.m + '"/>';
-        },
+        line: 'I still can’t prove the event lands on a real phone.',
         blocks: [
           { p: 'The only test that touches the calendar asserts that there isn’t one: *there is no CalendarContract in a browser*. So this part is code I can read and explain, not something a test watched happen.' },
-          { p: 'Every change to a block is saved locally first, then `syncToCalendar` runs without being awaited, so dragging stays instant. It gives up unless sync is on, the app is native, permission is granted and a calendar is chosen. If the task has an `eventId` it updates; if the update finds no row, it creates a new event and keeps the new id.' },
-          { p: 'On the Java side, a hand-written Capacitor plugin writes [[the row|row]] through Android’s `CalendarContract`, with a description ending in [[the marker|marker]] `[habita:<taskId>]`. When the day view reads the calendar back, events with that marker are dropped, so a block is never drawn twice.' },
+          { p: 'Every change is saved in the app first and sent to the calendar after, so dragging stays instant. Try it: **Delete it in Google Calendar**, then move the block, and a new event is created. **Rename it in Google Calendar**, move the block, and the new name is lost.' },
           { widget: 'land', size: 'wide', caption: 'A simulation of the native path, built from calendar.js, tasks.js and CalendarPlugin.java. Left: our block in Habita. Right: the event row the plugin would write, and the log of bridge calls. The _ID and task-id values are made up by this figure.' },
-          { p: '**Delete it in Google Calendar**, then move the block: a new event is created, as the code promises. Watch [[the log|log]]. Now **Rename it in Google Calendar** and move the block. The rename is lost, because the JavaScript always sends the whole payload. My README said an edited description survives; that’s true of the plugin and false of the app.' },
-          { p: '**Pause sync**, move the block, then resume: the row stays stale, because resuming sends nothing. **Deny permission** and unschedule: the delete is skipped but the task forgets its `eventId`, so the event is orphaned for good. And **Tick it off** leaves the event in place.' },
-          { h: 'The fix I can’t prove' },
-          { p: 'On 25 August I changed the insert to go through a sync-adapter URI that names the calendar’s account, because I believed the rows were never leaving the phone.' },
-          { code: 'Uri insertUri = CalendarContract.Events.CONTENT_URI;\nString[] account = accountForCalendar(calendarId);\nif (account != null) {\n    insertUri = CalendarContract.Events.CONTENT_URI.buildUpon()\n        .appendQueryParameter(CalendarContract.CALLER_IS_SYNCADAPTER, "true")\n        .appendQueryParameter(CalendarContract.Events.ACCOUNT_NAME, account[0])\n        .appendQueryParameter(CalendarContract.Events.ACCOUNT_TYPE, account[1])\n        .build();\n}', lang: 'java', caption: 'CalendarPlugin.java, inside createEvent.' },
-          { p: 'My comment above that code says the row is still born DIRTY, the flag that tells a sync adapter to upload it. But Android’s open-source calendar provider only sets DIRTY when the caller is *not* a sync adapter. With `CALLER_IS_SYNCADAPTER=true`, it leaves the flag alone.' },
-          { callout: 'Either the comment is wrong and these inserts never upload, or a real phone behaves differently from AOSP. I have no device capture either way, and no released APK anyone could test. The test is small: insert from a phone, read `DIRTY` and `_SYNC_ID` back, and look for the event on the web.', label: 'Open question' }
+          { p: 'On 25 August I changed how events are inserted, because I believed they were never leaving the phone. My comment says each new event is still flagged for upload. Android’s own source suggests it isn’t.' },
+          { callout: 'Either the comment is wrong and these inserts never upload, or a real phone behaves differently from Android’s source. I have no device capture either way, and no released APK anyone could test.', label: 'Open question' },
+          { more: 'How the calendar sync works', blocks: [
+            { p: 'Every change to a block is saved locally first, then `syncToCalendar` runs without being awaited. It gives up unless sync is on, the app is native, permission is granted and a calendar is chosen. If the task has an `eventId` it updates; if the update finds no row, it creates a new event and keeps the new id.' },
+            { p: 'On the Java side, a hand-written Capacitor plugin writes [[the row|row]] through Android’s `CalendarContract`, with a description ending in [[the marker|marker]] `[habita:<taskId>]`. When the day view reads the calendar back, events with that marker are dropped, so a block is never drawn twice.' }
+          ] },
+          { more: 'Where the sync falls short', blocks: [
+            { p: 'Each of these can be tried in the figure above; watch [[the log|log]].' },
+            { list: [
+              '**Rename it in Google Calendar** and move the block. The rename is lost, because the JavaScript always sends the whole payload. My README said an edited description survives; that’s true of the plugin and false of the app.',
+              '**Pause sync**, move the block, then resume. The row stays stale, because resuming sends nothing.',
+              '**Deny permission** and unschedule. The delete is skipped but the task forgets its `eventId`, so the event is orphaned for good.',
+              '**Tick it off.** The event stays in place.'
+            ] }
+          ] },
+          { more: 'The fix I can’t prove, line by line', blocks: [
+            { p: 'The insert now goes through a sync-adapter URI that names the calendar’s account.' },
+            { code: 'Uri insertUri = CalendarContract.Events.CONTENT_URI;\nString[] account = accountForCalendar(calendarId);\nif (account != null) {\n    insertUri = CalendarContract.Events.CONTENT_URI.buildUpon()\n        .appendQueryParameter(CalendarContract.CALLER_IS_SYNCADAPTER, "true")\n        .appendQueryParameter(CalendarContract.Events.ACCOUNT_NAME, account[0])\n        .appendQueryParameter(CalendarContract.Events.ACCOUNT_TYPE, account[1])\n        .build();\n}', lang: 'java', caption: 'CalendarPlugin.java, inside createEvent.' },
+            { p: 'My comment above that code says the row is still born DIRTY, the flag that tells a sync adapter to upload it. But Android’s open-source calendar provider only sets DIRTY when the caller is *not* a sync adapter. With `CALLER_IS_SYNCADAPTER=true`, it leaves the flag alone.' },
+            { p: 'The test is small: insert from a phone, read `DIRTY` and `_SYNC_ID` back, and look for the event on the web.' }
+          ] }
         ] },
 
       { id: 'results', title: 'Results',
+        line: 'All 18 checks pass, but none covers the calendar write.',
         blocks: [
-          { p: 'When I re-ran the test file on 14 November 2026, all **18 of 18** checks passed: filing, dropping, resizing, tapping, side-by-side layout, unscheduling, keyboard nudges and a reload of the saved model.' },
-          { p: 'The last check is about old saves. Tasks saved before the timeline existed had no `start`, `duration` or `eventId`; on load every task is coerced into the current shape.' },
-          { code: 'start: Number.isFinite(start) && start > 0 ? start : null,\nduration: Number.isFinite(duration) && duration > 0 ? duration : DEFAULT_DURATION,\neventId: typeof raw.eventId === \'string\' ? raw.eventId : null,', lang: 'javascript', caption: 'Three of the fields normalizeTask fills in, src/core/storage.js.' },
-          { p: 'That covers missing fields, not a save that won’t parse: then the app starts empty and the next save writes over the old data. There is no build step any more; Capacitor serves `src/` directly. What isn’t a result yet is the calendar on a real phone: there are no releases on GitHub.' }
+          { p: 'I re-ran the test file on 14 November 2026. It passed on filing, dropping, resizing, tapping, side-by-side layout, unscheduling, keyboard nudges and a reload of the saved tasks.' },
+          { p: 'What isn’t a result yet is the calendar on a real phone. There are no releases on GitHub.' },
+          { more: 'How the test follows one task', blocks: [
+            { p: '`tests/timeline.test.mjs` loads the real page in jsdom, presses the real interface and checks the saved model. Its first task is *Write the incident report*, filed under Focus, and the figures on this page follow the same one.' },
+            { p: 'There is no build step any more; Capacitor serves `src/` directly.' }
+          ] },
+          { more: 'What happens to old saves', blocks: [
+            { p: 'The last check is about old saves. Tasks saved before the timeline existed had no `start`, `duration` or `eventId`; on load every task is coerced into the current shape.' },
+            { code: 'start: Number.isFinite(start) && start > 0 ? start : null,\nduration: Number.isFinite(duration) && duration > 0 ? duration : DEFAULT_DURATION,\neventId: typeof raw.eventId === \'string\' ? raw.eventId : null,', lang: 'javascript', caption: 'Three of the fields normalizeTask fills in, src/core/storage.js.' },
+            { p: 'That covers missing fields, not a save that won’t parse: then the app starts empty and the next save writes over the old data.' }
+          ] }
         ] }
     ],
 
-    closing: { blocks: [
-      { list: [
-        '**Fix the axes.** Swap two pairs of words in styles.css so the pressed state matches the box names.',
-        '**Prove the insert, then ship an APK.** The first release should come with a capture of an event arriving in Google Calendar, and the DIRTY question answered.',
-        '**Round up, not to the nearest.** `Math.ceil` turns a 10:50 meeting into an 11:00 start, and “now” would never round into the past.',
-        '**Send only what changed.** The plugin already accepts partial updates; a move shouldn’t overwrite a title edited elsewhere.',
-        '**Re-sync on resume, and don’t orphan events.** Keep the `eventId` until the delete has really happened.',
-        '**Version the save.** A save that won’t parse should be set aside, not overwritten.'
-      ] }
-    ] },
+    closing: {
+      line: 'First I’d prove the calendar write, then ship the app.',
+      blocks: [
+        { list: [
+          '**Prove the insert, then ship an APK.** The first release should come with a capture of an event arriving in Google Calendar.',
+          '**Send only what changed.** The plugin already accepts partial updates; a move shouldn’t overwrite a title edited elsewhere.',
+          '**Round up, not to the nearest.** `Math.ceil` turns a 10:50 meeting into an 11:00 start, and “now” would never round into the past.',
+          '**Set a broken save aside.** One that won’t parse should be kept and versioned, not overwritten.'
+        ] },
+        { more: 'Two smaller fixes', blocks: [
+          { list: [
+            '**Fix the axes.** Swap two pairs of words in styles.css so the pressed state matches the box names.',
+            '**Re-sync on resume, and don’t orphan events.** Keep the `eventId` until the delete has really happened.'
+          ] }
+        ] }
+      ]
+    },
 
     sources: [
       ['Test run', '`node tests/timeline.test.mjs` in the Habita repo at 4a02f09, re-run 14 November 2026: 18/18 checks passed.'],
@@ -184,48 +181,6 @@
     ],
 
     widgets: {
-      /* ---------- the rail: the task card ---------- */
-      card: function (host, kit) {
-        host.classList.add('hb-card');
-        var check = kit.el('p', { class: 'hb-card__check' });
-        var dl = kit.el('dl', { class: 'hb-card__dl' });
-        var rows = {};
-        ['title', 'quadrant', 'start', 'duration', 'eventId', 'synced'].forEach(function (k) {
-          var dd = kit.el('dd');
-          dl.appendChild(kit.el('div', null, kit.el('dt', { text: k }), dd));
-          rows[k] = dd;
-        });
-        host.appendChild(kit.el('p', { class: 'hb-card__k', text: 'The task, as the model holds it' }));
-        host.appendChild(check);
-        host.appendChild(dl);
-        var last = {};
-        function set(k, v) {
-          if (last[k] !== v && last[k] != null && !kit.reduced) {
-            rows[k].classList.remove('is-new'); void rows[k].offsetWidth; rows[k].classList.add('is-new');
-          }
-          last[k] = v; rows[k].textContent = v;
-        }
-        function paint() {
-          check.textContent = TASK.check;
-          set('title', '"' + TASK.title + '"');
-          var q = Q[TASK.quadrant];
-          set('quadrant', q ? q.g + ' ' + TASK.quadrant + ' · ' + q.name : '—');
-          set('start', TASK.start == null ? 'null' : hhmm(TASK.start));
-          set('duration', TASK.duration + ' min');
-          set('eventId', TASK.eventId == null ? 'null' : '"' + TASK.eventId + '"');
-          set('synced', TASK.synced);
-        }
-        onTask(paint);
-        paint();
-        kit.onChapter(function (ch) {
-          var s = SNAP[ch];
-          if (!s) return;
-          if (touched[ch]) { setTask({ check: s.check }); return; }
-          setTask(s);
-        });
-      },
-
-      /* ---------- the matrix and its seams ---------- */
       axes: function (host, kit) {
         tile(host, kit);
         var LABELS = {
@@ -269,10 +224,9 @@
         function choose(n) {
           Object.keys(tiles).forEach(function (k) { tiles[k].setAttribute('aria-pressed', String(Number(k) === n)); });
           out.set(n + ' · ' + Q[n].name);
-          setTask({ quadrant: n }, 'built');
+          setTask({ quadrant: n });
           kit.announce('Filed under ' + Q[n].name);
         }
-        // ui.js:397-406, verbatim apart from the grid reference.
         function quadrantAtPoint(x, y) {
           var rect = grid.getBoundingClientRect();
           if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return null;
@@ -316,15 +270,14 @@
         plus.addEventListener('pointerup', function (e) { end(e); });
         plus.addEventListener('pointercancel', function (e) { end(e, true); });
         plus.addEventListener('click', function () {
-          if (plus._skip) { plus._skip = false; return; }   // pointer already handled it
+          if (plus._skip) { plus._skip = false; return; }
           pressing(plus.getAttribute('aria-pressed') !== 'true');
         });
       },
 
-      /* ---------- the ruler: true scale ---------- */
       ruler: function (host, kit) {
         tile(host, kit);
-        var TOP_H = 8, VIEW_H = 4, Y0 = TOP_H * PX_PER_HOUR;          // grid y of 08:00 = 512
+        var TOP_H = 8, VIEW_H = 4, Y0 = TOP_H * PX_PER_HOUR;
         var strip = kit.el('div', { class: 'hb-ru__strip', style: { height: VIEW_H * PX_PER_HOUR + 'px' } });
         for (var y = 0; y <= VIEW_H * PX_PER_HOUR; y += 16) {
           var hour = y % PX_PER_HOUR === 0;
@@ -378,12 +331,11 @@
           dur = Math.min(dur, VIEW_H * 60);
           start = clampStart(snapTime(ms));
           paintBlock();
-          setTask({ quadrant: TASK.quadrant || 1, start: start, duration: dur }, 'built');
+          setTask({ quadrant: TASK.quadrant || 1, start: start, duration: dur });
           info.textContent = 'Scheduled at ' + hhmm(start) + ', ' + dur + ' min.';
         }
         show(640);
 
-        // the chip: a press, then either a tap or a drag (timeline.js:350-411)
         chip.style.touchAction = 'none';
         var d = null;
         chip.addEventListener('pointerdown', function (e) {
@@ -412,7 +364,7 @@
           chip.classList.remove('is-dragging');
           setTimeout(function () { dead.hidden = true; }, kit.reduced ? 0 : 700);
           if (cancel) return;
-          if (!dd.moved) { info.textContent = 'Under 6 px on both axes: a tap. In the app that runs the sweep (next chapter).'; return; }
+          if (!dd.moved) { info.textContent = 'Under 6 px on both axes: a tap. In the app that runs the sweep, below.'; return; }
           if (e.clientY >= r.top && e.clientY <= r.bottom) {
             place(show(Y0 + e.clientY - r.top));
             slider.set(Math.round(Y0 + e.clientY - r.top), true);
@@ -422,7 +374,6 @@
         chip.addEventListener('pointercancel', function (e) { chipUp(e, true); });
         chip.addEventListener('click', function (e) { if (e.detail === 0) info.textContent = 'With a keyboard, use the slider and Drop it there.'; });
 
-        // the block: move or resize (timeline.js:372-387)
         var b = null;
         block.style.touchAction = 'none';
         block.addEventListener('pointerdown', function (e) {
@@ -462,11 +413,10 @@
         kit.onKey(function (k) { host.setAttribute('data-hl', k || ''); if (k === 'threshold') { dead.hidden = !k; } else if (!d) dead.hidden = true; });
       },
 
-      /* ---------- the sweep (scrolly) ---------- */
       sweep: function (host, kit) {
         tile(host, kit);
         var A = 8, B = 15, LEN = 30 * M, DAY_END = 24 * H;
-        var revEnd = 10 * H + 50 * M, mode = 'round', upto = 0, playT = 0;
+        var revEnd = 10 * H + 50 * M, mode = 'round', upto = 3, playT = 0;
         function spans() {
           return [
             { label: 'Stand-up', kind: 'phone', start: 8 * H, end: 8 * H + 30 * M },
@@ -474,7 +424,6 @@
             { label: 'Write the incident report', kind: 'habita', start: 12 * H, end: 13 * H + 30 * M }
           ];
         }
-        // timeline.js:439-455 with the start fixed at 08:00 (another day) and the trace recorded
         function sweep(snap) {
           var candidate = snap(8 * 60 * MS_PER_MINUTE), length = LEN, trace = [];
           var busy = spans().sort(function (a, b) { return a.start - b.start; });
@@ -549,14 +498,8 @@
           (function next() { if (upto >= total) return; playT = setTimeout(function () { upto++; draw(); next(); }, 700); })();
         }
         draw();
-        return { set: function (st) {
-          clearTimeout(playT);
-          if (st.mode && st.mode !== mode) { mode = st.mode; ch.set(mode, true); }
-          upto = st.upto || 0; draw();
-        } };
       },
 
-      /* ---------- column packing ---------- */
       pack: function (host, kit) {
         tile(host, kit);
         var A = 11, B = 16, PX = 32;
@@ -573,7 +516,6 @@
           ]
         };
         var tasks;
-        // timeline.js:182-218, verbatim; the `clusters` record is the figure's addition.
         function assignColumns(scheduled, clusters) {
           var sorted = scheduled.slice().sort(function (a, b) { return a.start - b.start; });
           var assignments = new Map();
@@ -667,7 +609,6 @@
         kit.onKey(function (k) { host.setAttribute('data-hl', k || ''); });
       },
 
-      /* ---------- the signature: block and its shadow ---------- */
       land: function (host, kit) {
         tile(host, kit);
         host.classList.add('hb-ld');
@@ -678,7 +619,6 @@
         nextId = 2;
         var pending = 0;
 
-        // left: Habita
         var pill = kit.el('button', { type: 'button', class: 'hb-pill' });
         var lane = kit.el('div', { class: 'hb-ld__lane', style: { height: (B - A) * PX + 'px' } });
         for (var h = A; h <= B; h++) lane.appendChild(kit.el('div', { class: 'hb-pk__hr', style: { top: (h - A) * PX + 'px' } }, kit.el('span', { text: pad(h) + ':00' })));
@@ -701,7 +641,6 @@
           kit.el('p', { class: 'hb-ld__h', text: 'Habita · Day' }), pill, lane,
           kit.el('div', { class: 'k-row' }, bMove, bUns, bTick, bRen));
 
-        // right: the provider
         var table = kit.el('dl', { class: 'hb-row' });
         var log = kit.el('ol', { class: 'hb-log hb-ld__log' });
         var bDel = kit.button('Delete it in Google Calendar', function () {
@@ -744,7 +683,6 @@
         }
         function later(fn) { pending++; paint(); setTimeout(function () { pending--; fn(); paint(); }, kit.reduced ? 0 : 520); }
 
-        // calendar.js:137-164
         function sync() {
           if (!settings.syncEnabled) return say('saveTaskEvent → null: sync is off (calendar.js:138)');
           if (!settings.granted) return say('saveTaskEvent → null: no permission (calendar.js:138)');
@@ -777,7 +715,6 @@
           say('scheduleTask: saved locally at ' + hhmm(task.start));
           sync(); paint();
         }
-        // tasks.js:175-184 + calendar.js:166-175
         function unschedule() {
           if (task.eventId) {
             if (!settings.granted) say('removeTaskEvent → returns early: no permission. The event is orphaned.', 'is-warn');
@@ -834,7 +771,6 @@
           if (live) setTask({ quadrant: 1, start: task.start, duration: task.duration, eventId: task.eventId, synced: st });
         }
 
-        // drag and keys on the block
         var os = 0, sy = 0, moved = false;
         kit.drag(blk, { axis: 'y',
           start: function (p, ev) { os = task.start; sy = ev.clientY; moved = false; },

@@ -1,81 +1,3 @@
-/* The article engine — renders a case study written as chapters of blocks,
-   and hands each article's own widgets a small kit.
-
-   Every case study is a file of its own, js/articles/<id>.js, loaded by
-   js/project-detail.js only for the page that shows it, so the home page never
-   pays for seven long reads. A file calls
-
-     Article.register('<id>', {
-       form:     'forensic',            // data-form on the article: per-form CSS
-       dek:      'Result first…',       // the standfirst under the title; it
-                                        // replaces the project's tagline there
-       demo:     { src: 'public/assets/demos/<id>.mp4',
-                   poster: 'public/assets/demos/<id>.webp',
-                   alt: 'What the recording shows', caption? },
-                                        // optional: a muted looping recording
-                                        // between the header and At a glance
-       hero:     { diagram, alt, caption?, scroll? },
-                                        // optional, used only without a demo:
-                                        // a diagram block in the demo's place
-       rail:     'ledger',             // optional: a widget pinned in the margin
-       scramble: '01{}[]',              // optional: titles decode from these glyphs
-       chapters: [{ id, title, art?, blocks: [...] }, ...],
-                                        // title is the heading, printed as is
-       closing:  { title?, blocks },    // "What I'd do differently"
-       sources:  [[label, detail], ...],// a "Sources" list at the end: the
-                                        // first five, one line each
-       widgets:  { name: function (host, kit) { ...; return { set: fn } } }
-     });
-
-   and css/articles/<id>.css carries anything only that article draws.
-
-   The page opens on the header (js/project-detail.js), then the demo, then
-   At a glance, then the chapters. Removed on 2026-11-04 and no longer read:
-   the opener (`opener`), margin notes (`notes` on a paragraph), footnotes
-   (`^[…]` is stripped from any text, so leftovers never show), the table of
-   contents (`toc`), the reading-progress bar, and chapter labels (`label`).
-
-   BLOCKS — one key names the kind:
-     { p: 'text' }                           paragraph
-     { h: 'Subhead' }
-     { quote: 'pull quote', cite? }
-     { callout: 'text', label: 'Verdict' }   boxed aside; text may hold \n\n
-     { list: ['…'], ordered? }
-     { figure: 'public/assets/…', alt, caption, size? }
-     { diagram: 'public/assets/diagrams/<set>/<name>.svg', alt, caption,
-       size?, scroll? }                      an SVG from tools/render-mermaid.py,
-                                             fetched and placed inline (no
-                                             innerHTML; scripts, foreignObject,
-                                             on* and outside hrefs dropped), so
-                                             its var(--token) colours follow the
-                                             theme and the day's palette. alt
-                                             names it if the fetch fails (an
-                                             <img> then). scroll: below 600px
-                                             it keeps a readable width inside a
-                                             labelled, focusable region that
-                                             scrolls sideways
-     { code: '…', lang, caption }
-     { tex: '…', caption }                   typeset by js/tex.js
-     { table: { head, rows }, caption }
-     { widget: 'name', caption, size?, data? }
-     { scrolly: 'name', steps: [{ p, state }], caption, data? }
-     { flows: [{ label, src, poster, alt, title, text }], caption, size? }
-                                             numbered screen recordings
-                                             ("01 · label"), each with a
-                                             one-line claim (title) and how
-                                             (text); they play like the demo
-
-   size is 'column' (the default), 'wide' or 'full'.
-
-   INLINE MARKUP in any text, applied after esc() so the source stays inert:
-     `code`   **strong**   *em*   [label](url)
-     [[phrase|key]]  a linked term: hovering or focusing it tells the widgets
-                     in the same chapter (kit.onKey), so prose can point at a
-                     figure
-     {{key}} or {{key|fallback}}  a live value a widget writes (kit.live)
-
-   Everything interpolated is escaped. The only markup produced is the fixed
-   set of tags above, with attribute values restricted to [a-z0-9_-]. */
 (function () {
   'use strict';
 
@@ -83,9 +5,7 @@
   var REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)');
   var KEY_RE = /^[a-z0-9_-]+$/;
 
-  /* ---------- inline markup ---------- */
   function inline(text) {
-    // Footnotes are gone: strip ^[…] before anything else sees it.
     var src = text == null ? '' : String(text).replace(/ ?\^\[[^\]]*\]/g, '');
     var parts = esc(src).split(/`([^`]+)`/);
     return parts.map(function (seg, i) {
@@ -99,7 +19,7 @@
           return '<output class="a-live" data-out="' + key + '">' + (fb || '') + '</output>';
         })
         .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (m, label, url) {
-          var href = safeUrl(url.replace(/&amp;/g, '&')); // safeUrl escapes
+          var href = safeUrl(url.replace(/&amp;/g, '&'));
           var ext = /^https?:/.test(href);
           return '<a href="' + href + '"' +
             (ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + label + '</a>';
@@ -107,14 +27,12 @@
     }).join('');
   }
 
-  /* Paragraphs split on blank lines, the way they are written. */
   function paras(text) {
     return String(text || '').split(/\n\s*\n/).map(function (t) {
       return '<p>' + inline(t.trim()) + '</p>';
     }).join('');
   }
 
-  /* ---------- blocks ---------- */
   function sizeClass(b) {
     return ' a-size--' + (b.size === 'wide' || b.size === 'full' ? b.size : 'column');
   }
@@ -148,8 +66,12 @@
         cap(b.caption) + '</figure>';
     }
     if (b.diagram) {
-      return '<figure class="a-fig a-diagram' + sizeClass(b) + (b.scroll ? ' a-diagram--scroll' : '') +
+      return '<figure class="a-fig a-diagram' + (b.sketch ? ' a-sketch' : '') + sizeClass(b) + (b.scroll ? ' a-diagram--scroll' : '') +
         '" data-diagram="' + i + '"><div class="a-diagram__stage"></div>' + cap(b.caption) + '</figure>';
+    }
+    if (b.more) {
+      return '<details class="a-more"><summary>' + inline(b.more) + '</summary>' +
+        (b.blocks || []).map(function (x) { return block(x, ctx); }).join('') + '</details>';
     }
     if (b.code != null) {
       return '<figure class="a-fig a-code' + sizeClass(b) + '">' +
@@ -158,8 +80,6 @@
         '<pre><code>' + esc(b.code) + '</code></pre>' + cap(b.caption) + '</figure>';
     }
     if (b.tex != null) {
-      // renderTex escapes every interpolated substring itself (js/tex.js);
-      // it is the one value here that reaches innerHTML as markup.
       var body = typeof window.renderTex === 'function' ? window.renderTex(b.tex) : esc(b.tex);
       return '<figure class="a-fig a-tex' + sizeClass(b) + '">' +
         '<div class="formula" role="math" aria-label="' + esc(b.label || b.caption || 'Formula') + '">' +
@@ -207,8 +127,6 @@
     ctx.ch = KEY_RE.test(c.id || '') ? c.id : 'ch' + ctx.n;
     ctx.n++;
     var body = (c.blocks || []).map(function (b) { return block(b, ctx); }).join('');
-    // `art(c)` returns SVG markup for a 160×120 box, drawn after render in
-    // the day's colours (see drawArt).
     var art = '';
     if (typeof c.art === 'function') {
       art = '<div class="a-ch__art" aria-hidden="true" data-art="' + (ctx.arts.push(c.art) - 1) + '"></div>';
@@ -216,7 +134,10 @@
     return '<section class="a-ch' + (closing ? ' a-ch--closing' : '') + '" id="ch-' + ctx.ch +
         '" data-ch="' + ctx.ch + '">' +
       '<header class="a-ch__head">' +
-        '<h2 class="a-ch__title">' + inline(c.title || '') + '</h2>' +
+        (c.line
+          ? '<h2 class="a-ch__h"><span class="a-ch__label">' + inline(c.title || '') + '<span class="visually-hidden">: </span></span>' +
+            '<span class="a-ch__title">' + inline(c.line) + '</span></h2>'
+          : '<h2 class="a-ch__title">' + inline(c.title || '') + '</h2>') +
       art + '</header>' + body + '</section>';
   }
 
@@ -241,9 +162,6 @@
     ctx.themeListeners.push(draw);
   }
 
-  /* ---------- the kit ----------
-     One per widget instance. Small on purpose: what differs between the
-     articles is what they draw, not the plumbing under it. */
   var TOKENS = ['bg', 'bg-raised', 'bg-sunken', 'surface', 'ink', 'ink-body', 'ink-soft',
     'ink-muted', 'line', 'line-strong', 'accent', 'accent-ink', 'accent-deep', 'accent-mid',
     'accent-pale', 'accent-tint', 'accent-tint-strong', 'on-accent-deep'];
@@ -254,8 +172,6 @@
     var cs = getComputedStyle(document.documentElement), out = {};
     TOKENS.forEach(function (t) { out[camel(t)] = cs.getPropertyValue('--' + t).trim(); });
     var pal = window.portfolioPalette;
-    // Three series colours from the day's Wada trio, each stepped to 3:1
-    // against the ground, then their paler shades for a fourth to sixth.
     out.series = [0, 1, 2, 0, 1, 2].map(function (k, n) {
       return pal ? pal.shade(k, 3, n < 3 ? 0 : 0.55) : out.accent;
     });
@@ -318,8 +234,6 @@
       clamp: function (v, a, b) { return Math.max(a, Math.min(b, v)); },
       lerp: function (a, b, t) { return a + (b - a) * t; },
 
-      /* A seeded generator (mulberry32), so a "random" figure is the same
-         figure on every visit and in every screenshot. */
       rng: function (seed) {
         var s = seed >>> 0;
         return function () {
@@ -331,8 +245,6 @@
         };
       },
 
-      /* ---- controls. Real inputs, so keyboard and screen readers work
-         without each widget re-solving it. ---- */
       slider: function (o) {
         var id = kit.id('s');
         var input = el('input', { type: 'range', id: id, min: o.min, max: o.max,
@@ -356,8 +268,6 @@
         };
       },
 
-      /* A segmented choice. Buttons with aria-pressed inside a labelled
-         group: one is always on. */
       choice: function (o) {
         var value = o.value;
         var group = el('div', { class: 'k-choice', role: 'group', 'aria-label': o.label });
@@ -383,7 +293,6 @@
           text: label, on: { click: onClick } });
       },
 
-      /* A label and a number that changes. */
       readout: function (label, value, cls) {
         var v = el('span', { class: 'k-readout__v', text: value == null ? '' : value });
         return {
@@ -393,11 +302,6 @@
         };
       },
 
-      /* ---- drawing surfaces ---- */
-
-      /* A canvas that tracks its box and the device pixel ratio. `draw` is
-         called with (ctx, w, h) on every resize and every theme change; call
-         c.draw() whenever the widget's state changes. */
       canvas: function (parent, o) {
         o = o || {};
         var cv = el('canvas', { class: 'k-canvas', 'aria-hidden': 'true' });
@@ -419,9 +323,6 @@
         return c;
       },
 
-      /* Pointer drag with capture. Returns positions relative to `el`'s box.
-         Only the element passed in stops page scroll (touch-action), so a
-         thumb landing elsewhere on the figure still scrolls the article. */
       drag: function (target, h) {
         target.style.touchAction = h.axis === 'x' ? 'pan-y' : h.axis === 'y' ? 'pan-x' : 'none';
         target.addEventListener('pointerdown', function (e) {
@@ -443,7 +344,6 @@
         });
       },
 
-      /* FLIP: measure, mutate, then animate each child from where it was. */
       flip: function (container, mutate) {
         var kids = Array.prototype.slice.call(container.children);
         var before = kids.map(function (k) { return k.getBoundingClientRect(); });
@@ -458,31 +358,21 @@
         });
       },
 
-      /* ---- the page around the widget ---- */
-
-      /* Write a value into every {{key}} in the article's prose. */
       live: function (key, text) {
         var outs = ctx.root.querySelectorAll('[data-out="' + key + '"]');
         for (var i = 0; i < outs.length; i++) outs[i].textContent = text;
       },
 
-      /* Polite, throttled: a slider dragged end to end says one thing, not
-         forty. */
       announce: function (text) {
         clearTimeout(ctx.sayT);
         ctx.sayT = setTimeout(function () { ctx.say.textContent = text; }, 450);
       },
 
-      /* Re-run fn whenever the palette is re-measured: a theme flip, a new
-         time of day. Not called on registration — draw once yourself. */
       onTheme: function (fn) { ctx.themeListeners.push(fn); },
 
-      /* Called with true/false as the widget enters and leaves the screen. */
       onVisible: function (fn) { visibleFns.push(fn); if (isVisible) fn(true); },
       get visible() { return isVisible; },
 
-      /* A rAF loop that only runs while the widget is on screen and motion
-         is allowed. fn(dt seconds, t seconds). */
       loop: function (fn) {
         var raf = 0, last = 0, t0 = 0, want = false;
         function tick(now) {
@@ -499,10 +389,8 @@
                  get running() { return !!raf; } };
       },
 
-      /* Prose → figure: [[phrase|key]] in the same chapter. */
       onKey: function (fn) { keyFns.push(fn); },
 
-      /* For a rail: which chapter is being read. */
       onChapter: function (fn) { ctx.chapterFns.push(fn); if (ctx.current) fn(ctx.current); }
     };
 
@@ -525,8 +413,6 @@
     return kit;
   }
 
-  /* ---------- mounting ---------- */
-
   function mountWidgets(root, spec, ctx) {
     var widgets = spec.widgets || {};
     var nodes = root.querySelectorAll('[data-widget]');
@@ -539,7 +425,6 @@
       var kit = makeKit(stage, ctx, b.data, node.closest('.a-ch'));
       var api;
       try { api = fn(stage, kit) || {}; } catch (err) {
-        // One broken widget must not take the article down with it.
         stage.textContent = '';
         if (window.console) console.error('widget ' + node.getAttribute('data-widget'), err);
         continue;
@@ -548,9 +433,6 @@
     }
   }
 
-  /* Each step's state reaches the sticky figure when the step crosses the
-     middle of the screen. Under reduced motion it still switches state — the
-     widget is told, and decides not to tween. */
   function wireScrolly(section, b, api) {
     if (typeof api.set !== 'function') return;
     var steps = section.querySelectorAll('.a-step');
@@ -570,9 +452,6 @@
     }, { rootMargin: '-45% 0px -50% 0px' });
     for (var i = 0; i < steps.length; i++) io.observe(steps[i]);
 
-    /* Optional and continuous: `progress(t, i)` hears how far through the
-       active step the middle of the screen is, 0..1, for a figure that
-       scrubs rather than snaps. Only while the section is on screen. */
     if (typeof api.progress !== 'function') return;
     var ticking = false, onScreen = false;
     new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; }).observe(section);
@@ -588,8 +467,6 @@
     }, { passive: true });
   }
 
-  /* Prose → figure. One delegated pair of listeners per article; the event
-     is re-dispatched on the chapter so only its own widgets hear it. */
   function wireXrefs(root) {
     function fire(t, on) {
       var x = t.closest && t.closest('.xref');
@@ -607,8 +484,27 @@
     root.addEventListener('focusout', function (e) { fire(e.target, false); });
   }
 
-  /* Which chapter is being read, for the rail (kit.onChapter) and for
-     showing the pinned rail only while the article is on screen. */
+  function toc(spec, ctx) {
+    var host = document.querySelector('[data-toc]');
+    if (!host) return;
+    var items = [['detail-root', 'Overview']];
+    (spec.chapters || []).forEach(function (c) { items.push(['ch-' + c.id, c.title]); });
+    if (spec.closing) items.push(['ch-differently', spec.closing.title || 'What I’d do differently']);
+    host.innerHTML = '<ol>' + items.map(function (x) {
+      return '<li><a href="#' + esc(x[0]) + '">' + inline(x[1]) + '</a></li>';
+    }).join('') + '</ol>';
+    host.hidden = false;
+    var links = host.querySelectorAll('a');
+    function mark(ch) {
+      Array.prototype.forEach.call(links, function (a) {
+        if (a.getAttribute('href') === (ch ? '#ch-' + ch : '#detail-root')) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    }
+    mark(null);
+    ctx.onRead = mark;
+  }
+
   function track(root, ctx) {
     var chs = root.querySelectorAll('.a-ch');
     if (!chs.length) return;
@@ -622,9 +518,9 @@
         if (r.top <= mid && r.bottom > mid) cur = chs[i].getAttribute('data-ch');
       }
       var art = root.getBoundingClientRect();
-      // The pinned rail shows only while the article is what is being read.
       root.classList.toggle('rail-on', art.top < window.innerHeight * 0.45 &&
                                         art.bottom > window.innerHeight * 0.6);
+      if (ctx.onRead && (cur || art.top > mid) && cur !== ctx.read) { ctx.read = cur; ctx.onRead(cur); }
       if (cur && cur !== ctx.current) {
         ctx.current = cur;
         ctx.chapterFns.forEach(function (f) { try { f(cur); } catch (e) {} });
@@ -637,8 +533,6 @@
     update();
   }
 
-  /* ---------- render ---------- */
-
   function render(root, project, spec) {
     var ctx = {
       root: root, blocks: [], n: 0, ch: '', arts: [],
@@ -648,7 +542,7 @@
 
     var html = (spec.chapters || []).map(function (c) { return chapter(c, ctx); }).join('');
     if (spec.closing) {
-      html += chapter({ id: 'differently', title: spec.closing.title || 'What I’d do differently',
+      html += chapter({ id: 'differently', title: spec.closing.title || 'What I’d do differently', line: spec.closing.line,
         blocks: spec.closing.blocks }, ctx, true);
     }
     var src = (spec.sources || []).slice(0, 5).map(function (s) {
@@ -667,8 +561,6 @@
       html;
     root.appendChild(ctx.say);
 
-    // The hero diagram takes the demo's slot (js/project-detail.js) when the
-    // article has no recording.
     var slot = spec.hero && spec.hero.diagram && !spec.demo && document.querySelector('[data-demo]');
     if (slot) {
       slot.innerHTML = block(spec.hero, ctx);
@@ -677,8 +569,6 @@
     }
     mountDiagrams(root, ctx);
 
-    // Wired before any widget exists: portfolioPalette.on fires once on
-    // subscription, and that first call must find nobody listening.
     if (window.portfolioPalette) {
       window.portfolioPalette.on(function () {
         ctx.themeListeners.forEach(function (f) { try { f(); } catch (e) {} });
@@ -693,65 +583,11 @@
         loopWhenSeen(s.querySelector('video'), s.querySelector('.a-demo__btn'));
       });
     }
+    toc(spec, ctx);
     track(root, ctx);
-    if (spec.scramble) {
-      var titles = Array.prototype.slice.call(root.querySelectorAll('.a-ch__title'));
-      var h1 = document.querySelector('.detail__title');
-      scramble(h1 ? [h1].concat(titles) : titles, String(spec.scramble));
-    }
     return ctx;
   }
 
-  /* Chapter titles that decode into place as they arrive, the way altermag's
-     headings do: each letter is a random glyph from the article's own
-     alphabet (`scramble: '01{}[]…'`) until its turn comes. Text nodes only,
-     so inline code survives; the height is held so the column does not jump
-     while the glyphs change width. Skipped entirely under reduced motion. */
-  function scramble(titles, chars) {
-    if (REDUCE.matches || !('IntersectionObserver' in window) || !chars) return;
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        io.unobserve(e.target);
-        run(e.target);
-      });
-    }, { rootMargin: '0px 0px -12% 0px' });
-    for (var i = 0; i < titles.length; i++) io.observe(titles[i]);
-
-    function run(t) {
-      var nodes = [];
-      var walk = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
-      while (walk.nextNode()) nodes.push({ n: walk.currentNode, s: walk.currentNode.nodeValue });
-      var total = nodes.reduce(function (a, x) { return a + x.s.length; }, 0) || 1;
-      t.setAttribute('aria-label', t.textContent);
-      t.style.height = t.offsetHeight + 'px';
-      t.style.overflow = 'hidden';
-      var start = performance.now(), dur = 700 + Math.min(900, total * 18);
-      function frame(now) {
-        var p = Math.min(1, (now - start) / dur), seen = 0;
-        nodes.forEach(function (x) {
-          var out = '';
-          for (var k = 0; k < x.s.length; k++, seen++) {
-            var c = x.s.charAt(k);
-            out += (c === ' ' || seen / total < p * 1.15 - 0.15) ? c
-              : chars.charAt(Math.floor(Math.random() * chars.length));
-          }
-          x.n.nodeValue = out;
-        });
-        if (p < 1) { requestAnimationFrame(frame); return; }
-        nodes.forEach(function (x) { x.n.nodeValue = x.s; });
-        t.removeAttribute('aria-label');
-        t.style.height = '';
-        t.style.overflow = '';
-      }
-      requestAnimationFrame(frame);
-    }
-  }
-
-  /* ---------- diagrams ----------
-     A committed SVG (tools/render-mermaid.py) parsed with DOMParser and
-     imported node by node, never through innerHTML. Only same-site SVG paths
-     are fetched. Inline, its var(--token) colours follow the page. */
   var DIAGRAM_RE = /^public\/assets\/diagrams\/[a-z0-9_\/-]+\.svg$/;
 
   function cleanSvg(n) {
@@ -787,12 +623,25 @@
         cleanSvg(svg);
         stage.appendChild(document.importNode(svg, true));
         if (b.scroll) scrollRegion(stage, b.alt);
+        if (b.sketch && !REDUCE.matches) playSketch(stage);
       }).catch(fallback);
     });
   }
 
-  /* A sideways-scrolling stage is a labelled, focusable region only while it
-     actually overflows (below 600px, css/articles/<id>.css). */
+  function playSketch(stage) {
+    var held = false, seen = false;
+    var btn = el('button', { type: 'button', class: 'a-demo__btn' });
+    function sync() {
+      stage.style.setProperty('--play', seen && !held ? 'running' : 'paused');
+      btn.textContent = held ? 'Play' : 'Pause';
+    }
+    btn.addEventListener('click', function () { held = !held; sync(); });
+    stage.appendChild(btn);
+    sync();
+    if (!('IntersectionObserver' in window)) { seen = true; sync(); return; }
+    new IntersectionObserver(function (es) { seen = es[0].isIntersecting; sync(); }, { threshold: 0.3 }).observe(stage);
+  }
+
   function scrollRegion(stage, label) {
     function sync() {
       var over = stage.scrollWidth > stage.clientWidth + 1;
@@ -810,10 +659,6 @@
     if (window.ResizeObserver) new ResizeObserver(sync).observe(stage);
   }
 
-  /* The demo: a muted, looping recording that plays only while on screen,
-     with a Pause button. Under reduced motion it waits on its poster with
-     the native controls. A recording that fails to load removes itself.
-     The flows block uses the same video and loop. */
   function video(d) {
     var still = REDUCE.matches;
     return '<video src="' + safeUrl(d.src) + '"' + (d.poster ? ' poster="' + safeUrl(d.poster) + '"' : '') +

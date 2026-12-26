@@ -1,22 +1,3 @@
-/* Quantamental Screener: one old screenshot traced back through the code,
-   an evidence ledger in the rail.
-
-   DATA PROVENANCE
-   - ACN: approximate daily closes traced from
-     public/assets/projects/quant-deepdive.webp (OLD code's deep-dive tab) by
-     tools/quant-trace-acn.py, run once 2026-10-17; first day 2025-08-06,
-     one value per calendar day. Read off a chart: about ±$1.
-   - DARTS / WEEKS: the OCTOBER run. Trimmed from a re-run, on 2026-10-16, of
-     the repo's then HEAD (2e92f12) BacktestEngine with defaults over
-     2025-10-11 → 2026-10-11, universe = today's 50 largest (survivorship).
-     DARTS = the 2000 random portfolios' compounded log returns ×1e4; the
-     picks' is 5226. WEEKS = [rebalance date, picks, picks' period return
-     ×1e4, median dart ×1e4, share of darts ≥ picks ×1e4].
-   - Results prose: the NOVEMBER run, `USE_MOCK_SENTIMENT=true python app.py`
-     at 6929fef on 2026-11-14, defaults, 2025-11-14 → 2026-11-13 (the
-     backtest is price-only, so mock sentiment does not touch it).
-   - ROWS: the ten rows of quantamental-screener/docs/screenshot-light.png as
-     of 2e92f12 (replaced in 60923d9 by an Overview screenshot). */
 (function () {
   'use strict';
 
@@ -84,9 +65,6 @@
   ];
   var FACT = [['mom', 'Momentum', 'M'], ['sent', 'Sentiment', 'S'], ['vol', 'Volume', 'V'], ['vty', 'Volatility', 'σ']];
 
-  /* The five headlines on the old deep-dive tab, tokenised. v = VADER
-     lexicon valence (after negation), miss = a word a reader would call
-     negative that VADER's lexicon lacks. tb = TextBlob polarity. */
   var HEADS = [
     { w: [['Accenture'], ['(ACN)'], ['Faces'], ['Growth', 1.6, 'growth'], ['Concerns', 0, 'missing', 1]], tb: 0 },
     { w: [['Here’s'], ['Why'], ['Accenture'], ['(ACN)'], ['is'], ['Struggling', -1.8, 'struggling']], tb: 0 },
@@ -103,131 +81,144 @@
 
   Article.register('quantamental-screener', {
     form: 'forensic',
-    scramble: '0123456789.+−%σΣ$',
-    rail: 'ledger',
-    dek: 'My stock screener’s picks returned +49.4% over a year against SPY’s +13.2%, after I rewrote it to stop it seeing the future. Most of that gain is the universe: an equal-weight basket of the same 50 stocks made +32.9%, random portfolios match the picks about one time in fourteen (p = 0.073), and over the last 16 weeks the picks lost 8.1%.',
+    dek: 'My screener’s picks returned **+49.4%** in a year against SPY’s +13.2%. Random picks from the same 50 stocks, already today’s winners, do as well one time in fourteen (p = 0.073), and over the held-out last 16 weeks mine lost 8.1%.',
 
     chapters: [
       { id: 'problem', title: 'The problem',
-        art: function (c) {
-          return '<rect x="30" y="20" width="100" height="80" rx="6" fill="none" stroke="' + c.l + '" stroke-width="1.5"/>' +
-            '<circle cx="46" cy="36" r="5" fill="none" stroke="' + c.a + '" stroke-width="1.5"/>' +
-            '<text x="80" y="76" text-anchor="middle" font-family="serif" font-size="34" fill="' + c.i + '">A</text>';
-        },
+        line: 'My top pick had fallen about 40% from its high.',
         blocks: [
-          { p: 'Quantamental Screener is a Python app I built that ranks large US stocks on four signals at once: momentum, trading volume, volatility and the tone of recent news. Each stock gets a z-score per signal, the four are weighted and summed, and the list is sorted.' },
-          { p: 'For months this site showed a screenshot of it. The top pick was ACN, Accenture, with a composite of 0.983.' },
-          { figure: 'public/assets/projects/quant-dashboard.webp', size: 'wide',
-            alt: 'Old dashboard, Top Stocks tab: 50 stocks analysed, average composite 0.667, top pick ACN at composite 0.983 with momentum 2.440, sentiment 0.883, volume −0.749, volatility −1.078.',
-            caption: 'The old code, before 12 October 2026. ACN first at 0.983.' },
-          { p: 'Momentum 2.440, more than two standard deviations above the rest. Sentiment 0.883, also well above average. My caption said the two signals agreed. Then I opened the deep-dive tab for the same run.' },
+          { p: 'For months this site showed a screenshot of my stock screener. Its top pick was Accenture (ACN), with a score of 0.983. My caption said the price trend and the news agreed.' },
+          { p: 'Then I opened the deep-dive tab for the same run. ACN had peaked near $288 in January, dropped to about $125 at the end of June and ended around $167. Two of its five headlines said “Growth Concerns” and “Struggling”.' },
           { figure: 'public/assets/projects/quant-deepdive.webp',
             alt: 'Old deep-dive tab for ACN: composite 0.983, momentum 2.440, sentiment 0.883, sentiment confidence 72%, a price chart falling from about $285 in January to about $125 in late June, and five headlines including “Here’s Why Accenture (ACN) is Struggling”.',
-            caption: 'Same old run: the price history and the five headlines its sentiment came from.' },
-          { p: 'ACN peaks near $288 in January, bottoms near $125 at the end of June and ends around $167, about 40% below the high. Two of its five headlines say “Growth Concerns” and “Struggling”.' },
-          { quote: 'How did a machine built to find strong, well-liked stocks crown this one?' }
+            caption: 'The top pick’s own page: its price, and the five headlines its sentiment came from.' },
+          { p: 'How did a machine built to find strong, well-liked stocks crown this one?' },
+          { more: 'The dashboard that crowned it', blocks: [
+            { figure: 'public/assets/projects/quant-dashboard.webp',
+              alt: 'Old dashboard, Top Stocks tab: 50 stocks analysed, average composite 0.667, top pick ACN at composite 0.983 with momentum 2.440, sentiment 0.883, volume −0.749, volatility −1.078.',
+              caption: 'The old code, before 12 October 2026. ACN first at 0.983.' },
+            { p: 'Momentum was 2.440, more than two standard deviations above the rest. Sentiment was 0.883, also well above average.' }
+          ] }
         ] },
 
       { id: 'built', title: 'What I built',
+        line: 'I followed that score through the code and rebuilt what was wrong.',
         blocks: [
-          { p: 'The screener takes the 50 largest US stocks, scores each on the four signals, and combines them like this:' },
-          { tex: 'c_i = 0.4\\,z^{m}_i + 0.3\\,z^{s}_i + 0.2\\,z^{v}_i + 0.1\\,z^{\\sigma}_i', caption: 'c is the composite; m, s, v, σ are momentum, sentiment, volume and volatility. The dashboard’s sliders renormalise any weights to sum to 1.' },
-          { p: 'Each z-score is computed within one day across the fifty names and clipped to ±3. A Streamlit dashboard shows the ranking, a deep dive per stock, and a backtest that rebalances into the top ten every week.' },
-          { p: 'Tracing ACN’s 0.983 back through the code, I found four faults. On 12 October 2026 I rewrote the parts that were wrong, in one commit: 40 files, 716 lines added and 1,185 removed. On 8 and 13 November I changed more: the trading, the liquidity screen, two factor windows, the sentiment, and two new checks on the result.' },
+          { p: 'The screener scores the 50 largest US stocks on momentum, trading volume, volatility and the tone of recent news. It weights the four, adds them up and sorts the list.' },
+          { p: 'Tracing ACN’s 0.983 back through that sum, I found four faults. I rewrote the parts that were wrong on 12 October 2026, then in November changed the trading rules and added two checks on the result.' },
           { table: { head: ['', 'Before', 'Now'], rows: [
             ['Universe', 'first 50 rows of a list sorted by company name', 'the 50 largest by market cap above $5B and $20M a day in dollar volume'],
             ['Momentum', '21-day return, missing = 0', '12-minus-1, missing = empty'],
-            ['Volume', 'volume over its 20-day mean', 'the same, signed by the day’s return, averaged over 10 days'],
-            ['Volatility', '20-day', '60-day'],
             ['Sentiment in backtest', 'today’s, on every past day', 'left out: price factors only'],
             ['Timing', 'same-day signal', 'yesterday’s signal'],
-            ['Trading', 'sell everything weekly, no costs', 'reset to equal weight, 10 bps'],
-            ['Significance', 'none', '2,000 random portfolios, p-value'],
-            ['Benchmarks', 'SPY', 'SPY, an equal-weight basket of all 50, a 30% holdout'],
-            ['Tests', '25', '76, all passing on 2026-11-14']
-          ] }, caption: 'The repo before (fc58d85) and now (6929fef).' },
-          { code: "scores_df = scoring_engine.compute(price_data, None)\n...\n# Trade on yesterday's signal.\nsignal = scores_df['composite_pit'].groupby(level='Ticker').shift(1).unstack('Ticker')", lang: 'python',
-            caption: 'pipeline/backtest_engine.py. Two names carry two fixes: `composite_pit` blends only the price factors, so no sentiment reaches the past, and `shift(1)` stops it trading on a score before it exists.' },
-          { p: 'Each test pins one guarantee: the lag, a shocked future, sentiment ignored, the reset to equal weight. 76 run on Python 3.10 and 3.11 on every push. The hosted app lives on Streamlit Community Cloud, and a GitHub Actions job opens it every six hours so it does not fall asleep.' }
+            ['Significance', 'none', '2,000 random portfolios, p-value']
+          ] }, caption: 'The repo before (fc58d85) and on 14 November 2026 (6929fef).' },
+          { more: 'How one score adds up', blocks: [
+            { tex: 'c_i = 0.4\\,z^{m}_i + 0.3\\,z^{s}_i + 0.2\\,z^{v}_i + 0.1\\,z^{\\sigma}_i', caption: 'c is the composite; m, s, v, σ are momentum, sentiment, volume and volatility. The dashboard’s sliders renormalise any weights to sum to 1.' },
+            { p: 'Each z-score is computed within one day across the fifty names and clipped to ±3.' },
+            { p: 'A Streamlit dashboard shows the ranking, a deep dive per stock, a backtest that rebalances into the top ten every week and, since December, a Risk page with Monte Carlo Value at Risk and Expected Shortfall.' }
+          ] },
+          { more: 'Everything else that changed', blocks: [
+            { p: 'The October rewrite was one commit: 40 files, 716 lines added and 1,185 removed. On 8 and 13 November I changed the trading, the liquidity screen, two factor windows and the sentiment, and added the two checks.' },
+            { table: { head: ['', 'Before', 'Now'], rows: [
+              ['Volume', 'volume over its 20-day mean', 'the same, signed by the day’s return, averaged over 10 days'],
+              ['Volatility', '20-day', '60-day'],
+              ['Trading', 'sell everything weekly, no costs', 'reset to equal weight, 10 bps'],
+              ['Benchmarks', 'SPY', 'SPY, an equal-weight basket of all 50, a 30% holdout'],
+              ['Tests', '25', '76, all passing on 2026-11-14']
+            ] }, caption: 'Same two commits as the table above.' }
+          ] },
+          { more: 'How the tests hold it in place', blocks: [
+            { code: "scores_df = scoring_engine.compute(price_data, None)\n...\n# Trade on yesterday's signal.\nsignal = scores_df['composite_pit'].groupby(level='Ticker').shift(1).unstack('Ticker')", lang: 'python',
+              caption: 'pipeline/backtest_engine.py. Two names carry two fixes: `composite_pit` blends only the price factors, so no sentiment reaches the past, and `shift(1)` stops it trading on a score before it exists.' },
+            { p: 'Each test pins one guarantee: the lag, a shocked future, sentiment ignored, the reset to equal weight. 104 run on Python 3.10 and 3.11 on every push.' },
+            { p: 'The hosted app lives on Streamlit Community Cloud, and a GitHub Actions job opens it every six hours so it does not fall asleep.' }
+          ] }
         ] },
 
       { id: 'hard', title: 'The hard part',
-        art: function (c) {
-          var s = '';
-          [0, 1, 2].forEach(function (i) {
-            var y = 30 + i * 30;
-            s += '<line x1="20" y1="' + y + '" x2="140" y2="' + y + '" stroke="' + c.l + '" stroke-width="6" stroke-linecap="round"/>' +
-              '<line x1="' + (50 + i * 30) + '" y1="' + (y - 12) + '" x2="' + (50 + i * 30) + '" y2="' + (y - 5) + '" stroke="' + c.a + '" stroke-width="2"/>';
-          });
-          return s;
-        },
+        line: 'Nothing had crashed. Each fault gave me a believable number.',
         blocks: [
-          { p: 'None of the four faults crashed anything. Each one produced a plausible number. That is what made them hard to find.' },
-          { h: 'The sentiment read a dictionary, not the news' },
-          { p: 'Sentiment comes from two off-the-shelf scorers, VADER and TextBlob. VADER looks each word up in a dictionary of about 7,500 entries, adds up the ones it knows, flips a word after “not”, and squashes the total into −1 to +1 with `x / √(x² + 15)`. TextBlob averages its own word scores. My code then blended them 0.6 / 0.4. Now it blends them 0.7 / 0.3, shrunk toward neutral when there are few headlines.' },
-          { widget: 'strips', size: 'wide',
-            caption: 'ACN’s five real headlines, scored as the October code did: VADER 3.3.2 and TextBlob 0.20, blended 0.6 / 0.4. Underlined words are in VADER’s lexicon, with their valence; struck words are not. Select a headline to place it on VADER’s curve. The slider is hypothetical.' },
-          { p: 'In “Faces Growth Concerns”, VADER knows [[growth|growth]] (+1.6) and has never heard of [[concerns|missing]]. In “Priced Like A Decline” it counts [[like|like]] as a feeling, +1.5. TextBlob scores three of the five at exactly 0.' },
-          { p: 'Blended, that is +0.0807 with 72% confidence, which matches the dashboard. So it is not a bug. It is what the method does, and the z-score stretched it to 0.883. The rewrite kept these scorers. In November I gave VADER a finance word list of 94 entries, so “decline” now counts −1.2. It still lacks “concerns” and “cheaper”, and still reads “like” as +1.5. Today’s code scores the same five headlines +0.042: smaller, still positive. A finance-trained model like FinBERT stays optional because of the hosting memory limit.' },
-          { h: 'A month is not a trend' },
-          { p: 'The old momentum was the return over the last 21 trading days, about a month. ACN’s last month was [[the bounce|old]] off the June low. The year behind it was [[the fall|new]].' },
+          { p: '**It took a bounce for a trend.** The old momentum was the last 21 trading days. That caught [[ACN’s bounce|old]] off its June low and missed [[the year-long fall|new]] behind it.' },
+          { p: 'The rewrite measures from twelve months ago to one month ago. On the price below the old reading says {{roc21|+21%}} and the new one {{mom121|−44%}}.' },
           { widget: 'brackets', size: 'wide',
-            caption: 'ACN’s price traced from the old screenshot, approximate. The strip underneath is the old 21-day reading on every day.' },
-          { p: 'The rewrite uses 12-minus-1 momentum: the return from twelve months ago to one month ago. Skipping the latest month is the textbook choice, because one-month returns tend to reverse. On this trace the old reading says {{roc21|+21%}} and the new one {{mom121|−44%}}.' },
-          { p: 'Press “Crash the last two weeks”. The old reading lurches; the new one does not move. A test does the same thing to the code. Over the year the old reading changed sign {{flips|several}} times. That is weather, not a trend.' },
-          { h: 'A sum is not an agreement' },
-          { p: 'My old overview said a stock “only rises to the top when the technicals and the narrative agree”. The arithmetic never did that. A weighted sum lets one strong signal pay for weak ones.' },
-          { figure: 'public/assets/projects/quant-current.webp', size: 'wide',
-            alt: 'Current dashboard, light theme: window 2025-10-11 to 2026-10-11, default weights, average composite 0.406, top pick DELL at 0.920; the ten rows run DELL, MU, MRVL, BRK-B, MRK, WMT, WFC, CAT, JNJ, UNH.',
-            caption: 'The code as of 2e92f12, in October, from the repo’s screenshot at the time.' },
-          { p: '[[DELL|dell]] is first with sentiment 0.000. [[BRK-B|brkb]] is fourth with negative momentum, carried by sentiment. And [[six of the ten|zero]] show sentiment 0.000, because the app then fetched news only for the 20 largest names. Everyone else got the average. Now it fetches news for all 50, and a name with no headlines shows a blank.' },
-          { widget: 'sum', size: 'wide',
-            caption: 'The ten real rows, as of 2e92f12. Each bar stacks the four contributions, weight × z, either side of zero; the tick is the score. “Must agree” is a hypothetical rule the code does not use.' },
-          { p: 'Move the weights, then switch to “must agree”, which scores each stock by its weakest signal. {{agreetop|MRK}} leads and DELL drops to eighth. A weighted sum is a normal choice; the claim was the problem, and the claim is gone.' },
-          { h: 'The backtest ran on the wrong clock' },
-          { p: 'The old backtest said 19.70% against the benchmark’s 21.99%. I published it as an honest loss. It was not honest, because it used information it could not have had.' },
-          { scrolly: 'clock',
-            caption: 'A diagram, not data: each row is one stock’s score through time, each cell one trading day.',
-            steps: [
-              { p: 'Each cell is a score computed from prices up to that day’s close. The line is today.', state: { s: 0 } },
-              { p: 'Scores need history first: 20 days for volume and volatility, 252 for momentum. The old code filled missing momentum with 0, which ranks a stock with no history as average.', state: { s: 1 } },
-              { p: 'The old backtest traded at the same close the score came from. Now picks made with Monday’s close trade at Tuesday’s.', state: { s: 2 } },
-              { p: 'Worse, there is no history of headlines. The old backtest painted the sentiment fetched on the day I ran it onto every past day.', state: { s: 3 } },
-              { p: 'Now the backtest ranks on the price factors only. Sentiment reaches only the live ranking.', state: { s: 4 } },
-              { p: 'Two tests hold the line: multiply every future price by 3, and past scores and the past equity curve must not change.', state: { s: 5 } }
-            ] }
+            caption: 'ACN’s price traced from the old screenshot, approximate. Press “Crash the last two weeks”: the old reading lurches, the new one does not move. The strip underneath is the old reading on every day.' },
+          { more: 'Why skip the latest month', blocks: [
+            { p: 'Skipping it is the textbook choice, because one-month returns tend to reverse. A test crashes the last two weeks in the code the same way the button does here.' },
+            { p: 'Over the year the old reading changed sign {{flips|several}} times. That is weather, not a trend.' }
+          ] },
+          { p: '**It read a dictionary, not the news.** The word scorer VADER counted “Like” in “Priced Like A Decline” as a good feeling, and had never heard of “Concerns”. So five mostly gloomy headlines came out positive.' },
+          { more: 'Score the five headlines yourself', blocks: [
+            { p: 'Sentiment comes from two off-the-shelf scorers. VADER looks each word up in a dictionary of about 7,500 entries, adds up the ones it knows, flips a word after “not”, and squashes the total into −1 to +1 with `x / √(x² + 15)`. TextBlob averages its own word scores.' },
+            { widget: 'strips',
+              caption: 'ACN’s five real headlines, scored as the October code did: VADER 3.3.2 and TextBlob 0.20, blended 0.6 / 0.4. Underlined words are in VADER’s lexicon, with their valence; struck words are not. Select a headline to place it on VADER’s curve. The slider is hypothetical.' },
+            { p: 'In “Faces Growth Concerns”, VADER knows [[growth|growth]] (+1.6) but not [[concerns|missing]]. In “Priced Like A Decline” it counts [[like|like]] as +1.5. TextBlob scores three of the five at exactly 0.' },
+            { p: 'Blended, that is +0.0807 with 72% confidence, which matches the dashboard. So it is not a bug. It is what the method does, and the z-score stretched it to 0.883.' },
+            { p: 'The rewrite kept these scorers. In November I gave VADER a finance word list of 94 entries, so “decline” now counts −1.2. It still lacks “concerns” and “cheaper”, and still reads “like” as +1.5. The blend is now 0.7 / 0.3, shrunk toward neutral when there are few headlines.' },
+            { p: 'Today’s code scores the same five headlines +0.042: smaller, still positive. A finance-trained model like FinBERT stays optional because of the hosting memory limit.' }
+          ] },
+          { p: '**It never asked the signals to agree.** I had written that a stock “only rises to the top when the technicals and the narrative agree”. A weighted sum lets one strong signal pay for weak ones. The sum stayed; the claim is gone.' },
+          { more: 'Make the signals agree', blocks: [
+            { widget: 'sum',
+              caption: 'Ten real rows from October, as of 2e92f12. Each bar stacks the four contributions, weight × z, either side of zero; the tick is the score. “Must agree” is a hypothetical rule the code does not use.' },
+            { p: '[[DELL|dell]] is first with sentiment 0.000. [[BRK-B|brkb]] is fourth with negative momentum, carried by sentiment. Switch to “must agree”, which scores each stock by its weakest signal, and {{agreetop|MRK}} leads while DELL drops to eighth.' },
+            { p: '[[Six of the ten|zero]] show sentiment 0.000, because the app then fetched news only for the 20 largest names and gave everyone else the average. Now it fetches news for all 50, and a name with no headlines shows a blank.' },
+            { figure: 'public/assets/projects/quant-current.webp',
+              alt: 'Current dashboard, light theme: window 2025-10-11 to 2026-10-11, default weights, average composite 0.406, top pick DELL at 0.920; the ten rows run DELL, MU, MRVL, BRK-B, MRK, WMT, WFC, CAT, JNJ, UNH.',
+              caption: 'Where the ten rows come from: the repo’s own screenshot in October (2e92f12).' }
+          ] },
+          { p: '**The backtest knew the future.** It said 19.70% against the benchmark’s 21.99%, and I published that as an honest loss. It was not honest: every past day was scored with the headlines from the day I ran it.' },
+          { more: 'What the backtest could not have known', blocks: [
+            { list: [
+              '**The closing price.** The old backtest traded at the same close the score came from. Now picks made with Monday’s close trade at Tuesday’s.',
+              '**The news.** There is no history of headlines, so the backtest now ranks on the price factors only. Sentiment reaches only the live ranking.',
+              '**A stock’s missing past.** Scores need history first: 20 days for volume and volatility, 252 for momentum. The old code filled missing momentum with 0, which ranks a stock with no history as average.'
+            ] },
+            { p: 'Two tests hold the line: multiply every future price by 3, and past scores and the past equity curve must not change.' }
+          ] }
         ] },
 
       { id: 'results', title: 'Results',
-        art: function (c) {
-          return '<circle cx="80" cy="60" r="44" fill="none" stroke="' + c.l + '" stroke-width="1.5"/>' +
-            '<circle cx="80" cy="60" r="28" fill="none" stroke="' + c.l + '" stroke-width="1.5"/>' +
-            '<circle cx="80" cy="60" r="10" fill="none" stroke="' + c.a + '" stroke-width="2"/>' +
-            '<line x1="96" y1="44" x2="140" y2="10" stroke="' + c.i + '" stroke-width="2"/>';
-        },
+        line: 'It beat the market, and it might still be luck.',
         blocks: [
-          { p: 'On 14 November 2026 I re-ran the current code (6929fef) with its defaults, over 14 November 2025 to 13 November 2026: 51 weekly rebalances into the top ten, reset to equal weight, 10 bps a trade, no sentiment. It returned +49.4%. SPY returned +13.2%. That looks like a result.' },
-          { p: 'It also fell 29.4% from its peak, and its volatility was 34.8% a year. It beat SPY on 54.8% of trading days. Costs came to $50,978 on $1M.' },
-          { p: 'So the code checks for luck two ways. The first is an equal-weight basket of all 50 stocks, rebalanced on the same dates. It made +32.9%. Against that, the picks are ahead by 16.6 points, not 36.' },
-          { p: 'The second is a dartboard. At each weekly rebalance, the engine draws 2,000 random portfolios of ten names from the same 50 stocks and holds them for the same week. Compounded over the year, each one is a dart. The board below is from the October run (2e92f12, 11 October 2025 to 11 October 2026), when the picks made +70.1% and SPY +18.7%.' },
-          { widget: 'dartboard', size: 'full',
-            caption: 'The October run. Each dart is one of the engine’s 2,000 random portfolios, compounded, gross of costs. The universe is today’s 50 largest stocks, so survivorship is built in. 134 darts did at least as well as the picks: p = 135 / 2,001 = 0.067. The November run gives p = 0.073.' },
-          { p: 'Throw them. [[SPY|spy]] sits far to the left. [[The median dart|median]] made +43.8%. [[The picks|picks]] made +68.6% on the same gross terms. The counter reads {{darts|0 of 0}}; with all 2,000 thrown it settles at 134, and p = 0.067.' },
-          { p: 'Most of the gain is the universe. Every dart came from today’s 50 largest companies, and a company is among today’s largest mostly because its stock went up. In October, picking at random from that list beat SPY by about 25 points. In November, the equal-weight basket beat it by 19.6.' },
-          { p: 'The picks against the darts is what is left. In November, luck matches it about one time in fourteen: p = 0.073, not significant at 5%. Select a week under the board to see what October’s picks held: in 19 of 50 weeks the screener held GOOG and GOOGL at once, which are one company.' },
-          { p: 'The code now also reports the last 30% of the window on its own, as a holdout. From 30 July to 13 November, 16 rebalances, the picks lost 8.1%. The basket gained 4.4% and SPY 1.7%. p = 0.978: almost every random portfolio did at least as well.' },
-          { quote: 'The most useful thing this screener does is tell me its own result might be luck.' }
+          { p: 'On 14 November 2026 I re-ran the code over the year before. The picks returned +49.4% and SPY returned +13.2%. That looks like a result.' },
+          { diagram: 'public/assets/diagrams/sketches/quantamental-screener.svg', sketch: true,
+            alt: 'A string marked the market is pinned across a wall. One coloured dart, the screener’s picks, is stuck high above it. Fourteen grey darts thrown at random also land, most of them above the string too, and one of them is exactly as high as the coloured dart.',
+            caption: 'Beating the market was easy: one random throw in fourteen did as well.' },
+          { p: 'But an equal-weight basket of all 50 stocks made +32.9%. A company is among today’s 50 largest mostly because its stock went up, so more than half of the lead was there before I picked anything.' },
+          { p: 'So the code throws darts: 2,000 random portfolios of ten from the same 50 stocks. About one in fourteen does at least as well as the picks (p = 0.073), which is not significant at 5%.' },
+          { widget: 'dartboard', size: 'wide',
+            caption: 'Throw them. This board is the October run, before costs: 134 of 2,000 darts did at least as well as the picks, so p = 135 / 2,001 = 0.067. November’s is 0.073. The universe is today’s 50 largest stocks, so survivorship is built in.' },
+          { p: 'The last 30% of the year is a holdout, reported on its own. Over those 16 weeks the picks lost 8.1%, while the basket gained 4.4% and SPY gained 1.7%.' },
+          { p: 'The most useful thing this screener does is tell me its own result might be luck.' },
+          { more: 'How to read the dartboard', blocks: [
+            { p: 'At each weekly rebalance the engine draws 2,000 random portfolios of ten names and holds them for the same week. Compounded over the year, each one is a dart.' },
+            { p: 'The board is the October run (2e92f12, 11 October 2025 to 11 October 2026), when the picks made +70.1% and SPY +18.7%. [[SPY|spy]] sits far to the left. [[The median dart|median]] made +43.8%, so picking at random from that list beat SPY by about 25 points. [[The picks|picks]] made +68.6% on the same gross terms.' },
+            { p: 'The counter reads {{darts|0 of 0}}; with all 2,000 thrown it settles at 134.' },
+            { p: 'Select a week under the board to see what the picks held. In 19 of 50 weeks the screener held GOOG and GOOGL at once, which are one company.' }
+          ] },
+          { more: 'The rest of the November run', blocks: [
+            { list: [
+              '**The setup.** Commit 6929fef with its defaults, 14 November 2025 to 13 November 2026: 51 weekly rebalances into the top ten, reset to equal weight, 10 bps a trade, no sentiment.',
+              '**The ride.** It fell 29.4% from its peak, its volatility was 34.8% a year, and it beat SPY on 54.8% of trading days.',
+              '**The costs.** $50,978 on $1M.',
+              '**The basket.** Equal weight in all 50, rebalanced on the same dates, beat SPY by 19.6 points.',
+              '**The holdout.** 30 July to 13 November, 16 rebalances, p = 0.978: almost every random portfolio did at least as well.'
+            ] }
+          ] }
         ] }
     ],
 
-    closing: { blocks: [
-      { list: [
-        '**Point-in-time constituents.** Build the universe from the index as it stood on each rebalance date. Today’s 50 largest is a list of winners.',
-        '**Stored sentiment history.** Save each week’s headline scores so a backtest can replay them. Until then, sentiment’s 0.3 weight is a guess.',
-        '**One company, one seat.** GOOG and GOOGL should count as one holding.',
-        '**More than one window.** One year is one sample, and the last 16 weeks of it already went against the picks. I would test several windows and fit the weights on a rolling one.'
-      ] }
-    ] },
+    closing: {
+      line: 'I would stop testing on a list of winners.',
+      blocks: [
+        { list: [
+          '**Use the index as it stood.** Build the universe from each rebalance date’s own constituents, because today’s 50 largest already won.',
+          '**Keep the headlines.** Save each week’s scores so a backtest can replay them; until then, sentiment’s 0.3 weight is a guess.',
+          '**One company, one seat.** GOOG and GOOGL should count as one holding.',
+          '**Test more than one year.** I would try several windows and fit the weights on a rolling one, since the last 16 weeks already went against the picks.'
+        ] }
+      ] },
 
     sources: [
       ['Re-run', '2026-11-14, HEAD 6929fef, defaults, 2025-11-14 → 2026-11-13, 51 rebalances: +49.39% vs SPY +13.23% and equal-weight universe +32.85%; p = 0.0730; max drawdown −29.43%; costs $50,978. Holdout from 2026-07-30, 16 rebalances: −8.13% vs universe +4.35%, SPY +1.74%, p = 0.978.'],
@@ -240,58 +231,7 @@
       ['Old backtest', 'quant-backtest.webp: 19.70% vs 21.99%, produced by code before 512dfaf.']
     ],
 
-
     widgets: {
-      /* ---------- the evidence ledger (rail) ---------- */
-      ledger: function (host, kit) {
-        var ROWS_L = [
-          ['problem', 'Top pick', 'ACN is the top pick, 0.983', 'the old code’s weighted sum', 'On trial', '—'],
-          ['built', 'Universe', 'Universe: the S&P 500', 'first 50 names by company name', 'Misleading', 'Yes: 50 largest by cap'],
-          ['hard', 'Sentiment', 'Sentiment +0.883: the news is good', 'VADER + TextBlob lexicons; “like” +1.5 twice', 'Faithful to the method, wrong about the news', 'No: same scorers (finance word list added 8 Nov)'],
-          ['hard', 'Momentum', 'Momentum 2.440: a strong trend', '21-day return on a one-month bounce', 'False: down ~40% from its high', 'Yes: 12−1 momentum'],
-          ['hard', 'Composite', 'Names rise only when signals agree', 'a weighted sum, not an agreement', 'False', 'Claim removed; sum kept'],
-          ['hard', 'Backtest', 'Backtest 19.70% vs 21.99%', 'today’s sentiment on past days, same-day trades, no costs', 'Contaminated', 'Yes: lag, 10 bps, no sentiment'],
-          ['results', 'Dartboard', 'Beat SPY by 36 points (re-run)', 'today’s largest companies: survivorship', 'Not significant: p = 0.073; lost in the holdout', 'No']
-        ];
-        var wide = window.matchMedia('(min-width: 1360px)');
-        var det = kit.el('details', { class: 'qs-ledger' });
-        var count = kit.el('span', { class: 'qs-ledger__n' });
-        det.appendChild(kit.el('summary', null, kit.el('span', { class: 'qs-ledger__t', text: 'Evidence ledger' }), count));
-        var ol = kit.el('ol', { class: 'qs-ledger__list' });
-        var items = ROWS_L.map(function (r) {
-          var li = kit.el('li', { class: 'qs-ledger__row' },
-            kit.el('span', { class: 'qs-ledger__ex', text: r[1] }),
-            kit.el('p', { class: 'qs-ledger__claim', text: r[2] }),
-            kit.el('dl', null,
-              kit.el('dt', { text: 'Produced by' }), kit.el('dd', { text: r[3] }),
-              kit.el('dt', { text: 'Verdict' }), kit.el('dd', { class: 'qs-ledger__v', text: r[4] }),
-              kit.el('dt', { text: 'Fixed 2026-10-12?' }), kit.el('dd', { text: r[5] })));
-          ol.appendChild(li);
-          return li;
-        });
-        det.appendChild(ol);
-        host.appendChild(det);
-        var cur = null;
-        function paint() {
-          var at = -1;
-          ROWS_L.forEach(function (r, i) { if (r[0] === cur) at = i; });
-          if (cur === 'differently') at = ROWS_L.length - 1;
-          var n = 0;
-          items.forEach(function (li, i) {
-            var shown = !wide.matches || i <= at;
-            li.classList.toggle('is-sealed', !shown);
-            li.classList.toggle('is-current', wide.matches && i === at);
-            if (shown) n++;
-          });
-          count.textContent = n + ' of ' + ROWS_L.length + ' entered';
-          det.open = wide.matches;
-        }
-        wide.addEventListener('change', paint);
-        kit.onChapter(function (ch) { cur = ch; paint(); });
-        paint();
-      },
-
-      /* ---------- VADER strips ---------- */
       strips: function (host, kit) {
         var sel = 0, extra = 0, keyOn = null;
         var list = kit.el('div', { class: 'qs-strips' });
@@ -338,7 +278,6 @@
           var ens = 0.6 * vm + 0.4 * tm, conf = 0.6 * vc + 0.4 * tc;
           rv.set(sgn(vm, 4)); rt.set(sgn(tm, 4)); re.set(sgn(ens, 4)); rc.set((conf * 100).toFixed(2) + '%');
           kit.live('ens', sgn(ens, 4)); kit.live('conf', (conf * 100).toFixed(0) + '%');
-          // the curve x/√(x²+15), x from −6 to 6
           var X = function (v) { return 20 + (v + 6) / 12 * 220; }, Y = function (c) { return 65 - c * 50; };
           var d = '';
           for (var k = 0; k <= 60; k++) { var xv = -6 + k * 0.2; d += (k ? 'L' : 'M') + X(xv).toFixed(1) + ' ' + Y(compound(xv)).toFixed(1); }
@@ -366,7 +305,6 @@
         draw();
       },
 
-      /* ---------- 21-day vs 12−1 on ACN ---------- */
       brackets: function (host, kit) {
         var show = 'both', crash = false, hl = null, N = ACN.length - 1, M = 30;
         function series() { return ACN.map(function (v, i) { return crash && i > N - 14 ? v * 0.5 : v; }); }
@@ -406,7 +344,6 @@
           ctx.strokeStyle = col.ink; ctx.lineWidth = 1.4; ctx.beginPath();
           p.forEach(function (v, i) { if (i) ctx.lineTo(X(i), Y(v)); else ctx.moveTo(X(i), Y(v)); }); ctx.stroke();
           if (show !== 'new') band(N - M, N, col.series[0], '21-day:', r.old, T + 48, 'old');
-          // strip: old reading through the year
           ctx.fillStyle = col.inkMuted; ctx.fillText('old 21-day reading, daily', L, s0 - 6);
           var mid = (s0 + s1) / 2; ctx.strokeStyle = col.line; ctx.beginPath(); ctx.moveTo(L, mid); ctx.lineTo(R, mid); ctx.stroke();
           ctx.fillStyle = col.series[0];
@@ -424,7 +361,6 @@
         upd();
       },
 
-      /* ---------- a sum is not an agreement ---------- */
       sum: function (host, kit) {
         var w = [0.4, 0.3, 0.2, 0.1], rule = 'sum', hl = null;
         var sliders = FACT.map(function (f, k) {
@@ -500,61 +436,6 @@
         upd(false);
       },
 
-      /* ---------- the clock (scrolly, diagrammatic) ---------- */
-      clock: function (host, kit) {
-        var st = 0;
-        var box = kit.el('div', { class: 'qs-clock' });
-        host.appendChild(box);
-        var label = kit.el('p', { class: 'qs-clock__say', 'aria-live': 'polite' });
-        host.appendChild(label);
-        var SAY = ['Scores by day; the line is today.', 'Warm-up: empty until there is enough history.',
-          'Trade on yesterday’s score.', 'OLD: today’s sentiment painted over the past (lookahead).',
-          'NOW: sentiment weight 0 in the backtest; live ranking only.', 'Shock the future: the past must not move.'];
-        function draw() {
-          var col = kit.colors(), W = Math.max(280, box.clientWidth || 600), narrow = W < 520;
-          var lw = narrow ? 64 : 92, cols = narrow ? 18 : 30, cw = (W - lw - 4) / cols, rh = narrow ? 20 : 26, H = rh * 5 + 62;
-          var today = cols - (narrow ? 5 : 8);
-          var s = kit.svg('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', 'aria-hidden': 'true' });
-          var names = ['momentum', 'volume', 'volatility', 'sentiment', 'composite'];
-          var warm = [narrow ? 8 : 13, 3, 3, 0, narrow ? 8 : 13];
-          names.forEach(function (nm, r) {
-            var y = 6 + r * rh;
-            s.appendChild(kit.svg('text', { x: 0, y: y + rh * 0.66, 'font-size': narrow ? 10 : 12, fill: col.inkSoft, text: nm }));
-            for (var c = 0; c < cols; c++) {
-              var x = lw + c * cw, fill = col.bgSunken, stroke = col.line, txt = '';
-              var future = c > today;
-              if (st >= 1 && c < warm[r]) { fill = 'none'; stroke = col.lineStrong; txt = '·'; }
-              else if (r === 3) {
-                if (st === 3 && c <= today) { fill = col.series[2]; txt = '!'; }
-                else if (st >= 4 && c === today) { fill = col.series[2]; }
-                else if (st >= 4) { fill = 'none'; txt = c === 0 ? '' : ''; }
-              } else if (r === 4 && st >= 2 && c === today - 1) { fill = col.accent; }
-              if (future) { fill = st === 5 ? col.accentPale : 'none'; txt = st === 5 ? '×3' : ''; stroke = col.line; }
-              s.appendChild(kit.svg('rect', { x: x + 1, y: y + 2, width: cw - 2, height: rh - 4, rx: 2, fill: fill, stroke: stroke }));
-              if (txt && cw > 12) s.appendChild(kit.svg('text', { x: x + cw / 2, y: y + rh * 0.66, 'font-size': 9, 'text-anchor': 'middle', fill: col.ink, text: txt }));
-            }
-          });
-          var tx = lw + (today + 1) * cw;
-          s.appendChild(kit.svg('line', { x1: tx, y1: 2, x2: tx, y2: 6 + 5 * rh, stroke: col.ink, 'stroke-width': 2 }));
-          s.appendChild(kit.svg('text', { x: tx - 3, y: 6 + 5 * rh + 14, 'font-size': 11, 'text-anchor': 'end', fill: col.ink, text: 'today' }));
-          if (st >= 1) s.appendChild(kit.svg('text', { x: lw, y: 6 + 5 * rh + 30, 'font-size': 11, fill: col.inkMuted, text: 'warm-up (252 / 20 days, not to scale)' }));
-          if (st === 2) {
-            var ax = lw + (today - 0.5) * cw, ay = 6 + 4.5 * rh;
-            s.appendChild(kit.svg('path', { d: 'M' + ax + ' ' + ay + ' Q ' + (ax + cw) + ' ' + (ay + rh) + ' ' + (ax + cw) + ' ' + (6 + 5 * rh + 4), fill: 'none', stroke: col.accent, 'stroke-width': 2 }));
-            s.appendChild(kit.svg('text', { x: ax + cw + 4, y: 6 + 5 * rh + 46, 'font-size': 11, fill: col.ink, text: 'trade at today’s close' }));
-          }
-          if (st === 3) s.appendChild(kit.svg('text', { x: lw, y: 6 + 5 * rh + 46, 'font-size': 11, fill: col.ink, text: '! = today’s headlines on a past day' }));
-          if (st === 5) s.appendChild(kit.svg('text', { x: lw, y: 6 + 5 * rh + 46, 'font-size': 11, fill: col.ink, text: '×3 = future prices shocked; past cells unchanged' }));
-          box.textContent = ''; box.appendChild(s);
-          label.textContent = SAY[st];
-        }
-        if (window.ResizeObserver) new ResizeObserver(function () { draw(); }).observe(box);
-        kit.onTheme(draw);
-        draw();
-        return { set: function (state) { st = state.s || 0; draw(); } };
-      },
-
-      /* ---------- the dartboard ---------- */
       dartboard: function (host, kit) {
         var LO = -0.05, HI = 1.1, BW = 0.025, NB = Math.round((HI - LO) / BW);
         var gross = DARTS.map(function (l) { return Math.expm1(l / 1e4); });
@@ -626,7 +507,6 @@
         }
         kit.onKey(function (k) { hl = k; cv.draw(); });
 
-        // week by week
         var weeks = kit.el('div', { class: 'qs-weeks', role: 'group', 'aria-label': 'Weekly rebalances' });
         var panel = kit.el('div', { class: 'qs-weeks__panel', 'aria-live': 'polite' }, kit.el('p', { text: 'Nothing selected. Pick a week: a taller cell means the picks beat more of that week’s darts; ▲ marks a week above the median dart.' }));
         var cells = WEEKS.map(function (wk, n) {

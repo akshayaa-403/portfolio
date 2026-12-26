@@ -1,11 +1,3 @@
-/* Reading the site's data files from Node, without a bundler.
- *
- * js/project-data.js, js/hobby-data.js and the rest are bare globals on
- * purpose, so a Node tool can evaluate one directly. Both generators needed
- * exactly the same three things and each had written its own copy; a second
- * copy of a loader is how the two tools end up disagreeing about what a
- * project is.
- */
 'use strict';
 
 const fs = require('fs');
@@ -14,9 +6,6 @@ const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..');
 
-/* Evaluate one data file in a throwaway context and hand back the global it
-   declares. The files are ours; this is not a sandbox, it is a way of reading
-   `var x = {...}` without turning the site into a module graph. */
 function load(file, name) {
   const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
   const sandbox = {};

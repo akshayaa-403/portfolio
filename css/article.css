@@ -1,23 +1,8 @@
-/* ==========================================================================
-   The article (js/article.js)
-
-   A case study is a long read, laid out the way Medium lays one out: one
-   centred ~680px column that the back link, title, dek, facts, glance and
-   prose all share, serif body at 20px, the site's mono for chrome —
-   captions, numbers, controls, code. Figures break the column when they need
-   the room ('wide', 'full'); a scrolly section pins its figure while the
-   prose beside it moves the figure along.
-
-   Each article's own widgets are styled in css/articles/<id>.css. This file
-   is the shared grammar, and every colour in it is a token, so the articles
-   follow the theme, the time of day and the day's Wada palette.
-   ========================================================================== */
-
 .detail {
   --col: 680px;
-  --wide: 1000px;
+  --wide: 920px;
   --gutter: max(16px, 4vw);
-  --serif-size: 20px;
+  --serif-size: 18px;
 }
 .a {
   position: relative;
@@ -33,8 +18,6 @@
 }
 .a > *, .a-ch > * { grid-column: col; min-width: 0; }
 
-/* Each chapter is its own grid on the same lines, so a wide figure inside it
-   can break out of the measure. */
 .a-ch {
   grid-column: full;
   display: grid;
@@ -46,13 +29,12 @@
 .a-size--wide { grid-column: wide; }
 .a-size--full { grid-column: full; }
 
-/* ---------- chapter heads ---------- */
 .a-ch__head { margin: 0 0 20px; }
 .a-ch__title {
   margin: 0;
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: clamp(26px, 3.2vw, 32px);
+  font-size: clamp(23px, 2.6vw, 27px);
   font-weight: 400;
   line-height: 1.2;
   letter-spacing: -0.015em;
@@ -60,7 +42,6 @@
 }
 .a-ch__title code { font-size: 0.7em; }
 
-/* ---------- prose ---------- */
 .a-p, .a-p > p, .a-list, .a-step p, .a-callout p {
   font-family: var(--font-serif);
   font-size: var(--serif-size);
@@ -81,8 +62,6 @@
   letter-spacing: 0.01em;
 }
 
-/* Identifiers in running serif text: the mono face, a size smaller so its
-   x-height matches, on a tint so it reads as a token, not a typo. */
 .a :not(pre) > code {
   padding: 0.08em 0.32em;
   border-radius: 4px;
@@ -105,32 +84,123 @@
 .a-list li::marker { color: var(--accent-mid); }
 ol.a-list li::marker { font-family: var(--font-mono); font-size: 0.8em; }
 
-/* ---------- the header ----------
-   Title, the dek (the result, first), then quiet facts: dates and links,
-   stack, tags, as plain text in the mono. */
-.detail__head { margin-bottom: 32px; }
+.detail__crumb {
+  margin: 0 0 40px;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+.detail__crumb b { color: var(--ink); font-weight: 500; }
+.detail__crumb a { color: inherit; text-underline-offset: 3px; }
+.detail__crumb a:hover { color: var(--accent-ink); text-decoration: underline; }
+.detail__head { margin-bottom: 44px; }
 .detail__dek {
-  margin: 14px 0 0;
+  margin: 18px 0 0;
   color: var(--ink-soft);
   font-family: var(--font-serif);
-  font-size: clamp(19px, 2.2vw, 22px);
-  line-height: 1.45;
+  font-size: 18px;
+  line-height: 1.55;
   text-wrap: pretty;
 }
 .detail__dek code { font-size: 0.8em; }
 .detail__facts {
-  margin-top: 22px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-  color: var(--ink-soft);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 24px;
+  margin: 30px 0 18px;
   font-family: var(--font-mono);
-  font-size: 12.5px;
-  line-height: 1.9;
+  font-size: 13.5px;
+  line-height: 1.6;
 }
-.detail__facts p { margin: 0; }
+.detail__facts dt { color: var(--ink-muted); font-size: 12px; }
+.detail__facts dd { margin: 2px 0 0; color: var(--ink); }
 .detail__facts time { font-variant-numeric: tabular-nums; }
-.detail__facts a { color: var(--accent-ink); text-underline-offset: 3px; }
-.detail__facts a:hover { text-decoration: underline; }
+.detail__facts a {
+  display: inline-block;
+  margin-right: 12px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+}
+.detail__facts a:hover { color: var(--accent-ink); text-decoration-color: currentColor; }
+.detail__stack { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.detail__stack li {
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--bg-sunken);
+  color: var(--ink-soft);
+  font-size: 11.5px;
+}
+p.detail__k { margin: 0; }
+@media (max-width: 480px) { .detail__facts { grid-template-columns: minmax(0, 1fr); } }
+
+.detail > .detail__toc { display: none; }
+@media (min-width: 1280px) {
+  .detail > .detail__toc:not([hidden]) {
+    display: block;
+    position: fixed;
+    top: calc(var(--header-h, 56px) + 42px);
+    left: max(24px, calc(50% - var(--wide) / 2 - 190px));
+    z-index: 3;
+    width: 170px;
+    margin: 0;
+    padding: 0;
+  }
+}
+.detail__toc ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.detail__toc a {
+  display: inline-block;
+  padding: 3px 0;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.detail__toc a:hover { color: var(--accent-ink); }
+.detail__toc a[aria-current] { color: var(--ink); font-weight: 600; }
+[id^='ch-'], #detail-root { scroll-margin-top: calc(var(--header-h, 56px) + 8px); }
+
+.detail__pic {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.a-ch__h { margin: 0; font-weight: 400; }
+.a-ch__label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ink-soft);
+  font: 400 13px/1.4 var(--font-mono);
+}
+.a-ch__h .a-ch__title { display: block; }
+
+.a-more { margin: 4px 0 28px; border-block: 1px solid var(--line); }
+.a-more + .a-more { margin-top: -29px; }
+.a-more > summary {
+  padding: 13px 0;
+  color: var(--ink);
+  font: 500 13.5px/1.5 var(--font-mono);
+  cursor: pointer;
+}
+.a-more > summary:hover { color: var(--accent-ink); }
+.a-more > summary::marker { color: var(--accent-mid); }
+.a-more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.a-more[open] { padding-bottom: 8px; }
+.a-more[open] > summary { margin-bottom: 10px; }
+
+.a-sketch { margin: 8px 0 36px; }
+.a-sketch .a-diagram__stage { position: relative; }
+.a-sketch svg { display: block; width: 100%; height: auto; }
+.a-sketch .a-demo__btn { top: auto; bottom: 0; opacity: 0; transition: opacity var(--dur) var(--ease); }
+.a-sketch:hover .a-demo__btn, .a-sketch .a-demo__btn:focus-visible { opacity: 1; }
+@media (hover: none) { .a-sketch .a-demo__btn { opacity: 1; } }
+.a-sketch figcaption { text-align: center; }
+
 .detail__k {
   margin-right: 6px;
   color: var(--ink-muted);
@@ -139,8 +209,6 @@ ol.a-list li::marker { font-family: var(--font-mono); font-size: 0.8em; }
   text-transform: uppercase;
 }
 
-/* ---------- the demo ----------
-   A recording of the live demo, wider than the column, before At a glance. */
 .a-demo { position: relative; margin: 0; }
 .a-demo video {
   display: block;
@@ -172,8 +240,6 @@ ol.a-list li::marker { font-family: var(--font-mono); font-size: 0.8em; }
   line-height: 1.6;
 }
 
-/* ---------- sources ----------
-   The few that matter, one line each, at the very end. */
 .a-sources {
   margin-top: 64px;
   padding-top: 16px;
@@ -194,7 +260,6 @@ ol.a-list li::marker { font-family: var(--font-mono); font-size: 0.8em; }
 .a-sources li { margin-bottom: 6px; }
 .a-sources b { color: var(--ink-body); font-weight: 600; }
 
-/* ---------- pull quote, callout ---------- */
 .a-quote {
   grid-column: wide;
   margin: 24px 0 40px;
@@ -239,7 +304,6 @@ ol.a-list li::marker { font-family: var(--font-mono); font-size: 0.8em; }
 .a-callout p { font-size: 17px; margin: 0 0 0.8em; }
 .a-callout p:last-child { margin-bottom: 0; }
 
-/* ---------- figures ---------- */
 .a-fig { margin: 12px 0 40px; }
 .a-fig img {
   display: block;
@@ -294,10 +358,6 @@ ol.a-list li::marker { font-family: var(--font-mono); font-size: 0.8em; }
 .a-table td { color: var(--ink-body); }
 .a-table tbody tr:last-child > * { border-bottom: 0; }
 
-/* ---------- widgets ----------
-   The frame every interactive figure shares. A widget draws inside
-   .a-widget__stage; the caption under it is the claim in words, because a
-   canvas is aria-hidden and the reader of a screen reader still needs it. */
 .a-widget__stage {
   position: relative;
   padding: 22px;
@@ -312,7 +372,6 @@ ol.a-list li::marker { font-family: var(--font-mono); font-size: 0.8em; }
 .a-widget__stage:empty { display: none; }
 .k-canvas { display: block; width: 100%; height: 280px; }
 
-/* Controls row, shared by every widget that has one. */
 .k-row {
   display: flex;
   flex-wrap: wrap;
@@ -404,7 +463,6 @@ ol.a-list li::marker { font-family: var(--font-mono); font-size: 0.8em; }
 }
 .k-readout--accent .k-readout__v { color: var(--accent-ink); }
 
-/* ---------- prose ↔ figure ---------- */
 .xref {
   border-bottom: 1.5px dotted var(--accent-mid);
   cursor: help;
@@ -422,10 +480,6 @@ ol.a-list li::marker { font-family: var(--font-mono); font-size: 0.8em; }
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- scrolly ----------
-   The figure pins; the prose beside it scrolls past and, step by step,
-   sets the figure's state. Wide screens put them side by side; narrow ones
-   pin the figure at the top and pass the steps over it as cards. */
 .a-scrolly {
   grid-column: wide;
   position: relative;
@@ -479,10 +533,6 @@ ol.a-list li::marker { font-family: var(--font-mono); font-size: 0.8em; }
   .a-step.is-active { border-left-color: var(--accent); }
 }
 
-/* ---------- the rail ----------
-   One companion that stays with the reader — a ledger, a specimen, a task
-   card. Pinned in the right gutter where there is room for it; otherwise it
-   sits once at the top of the article, as an ordinary figure. */
 .a-rail { margin: 0 0 40px; }
 .a-rail__in {
   padding: 18px;
@@ -509,20 +559,17 @@ ol.a-list li::marker { font-family: var(--font-mono); font-size: 0.8em; }
     transition: opacity 0.3s var(--ease), visibility 0.3s;
   }
   .a.has-rail.rail-on > .a-rail { opacity: 1; visibility: visible; }
-  /* The rail owns the right gutter, so wide figures grow leftward only. */
   .a.has-rail .a-scrolly, .a.has-rail .a-size--wide, .a.has-rail .a-quote {
     grid-column: wide-start / col-end;
   }
 }
 
-/* ---------- closing ---------- */
 .a-ch--closing { padding-top: 96px; }
 .a-ch--closing > .a-ch__head {
   padding-top: 28px;
   border-top: 1px solid var(--line-strong);
 }
 
-/* The title is the article's, so it is set in the article's face. */
 .detail__title {
   font-family: var(--font-serif);
   font-weight: 400;
@@ -531,17 +578,10 @@ ol.a-list li::marker { font-family: var(--font-mono); font-size: 0.8em; }
   text-wrap: balance;
 }
 
-/* ---------- chapter art ----------
-   A small drawing beside a chapter head, in the day's colours: altermag
-   opens its chapters with a scene; this is the buildless version. */
 .a-ch__head:has(.a-ch__art) { display: flex; gap: 24px; align-items: flex-end; justify-content: space-between; }
 .a-ch__art { flex: none; width: clamp(96px, 16vw, 168px); }
 .a-ch__art svg { display: block; width: 100%; height: auto; overflow: visible; }
 
-/* ---------- the page around the article ----------
-   The article needs the whole width for its full-bleed figures, so the page
-   container stops constraining it. Everything else sits in the article's
-   column, so back link, title, glance and prose share one left edge. */
 .wrap.detail { max-width: none; padding-inline: 0; }
 .detail > :not(.a) {
   max-width: calc(var(--col) + 2 * var(--gutter));
@@ -549,8 +589,6 @@ ol.a-list li::marker { font-family: var(--font-mono); font-size: 0.8em; }
   padding-inline: var(--gutter);
 }
 .detail > .detail__demo { max-width: calc(var(--wide) + 2 * var(--gutter)); margin-bottom: 40px; }
-/* Inline, so it gets the column's edge as a margin instead. */
-.detail > .detail__back { padding-inline: 0; margin-left: max(var(--gutter), calc((100% - var(--col)) / 2)); }
 
 .detail > .detail__nav { max-width: min(var(--col), 100% - 2 * var(--gutter)); margin-top: 96px; padding-inline: 0; }
 .detail__nav a {
@@ -574,7 +612,7 @@ ol.a-list li::marker { font-family: var(--font-mono); font-size: 0.8em; }
 .detail__nav a:hover { color: var(--accent-ink); }
 
 @media (max-width: 599.98px) {
-  .detail { --serif-size: 18px; }
+  .detail { --serif-size: 17px; }
   .a { margin-top: 40px; }
   .a-ch { padding-top: 56px; }
   .a-widget__stage { padding: 16px 14px; }

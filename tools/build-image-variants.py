@@ -26,12 +26,10 @@ except ImportError:
     sys.exit("Pillow is required: pip install Pillow")
 
 TARGET = 600
-# Sources only a little wider than the target are not worth a second file.
 MIN_SOURCE = TARGET + 60
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 GALLERY = os.path.join(ROOT, "public", "assets", "hobbies")
-
 
 def main():
     if not os.path.isdir(GALLERY):
@@ -51,7 +49,6 @@ def main():
             if im.width < MIN_SOURCE:
                 skipped += 1
                 continue
-            # Skip work already done, unless the source is newer.
             if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(path):
                 skipped += 1
                 continue
@@ -70,7 +67,6 @@ def main():
             "  %.2f MB -> %.2f MB for those images on small screens"
             % (before / 1048576, after / 1048576)
         )
-
 
 if __name__ == "__main__":
     main()

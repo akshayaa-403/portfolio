@@ -21,13 +21,10 @@ from PIL import Image
 
 SRC = Path(__file__).resolve().parent.parent / "public/assets/projects/quant-deepdive.webp"
 
-# y pixel of the $280 and $120 gridlines (measured: rows 292.8 and 496.8)
 Y280, Y120 = 292.8, 496.8
-# x pixel of the 2025-09-01 and 2026-07-01 tick-label centres
 X0, D0 = 135.5, date(2025, 9, 1)
 X1, D1 = 1079.5, date(2026, 7, 1)
 PX_PER_DAY = (X1 - X0) / (D1 - D0).days
-
 
 def trace():
     a = np.asarray(Image.open(SRC).convert("RGB")).astype(int)
@@ -48,7 +45,6 @@ def trace():
     grid = np.arange(first, last + 1)
     vals = np.interp(grid, days, price)
     return D0 + timedelta(days=first), vals
-
 
 if __name__ == "__main__":
     start, vals = trace()
