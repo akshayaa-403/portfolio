@@ -94,44 +94,6 @@
 
   var written = [];
 
-  var BASE = TRIO;
-  var SLOT = { outage: 0, terminal: 1, synth: 2 };
-  var LEVELS = {
-    outage: { dark: false, sat: 70, l: [93, 96, 89, 97, 85], ink: [15, 11, 8, 5.2], inkSat: 45 },
-    terminal: { dark: true, sat: 30, l: [5, 9, 3, 10, 16], ink: [14, 10, 7, 5.2], inkSat: 80 },
-    synth: { dark: true, sat: 55, l: [11, 16, 8, 18, 26], ink: [14, 11, 8, 5.2], inkSat: 30 }
-  };
-  var GROUND = ['bg', 'bg-raised', 'bg-sunken', 'surface', 'surface-muted'];
-  var INK = ['ink', 'ink-body', 'ink-soft', 'ink-muted'];
-  function hex(hsl) {
-    return '#' + hslRgb(hsl.h, hsl.s, hsl.l).map(function (v) {
-      return ('0' + Math.round(v * 255).toString(16)).slice(-2);
-    }).join('');
-  }
-  function vibeTrio(v) {
-    if (v === 'gold') return ['#b8860b', '#7a5a0a', '#e3c565'];
-    if (!SLOT.hasOwnProperty(v)) return BASE;
-    var i = SLOT[v];
-    return [BASE[i], BASE[(i + 1) % 3], BASE[(i + 2) % 3]];
-  }
-  function vibeGround(v) {
-    var L = LEVELS.hasOwnProperty(v) ? LEVELS[v] : null;
-    var names = GROUND.concat(INK, ['header-bg']);
-    if (!L) {
-      names.forEach(function (t) { root.style.removeProperty('--v-' + t); });
-      return;
-    }
-    var c = toHsl(TRIO[0]) || { h: 210, s: 60, l: 50 };
-    var s = Math.min(L.sat, c.s);
-    GROUND.forEach(function (t, k) { root.style.setProperty('--v-' + t, hex({ h: c.h, s: s, l: L.l[k] })); });
-    var bg = { h: c.h, s: s, l: L.l[0] }, gl = lum(hslRgb(bg.h, bg.s, bg.l));
-    INK.forEach(function (t, k) {
-      var start = L.dark ? 70 : 30;
-      root.style.setProperty('--v-' + t, hex(meet({ h: c.h, s: L.inkSat, l: start }, L.ink[k], L.dark, gl, start, start)));
-    });
-    root.style.setProperty('--v-header-bg', rgbaOf(bg, 0.94));
-  }
-
   var state = { index: INDEX, trio: TRIO, on: false, colours: {} };
 
   function ground() {
@@ -164,10 +126,6 @@
   }
 
   function apply() {
-    var v = root.getAttribute('data-vibe');
-    TRIO = vibeTrio(v);
-    state.trio = TRIO;
-    vibeGround(v);
     var g = ground();
     var a = toHsl(TRIO[0]), b = toHsl(TRIO[1]), c = toHsl(TRIO[2]);
 
@@ -219,7 +177,6 @@
 
   window.portfolioPalette = {
     trio: function () { return TRIO.slice(); },
-    base: function () { return BASE.slice(); },
     index: function () { return INDEX; },
     toHsl: toHsl,
     hslRgb: hslRgb,
@@ -259,6 +216,6 @@
   apply();
 
   new MutationObserver(apply).observe(root, {
-    attributes: true, attributeFilter: ['data-theme', 'data-time', 'data-vibe']
+    attributes: true, attributeFilter: ['data-theme', 'data-time']
   });
 })();

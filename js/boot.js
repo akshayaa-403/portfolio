@@ -20,23 +20,4 @@
   r.setAttribute('data-time', t);
   if (t === 'night' || (t === 'evening' && !desk)) r.setAttribute('data-theme', 'dark');
 
-  var V = { outage: 'Bungee', terminal: 'Bitcount+Grid+Double+Ink', synth: 'Monoton', gold: 'Mrs+Saint+Delafield' };
-  window.vibeDark = function (v) { return v === 'terminal' || v === 'synth'; };
-  window.vibeFont = function (v) {
-    if (!V.hasOwnProperty(v) || document.getElementById('vibe-font-' + v)) return;
-    var l = document.createElement('link');
-    l.rel = 'stylesheet';
-    l.id = 'vibe-font-' + v;
-    l.href = 'https://fonts.googleapis.com/css2?family=' + V[v] + '&text=' + encodeURIComponent('Akshayaa Kashyap') + '&display=swap';
-    document.head.appendChild(l);
-  };
-  try {
-    var v = sessionStorage.getItem('vibe');
-    if (V.hasOwnProperty(v)) {
-      r.setAttribute('data-vibe', v);
-      if (window.vibeDark(v)) r.setAttribute('data-theme', 'dark');
-      else r.removeAttribute('data-theme');
-      window.vibeFont(v);
-    }
-  } catch (e) { }
 })();

@@ -24,11 +24,6 @@ var deskData = {
     fallback: '<rect x="8" y="11" width="32" height="24" rx="3"/><path d="M18 41h12"/>'
   },
 
-  records: {
-    outage: { src: 'public/assets/audio/outage.mp3', title: 'Flight of the Bumblebee', by: 'Rimsky-Korsakov, US Army Band' },
-    terminal: { src: 'public/assets/audio/terminal.mp3', title: 'Goldberg Variation 1', by: 'J. S. Bach, Kimiko Ishizaka' },
-    synth: { src: 'public/assets/audio/synth.mp3', title: 'Gymnopédie No. 1', by: 'Erik Satie, Robin Alciatore' }
-  },
   demos: ['quantamental-screener', 'anttodo', 'arteza', 'habita'],
 
   card: {

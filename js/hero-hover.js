@@ -154,28 +154,6 @@
     audio.addEventListener('play', sync);
     audio.addEventListener('pause', sync);
 
-    var label = tt.querySelector('.tt__label');
-    var home = { src: audio.getAttribute('src'), html: label ? label.innerHTML : '', aria: tt.getAttribute('aria-label') };
-    function record() {
-      var R = (window.deskData && deskData.records) || {};
-      var v = document.documentElement.getAttribute('data-vibe');
-      var r = R.hasOwnProperty(v) ? R[v] : null;
-      var src = r ? r.src : home.src;
-      if (audio.getAttribute('src') === src) return;
-      on = false;
-      audio.pause();
-      audio.setAttribute('src', src);
-      if (r && label) {
-        label.innerHTML = '<span>' + esc(r.title) + '</span> ' + esc(r.by);
-        tt.setAttribute('aria-label', 'Record player: ' + r.title + ', ' + r.by);
-      } else if (label) {
-        label.innerHTML = home.html;
-        tt.setAttribute('aria-label', home.aria);
-      }
-    }
-    if (document.readyState === 'loading' || !window.deskData) document.addEventListener('DOMContentLoaded', record);
-    else record();
-    window.addEventListener('vibechange', record);
 
     tt.addEventListener('click', function () {
       on = !on;

@@ -117,13 +117,6 @@
   }
   function target() {
     var r = document.documentElement;
-    if (r.hasAttribute('data-vibe')) {
-      var lit = getComputedStyle(r).getPropertyValue('--v-bg').trim();
-      if (/^#[0-9a-f]{6}$/i.test(lit)) {
-        var c = rgb(lit), dark = c[0] + c[1] + c[2] < 1.2;
-        return [c, c.map(function (v) { return dark ? v * 0.55 : v * 0.8; })];
-      }
-    }
     var m = MODES[r.getAttribute('data-time')] || MODES.day;
     return [rgb(m[0]), rgb(m[1])];
   }
@@ -188,7 +181,6 @@
   new ResizeObserver(wake).observe(desk);
   document.addEventListener('visibilitychange', wake);
   window.addEventListener('themechange', wake);
-  window.addEventListener('vibechange', function () { window.setTimeout(wake, 60); });
   window.addEventListener('curtainchange', wake);
   if (still.addEventListener) still.addEventListener('change', wake);
   wake();

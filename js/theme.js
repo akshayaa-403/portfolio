@@ -15,8 +15,6 @@
   }
 
   function isDark(period) {
-    var v = root.getAttribute('data-vibe');
-    if (v && window.vibeDark) return window.vibeDark(v);
     return period === 'night' ||
       (period === 'evening' && root.getAttribute('data-mode') !== 'desk');
   }
@@ -138,7 +136,6 @@
 
   function init() {
     settle();
-    window.addEventListener('vibechange', settle);
     setInterval(function () { if (!override()) settle(); }, 60000);
     initHeaderHeight();
     initToggle();

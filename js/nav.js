@@ -131,25 +131,11 @@
     });
   }
 
-  function initKeys() {
-    var armed = 0;
-    document.addEventListener('keydown', function (e) {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing) return;
-      if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
-      if (document.querySelector('dialog[open]')) return;
-      var k = e.key.toLowerCase(), was = armed;
-      armed = k === 'g' ? Date.now() : 0;
-      if (k === 'g' || Date.now() - was > 1500 || !/^[a-z]$/.test(k)) return;
-      var a = document.querySelector('a[data-key="' + k + '"]');
-      if (a) { e.preventDefault(); a.click(); }
-    });
-  }
 
   window.onReady(function () {
     init();
     initReveal();
     initClock();
     initPlane();
-    initKeys();
   });
 })();
