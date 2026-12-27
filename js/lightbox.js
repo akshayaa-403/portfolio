@@ -1,25 +1,3 @@
-/* The image popover on the gallery page (hobby.html) and the home page's
-   hobby cards (js/hobbies.js).
-
-   Every tile on a gallery page opens it, and it is the destination the home
-   page graph's image nodes point at (hobby.html?id=…&i=…). The home page's
-   hobby cards are plain links to the gallery and do not open it.
-
-   A native <dialog> opened with showModal(). Focus trapping, inertness for
-   the rest of the page, Escape-to-close and the ::backdrop all come free;
-   a hand-rolled overlay would have to reimplement each of them and would get
-   at least one subtly wrong.
-
-   Reads js/hobby-data.js, so it must load after it.
-
-       window.portfolioLightbox.open('photography', 3);   // 1-based
-
-   One photograph at its own size, the page dimmed behind it, a close button
-   in the gutter beside it, and the caption only while the pointer is on the
-   image. No stepping: the gallery is right behind the dialog, one Escape
-   away, and it shows every photograph at once.
-
-   Built on first open, then reused: a dialog nobody opens costs nothing. */
 (function (w) {
   'use strict';
 
@@ -32,9 +10,6 @@
     if (dlg) return;
     dlg = document.createElement('dialog');
     dlg.className = 'lightbox';
-    /* The close button is a sibling of the figure, not a child: it sits in the
-       gutter beside the photograph's top corner rather than on top of it, so
-       it never covers the one thing the popover exists to show. */
     dlg.innerHTML =
       '<div class="lightbox__frame">' +
         '<figure class="lightbox__fig">' +
@@ -50,25 +25,18 @@
 
     dlg.addEventListener('click', function (e) {
       if (e.target.closest('[data-lb-close]')) { dlg.close(); return; }
-      // Anything that is not the photograph itself is the room around it.
       if (!e.target.closest('.lightbox__fig')) dlg.close();
     });
 
     dlg.addEventListener('close', function () { mark(0); });
   }
 
-  /* Reflect the open image in the URL so it can be copied and shared. Only
-     the gallery page loads this file, so the ?id=&i= always describes the
-     page the visitor is on. replaceState, not pushState: opening photographs
-     should not bury the referring page under a history entry each. */
   function mark(i) {
-    // The home page loads this too (the Info section's contact sheet and
-    // map), and there the URL must stay the home page's.
     if (!gid || !/hobby(\.html)?$/i.test(location.pathname)) return;
     try {
       history.replaceState(null, '',
         'hobby.html?id=' + encodeURIComponent(gid) + (i ? '&i=' + i : ''));
-    } catch (err) { /* file:// and some privacy modes refuse this */ }
+    } catch (err) { }
   }
 
   function show(i) {
@@ -81,8 +49,6 @@
     var file = gid + '-' + at + '.webp';
     var text = (g.captions && g.captions[at - 1]) || (g.label + ' ' + at);
 
-    // The full-size file, not the 600px variant the mosaic may be showing:
-    // this is the view where the detail is the point. Fetched only on open.
     img.src = 'public/assets/hobbies/' + encodeURIComponent(file);
     img.alt = text;
     cap.textContent = text;

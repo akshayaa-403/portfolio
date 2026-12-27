@@ -1,17 +1,3 @@
-/* Hover cards on GitHub and LinkedIn links, after cali.so.
-
-   One card element (a manual popover, so it sits in the top layer, above
-   the business-card dialog too), shared by every link whose href is the
-   profile itself: About, Contact, the footer and the desk's business card
-   (found by delegation, so desk-objects.js needs no hook). Data is
-   window.LINK_CARDS (js/link-card-data.js), copied by a tool, never fetched.
-
-   Rest the mouse on a link 300ms (or Tab to it) and the card grows out of
-   the link; leave and it goes 120ms later. Once one has opened, the next
-   link opens at once and the card just moves (until 300ms after the last
-   close). Escape closes it. Touch never opens it, and the phone dock is
-   skipped. The card is role="tooltip" and described-by from its link while
-   open; it can be hovered, and holds no focusable element. */
 (function () {
   'use strict';
   var D = window.LINK_CARDS;
@@ -96,7 +82,6 @@
     card.classList.toggle('is-instant', instant || still.matches);
     place(a, x, y);
     if (moving && card.dataset.state === 'open') {
-      // Already open: jump without re-entering; only the grid sweeps again.
       var gr = card.querySelector('.lcard__grid');
       if (gr) { gr.classList.remove('is-in'); void gr.offsetWidth; gr.classList.add('is-in'); }
       return;
@@ -148,7 +133,6 @@
     var a = e.target.closest && e.target.closest('a');
     if (a && kindOf(a) && !a.contains(e.relatedTarget)) leave();
   });
-  // The card can be hovered (WCAG 1.4.13): crossing the 8px gap keeps it.
   card.addEventListener('pointerenter', function () { clearTimeout(closeT); });
   card.addEventListener('pointerleave', leave);
 
@@ -159,15 +143,12 @@
   document.addEventListener('focusout', function (e) {
     if (e.target === link) close(true);
   });
-  // Escape dismisses the card only, so an open business card stays open.
   window.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && card.matches(':popover-open')) {
       e.preventDefault(); e.stopPropagation();
       close(true);
     }
   }, true);
-  // The card is fixed to the viewport, so it goes when the page moves or a
-  // dialog holding its link closes.
   addEventListener('scroll', function () { close(true); }, { passive: true });
   document.addEventListener('close', function () { close(true); }, true);
 })();

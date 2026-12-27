@@ -1,12 +1,6 @@
-/* Shared helpers. Loaded first on every page (defer preserves order), so the
-   functions below exist before any other script runs.
-
-   These were previously copy-pasted into four files each, which is how the
-   URL-scheme check ended up in some copies and not others. One definition. */
 (function (w) {
   'use strict';
 
-  /* Escape a value for interpolation into HTML text or an attribute. */
   w.esc = function esc(value) {
     return String(value == null ? '' : value)
       .replace(/&/g, '&amp;')
@@ -16,24 +10,18 @@
       .replace(/'/g, '&#39;');
   };
 
-  /* Escaping makes a string safe as HTML text, which is not the same as
-     making it safe as an href: "javascript:alert(1)" survives escaping intact
-     and still runs on click. Allow only the schemes this site links with. */
   w.safeUrl = function safeUrl(value) {
     var s = String(value == null ? '' : value).trim();
-    // Relative, root-relative and anchor URLs carry no scheme and are fine.
     if (/^(?:[a-z][a-z0-9+.-]*:)/i.test(s) && !/^(?:https?|mailto):/i.test(s)) {
       return '#';
     }
     return w.esc(s);
   };
 
-  /* True when the dev-only editors are switched on with ?edit=1. */
   w.isEditing = function isEditing() {
     return /[?&]edit=1/.test(location.search);
   };
 
-  /* Run fn once the DOM is ready, whether or not it already is. */
   w.onReady = function onReady(fn) {
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', fn);

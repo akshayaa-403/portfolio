@@ -1,20 +1,4 @@
-/* Desk mode's small data: what the objects on the desk say (js/desk-objects.js).
-   A bare global, like the other data files. */
 var deskData = {
-  /* The drink on the desk, Sunday first (Date#getDay order), so Monday is
-     the hazelnut mocha and Sunday the ginger chai. The owner's to edit:
-     [id, name, hot, cm, ingredients, place, card place]. id is the photograph,
-     public/assets/drinks/<id>.webp (the owner's own cut-outs). `hot` drinks
-     steam in the morning and go cold at night; the rest gather
-     condensation. cm is how tall the photograph is in life, so the drinks
-     keep their real sizes against each other: the desk's --w on the drink
-     is the width of the old 9 cm mug, and everything is scaled from that.
-     ingredients are names; pressing the drink floats them out of the cup,
-     each with its picture, public/assets/drinks/ingredients/<name with
-     dashes>.webp (cut out from the owner's photos). The owner's list,
-     2026-11-26. The last two are that day's places on the desk, as style=""
-     text: the drink's, then its ingredient card's. Set them by hand at
-     ?edit=1&day=mon (tue, wed...) and paste what D copies. */
   drinks: [
     ['ginger-chai', 'ginger chai', true, 9.5, ['black tea', 'ginger', 'sugar'],
       '--x:15.625%; --y:65.055%; --w:4.2%; --z:7;', 'inset: -13.24% auto auto 118.44%;'],
@@ -32,8 +16,6 @@ var deskData = {
       '--x:16.723%; --y:65.137%; --w:4.2%; --z:7;', 'inset: -43.21% auto auto 114.86%;']
   ],
 
-  /* Desk shortcuts: the glyph inside each case study's icon, a 48-unit
-     SVG drawn with stroke currentColor (js/desk-objects.js wraps it). */
   icons: {
     'quantamental-screener': '<path d="M9 38h30"/><path d="M14 34V24M22 34V16M30 34V21M38 34V10"/><path d="M12 19l8-5 8 3 9-7"/>',
     'anttodo': '<circle cx="12" cy="13" r="3"/><circle cx="35" cy="10" r="3"/><circle cx="24" cy="25" r="3"/><circle cx="11" cy="37" r="3"/><circle cx="37" cy="36" r="3"/><path d="M15 12.4l17-1.8M14 15.3l8 7.4M33.6 12.7l-8.2 9.6M21.8 27.2l-8.6 7.6M26.6 26.6l8.2 7.4M14 37.1l20 -.9"/>',
@@ -42,14 +24,13 @@ var deskData = {
     fallback: '<rect x="8" y="11" width="32" height="24" rx="3"/><path d="M18 41h12"/>'
   },
 
-  /* Projects with a demo loop in public/assets/demos/<id>.mp4 (+ .webp
-     poster), played in the laptop's project window; the rest show their
-     screenshot. Add an id here when its video is added. */
-  demos: ['quantamental-screener', 'arteza', 'habita', 'phase-contrast-denoising'],
+  records: {
+    outage: { src: 'public/assets/audio/outage.mp3', title: 'Flight of the Bumblebee', by: 'Rimsky-Korsakov, US Army Band' },
+    terminal: { src: 'public/assets/audio/terminal.mp3', title: 'Goldberg Variation 1', by: 'J. S. Bach, Kimiko Ishizaka' },
+    synth: { src: 'public/assets/audio/synth.mp3', title: 'Gymnopédie No. 1', by: 'Erik Satie, Robin Alciatore' }
+  },
+  demos: ['quantamental-screener', 'anttodo', 'arteza', 'habita'],
 
-  /* The business card, shown on the page when taken. Every field is
-     already on the page. Each url's icon is the index.html sprite symbol
-     named after its site (#i-github, #i-linkedin, #i-substack). */
   card: {
     name: 'Akshayaa Kashyap',
     role: 'AI engineer',
@@ -58,9 +39,6 @@ var deskData = {
     resume: 'public/assets/resume.pdf'
   },
 
-  /* The résumé QR's modules (1 = dark): the PDF on the live site, at error
-     level L. Written by segno with public/assets/resume-qr.svg. The card's
-     tree grows its leaves on the dark ones, so change this with that file. */
   qr: [
     '111111100100010010111001101111111', '100000101101101111101010101000001', '101110100111001110101101101011101',
     '101110101101011111001010101011101', '101110100010100011111001001011101', '100000101010001110000100001000001',

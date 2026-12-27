@@ -4,12 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<!-- Static host (GitHub Pages) serves no custom headers, so the policy ships
-     in-document. style-src keeps 'unsafe-inline': the hero's prop coordinates
-     live in style attributes, and dropping it would collapse the whole stage.
-     script-src keeps it for the no-FOUC snippet that must run before paint.
-     frame-ancestors is omitted: browsers ignore it in a <meta> CSP and warn,
-     and GitHub Pages cannot send it as a header. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Akshayaa Kashyap — AI Engineer</title>
 
@@ -41,20 +35,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Caveat:wght@500;600&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=La+Belle+Aurore&family=Figtree:wght@600&family=Bagel+Fat+One&family=Libertinus+Keyboard&family=Monofett&text=Akshayaa%20Kashyap%20Vibe%20machine%20ghpacr404&display=swap">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/info.css">
 <link rel="stylesheet" href="css/experience.css">
 <link rel="stylesheet" href="css/desk.css">
 
-<!-- No-FOUC: mark JS available and apply the saved view mode + theme
-     before first paint. Not deferred, on purpose. -->
 <script src="js/boot.js"></script>
-<!-- The palette, before first paint like boot.js and for the same reason: it
-     rewrites every accent token on <html>, and doing that after paint would
-     flash the navy first. Both are tiny and static. wada.js is the data, and
-     the classic <script> after the stylesheet is guaranteed to run with the
-     tokens already parsed, which palette.js needs in order to measure the
-     ground it is contrasting against. -->
 <script src="js/wada.js"></script>
 <script src="js/palette.js"></script>
 
@@ -89,24 +76,21 @@
         <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
       </button>
       <nav class="nav" id="primary-nav" aria-label="Primary">
-        <a href="#home"><span class="nav__label">Home</span><span class="nav__label nav__label--measure" aria-hidden="true">Home</span></a>
-        <a href="#work"><span class="nav__label">Projects</span><span class="nav__label nav__label--measure" aria-hidden="true">Projects</span></a>
-        <a href="#about"><span class="nav__label">About</span><span class="nav__label nav__label--measure" aria-hidden="true">About</span></a>
-        <a href="#contact"><span class="nav__label">Contact</span><span class="nav__label nav__label--measure" aria-hidden="true">Contact</span></a>
+        <a href="#home" data-key="h"><span class="nav__label">Home</span><span class="nav__label nav__label--measure" aria-hidden="true">Home</span></a>
+        <a href="#work" data-key="p"><span class="nav__label">Projects</span><span class="nav__label nav__label--measure" aria-hidden="true">Projects</span></a>
+        <a href="#about" data-key="a"><span class="nav__label">About</span><span class="nav__label nav__label--measure" aria-hidden="true">About</span></a>
+        <a href="#contact" data-key="c"><span class="nav__label">Contact</span><span class="nav__label nav__label--measure" aria-hidden="true">Contact</span></a>
         <a href="public/assets/resume.pdf" target="_blank" rel="noopener noreferrer"><span class="nav__label">Résumé</span><span class="nav__label nav__label--measure" aria-hidden="true">Résumé</span></a>
       </nav>
     </div>
 
     <div class="site-header__end">
-      <!-- The clock, after the reference. Written by js/nav.js from the
-           reader's own clock. aria-hidden: it is atmosphere, and a screen
-           reader announcing the time every minute is not. -->
+      <nav class="viewswitch" aria-label="Version of this site">
+        <a href="#home" aria-current="page">Desk</a><a href="resume.html" data-key="r" data-cue="In a hurry? Read it plain">Plain</a>
+      </nav>
       <p class="nav-clock" data-nav-clock aria-hidden="true">
         <span class="nav-clock__time" data-clock-time></span>
       </p>
-      <!-- The greeting is the time-of-day picker: it names the period the page
-           is showing, and opens a menu to choose another (js/theme.js). A
-           native popover, so Escape and a click outside close it for free. -->
       <div class="timepick">
         <button class="timepick__btn" type="button" popovertarget="timepick-menu" data-time-btn>
           <span class="nav-clock__greeting" data-clock-greeting></span><span class="timepick__caret" aria-hidden="true"></span>
@@ -119,9 +103,6 @@
           <button type="button" data-time-pick="night" aria-pressed="false">Night</button>
         </div>
       </div>
-      <!-- The lamp IS the light switch: a line drawing of desk mode's lamp,
-           whose glow behaves differently at each time of day (css/style.css).
-           Hidden in desk mode, where the desk's own lamp does the job. -->
       <button class="lightpull" type="button" data-theme-toggle
               aria-pressed="false" aria-label="Switch to dark theme">
         <svg viewBox="0 0 26 34" width="22" height="29" aria-hidden="true" focusable="false">
@@ -142,8 +123,6 @@
   </div>
 </header>
 
-<!-- Social icon sprite. Official brand marks, drawn as paths so they inherit
-     currentColor and need no network request. Referenced via <use href="#id">. -->
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
   <symbol id="i-github" viewBox="0 0 24 24">
     <path fill="currentColor" d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.2.67.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/>
@@ -165,34 +144,15 @@
 
 <main id="main" tabindex="-1">
 
-  <!-- ===================== Hero =====================
-       The desk (900px and up): the name and what she does on the wall, the
-       four case studies on a laptop's screen, and things on the desk to pick
-       up and press. Below 900px the desk is hidden and the name, the line
-       under it and the case-study list stack in the flow. data-mode="desk"
-       on <html> is what css/style.css and css/desk.css key the desk on.
-  -->
   <section class="hero" id="home" aria-labelledby="hero-name">
 
-    <!-- --lap-dx/--lap-dy/--lap-s: how far the laptop (and the list on its
-         screen) sits from its default place and at what scale
-         (css/desk.css). Set with the ?edit=1 desk editor. -->
     <div class="stage" style="--lap-dx:0.431vw; --lap-dy:-4.265svh; --lap-s:0.72;">
 
-      <!-- ---------- The desk ----------
-           Every [data-drag] child can be picked up and moved; "Tidy up" (and
-           a reload) puts them all back. It starts below the header and clips
-           to it, so nothing on it can reach into the nav. Every --x/--y/--w
-           is a percentage of the desk, the starting layout tidy-up returns
-           to. Rules in css/desk.css; dragging, the lamp and the record in
-           js/hero-hover.js; everything else in js/desk-objects.js. -->
       <div class="desk">
         <div class="desk__top" aria-hidden="true">
           <div class="desk__surface"></div>
         </div>
 
-        <!-- The window: curtains that draw (a real button) dim the daylight
-             and take the wall's leaf shadows away (js/desk-wall.js). -->
         <div class="window" style="--x:16%; --y:6%; --w:13%; --h:40%;">
           <div class="window__glass" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
           <span class="window__sill" aria-hidden="true"></span>
@@ -204,22 +164,14 @@
           </button>
         </div>
         <div class="desk__beam" aria-hidden="true"></div>
-        <!-- Rings the drink leaves where it stood. -->
         <div class="desk__rings" aria-hidden="true"></div>
-        <!-- The night's deep shadow over the wall and the tabletop; its light
-             twin, .desk__night, is over everything. -->
         <div class="desk__dusk" aria-hidden="true"></div>
 
-        <!-- The laptop: the MacBook from the owner's references with its glass
-             cut out, so the page paints the screen. What the screen shows
-             (the case studies, the terminal) is .hero__work, outside the
-             desk, laid over the glass by css/desk.css. -->
         <div class="laptop">
           <div class="laptop__screen"></div>
           <img class="laptop__img" src="public/assets/desk/laptop.webp" alt="" width="710" height="432" decoding="async">
         </div>
 
-        <!-- The lamp switches the colour theme: lit lamp = dark room. -->
         <button class="prop prop--lamp-btn" type="button" data-drag data-cue="Turn the lights off!"
                 aria-pressed="false" aria-label="Turn on the lamp (dark theme)"
                 style="--x:1.5%; --y:37%; --w:14%; --h:51%; --z:4;">
@@ -230,9 +182,6 @@
           </span>
         </button>
 
-        <!-- A record player: press to play, press again to stop. Never on
-             its own. preload="none": the file is ~2 MB and a passive page
-             view must not pull it down. -->
         <audio id="hero-audio" preload="none" loop src="public/assets/audio/track.mp3"></audio>
         <button class="tt" type="button" data-drag data-turntable aria-pressed="false"
                 aria-label="Record player: Old Devil Moon, Miles Davis Quartet" data-cue="Play the record"
@@ -244,8 +193,6 @@
           <span class="tt__label"><span>Old Devil Moon</span> Miles Davis Quartet</span>
         </button>
 
-        <!-- A phone lying on the desk; press it and AirDrop offers the
-             résumé. -->
         <div class="phone" data-drag style="--x:71.237%; --y:73.281%; --w:8.5%; --z:7;">
           <button class="phone__btn" type="button" aria-expanded="false" aria-controls="airdrop"
                   aria-label="Phone: AirDrop from Akshayaa" data-cue="AirDrop from Akshayaa">
@@ -263,12 +210,6 @@
           </div>
         </div>
 
-        <!-- Everything below is filled by js/desk-objects.js from the site's
-             own data (js/desk-data.js, project-data.js and the day's
-             palette), so none of it can say more than the site holds. -->
-
-        <!-- A paint chip pinned to the wall: today's Wada combination. It
-             opens a card about the dictionary it comes from. -->
         <button class="chip" type="button" data-drag data-chip aria-haspopup="dialog"
                 aria-label="Today's palette: about Sanzo Wada's colour combinations" data-cue="Today's palette"
                 style="--x:80.192%; --y:21.859%; --w:7.4%; --r:2deg; --z:6;">
@@ -277,13 +218,11 @@
           <span class="chip__no" data-chip-no></span>
         </button>
 
-        <!-- The drink of the day; press it and what is in it floats out. -->
         <div class="mug" data-drag data-mug style="--x:15.458%; --y:67.863%; --w:4.2%; --z:7;">
           <button class="mug__btn" type="button" aria-expanded="false" aria-controls="drink-ings"></button>
           <ul class="ings" id="drink-ings" style="inset: -62.14% auto auto 124.86%;" aria-label="What is in it"></ul>
         </div>
 
-        <!-- A business-card holder: take a card and it is shown on the page. -->
         <div class="cards" data-drag style="--x:21.294%; --y:78.206%; --w:6%; --z:6;">
           <button class="cards__take" type="button" data-cards data-cue="Take a card"
                   aria-haspopup="dialog" aria-label="Take a business card">
@@ -294,18 +233,11 @@
           </button>
         </div>
 
-        <!-- At night only the lamp and the laptop's screen light the desk. -->
         <div class="desk__night" aria-hidden="true"></div>
 
-        <!-- Shown by js/hero-hover.js once anything has moved. -->
         <button class="desk__tidy" type="button" hidden>Tidy up</button>
       </div>
 
-      <!-- ---------- The name, on the wall ---------- -->
-      <!-- ---------- The handset ----------
-           Below 900px a phone stands on the desk's tabletop and everything
-           from here to the dock is its home screen. At 900px and up both
-           wrappers are display: contents, so the desk lays these out as before. -->
       <div class="handset"><div class="handset__screen">
       <div class="hero__lockup">
         <p class="hero__today" data-today></p>
@@ -313,12 +245,6 @@
         <p class="hero__sub">AI engineer. I build LLM agents and the data pipelines that feed them.</p>
       </div>
 
-      <!-- ---------- The laptop's screen ----------
-           The case studies as real links, laid over the laptop's glass at
-           900px and up, under the name below that. js/desk-objects.js
-           rebuilds the list from js/project-data.js (every project not
-           archived); this copy is for no JS, written by tools/build-share-pages.js. The terminal's every line
-           comes from the site's own data. -->
       <div class="hero__work">
         <nav class="screen" aria-label="Case studies">
           <ul class="screen__list" data-screen-list>
@@ -340,10 +266,6 @@
         </form>
       </div>
 
-      <!-- ---------- The phone's home screen ----------
-           Below 900px the hero is a home screen: the name as a widget, the
-           case studies above as app icons, these sections as more icons, and
-           a dock. Hidden at 900px and up, where the desk is. css/style.css §5. -->
       <nav class="apps" aria-label="Sections">
         <ul class="screen__list">
           <li><a class="shortcut" href="#experience"><span class="shortcut__icon" style="--c: var(--graph-hobbies)" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><rect x="8" y="16" width="32" height="22" rx="3"/><path d="M18 16v-4h12v4M8 26h32"/></svg></span><span class="shortcut__name">Experience</span></a></li>
@@ -363,20 +285,12 @@
     </div>
   </section>
 
-  <!-- ===================== Work =====================
-       One row of four tiles; "View more projects" under it opens
-       projects.html, where every project is a tile.
-  -->
   <section class="section" id="work" aria-labelledby="work-h">
     <div class="wrap">
       <div class="section-head reveal">
         <h2 id="work-h">Projects</h2>
       </div>
 
-      <!-- REAL MARKUP, list and preview both, regenerated by
-           tools/build-share-pages.js, so this page says what the work is
-           without running a line of JavaScript. js/script.js replaces it with
-           the same thing plus the live preview and the reveal animation. -->
       <div id="recent-cards">
         <!-- BEGIN generated:project-list — written by tools/build-share-pages.js, do not hand-edit -->
           <div class="tiles">
@@ -391,34 +305,18 @@
     </div>
   </section>
 
-  <!-- ===================== Experience =====================
-       Two drafts from .claude/experience-drafts/ combined: the tape measure
-       (to scale) and the lanyard badges. The tape runs newest first, one
-       tick a month from Jan 2025 to Sep 2026, oldest on the left, with each role's span in
-       its colour; each badge hangs from its own span on one straight
-       string. css/experience.css; js/script.js opens a badge's description.
-       The tape is aria-hidden; every date it draws is in the badge's text.
-       Roles follow the résumé except where the site disagrees: no
-       locations, InnovyQ claims only her parts of IVY, PaddleOCR is
-       "packaged", and the Sygnius client is not named. -->
   <section class="section xp" id="experience" aria-labelledby="experience-h">
     <div class="wrap">
       <div class="section-head reveal">
         <h2 id="experience-h">Experience</h2>
       </div>
 
-      <!-- One segment per role, oldest first, each --m months long. The
-           segments and the badges' columns share one flex sizing, so opening
-           a badge rescales the tape with it (css/experience.css). -->
       <div class="xp__tape reveal" aria-hidden="true">
         <span class="xp__seg" style="--m: 6; --q: 0; --c: var(--graph-name)"><i class="xp__year">2025</i></span>
         <span class="xp__seg" style="--m: 11; --q: 0; --c: var(--graph-hobbies)"><i class="xp__year" style="left: calc(600% / 11)">2026</i></span>
         <span class="xp__seg" style="--m: 4; --q: 1; --c: var(--graph-projects)"></span>
       </div>
 
-<!-- Each badge shows company, role and dates; its button opens the
-           description beside it, in a speech bubble (js/script.js
-           initExperience). -->
       <ol class="xp__roles" aria-label="Roles, oldest first">
         <li class="xp__item reveal" style="--m: 6; --c: var(--graph-name)">
           <div class="xp__badge">
@@ -465,7 +363,7 @@
               <ul class="xp__lines">
               <li>Set up the first two tiers of Project IVY, a Slack support agent on AWS that escalates from FAQ answers to company documents, a language model, then a person.</li>
               <li>Turned the company’s Excel FAQ sheet into 21 Amazon Lex V2 intents, and built the frontend of the onboarding portal where companies connect their documents.</li>
-              <li>Benchmarked four OCR engines on ticket screenshots: Mistral OCR was the most accurate, but PaddleOCR (98.9%) shipped because it runs inside AWS Lambda.</li>
+              <li>Benchmarked four OCR engines on ticket screenshots: Mistral OCR was the most accurate, and PaddleOCR (98.9%) was packaged to run inside AWS Lambda. IVY reads screenshots with Textract.</li>
               </ul>
               <a class="xp__case" href="work/ivy-slack-agent.html">Project IVY case study</a>
             </div>
@@ -475,20 +373,12 @@
     </div>
   </section>
 
-  <!-- ===================== About =====================
-       After the intro on emilycampbell.co: one centred column of serif
-       prose, signed. The skills bracelet is its own section below. CSS only, in
-       css/style.css §10. -->
   <section class="section info" id="about" aria-labelledby="about-h">
     <div class="wrap">
       <div class="section-head reveal">
         <h2 id="about-h">About</h2>
       </div>
 
-      <!-- Two columns after cali.so: quiet left-aligned prose, the portrait on
-           the right (on top on phones). The portrait is written between the
-           markers by `python tools/halftone.py <photo>`; until then there is
-           none and the text stands alone. -->
       <div class="info__intro reveal">
         <div class="info__text">
           <p class="info__hello" data-cue="👋">Hello.</p>
@@ -516,8 +406,6 @@
     </div>
   </section>
 
-  <!-- ===================== Skills =====================
-       The skills bracelet, written by js/info.js. -->
   <section class="section" id="skills" aria-labelledby="skills-h">
     <div class="wrap">
       <div class="section-head reveal">
@@ -527,7 +415,6 @@
     </div>
   </section>
 
-  <!-- ===================== Contact ===================== -->
   <section class="section contact" id="contact" aria-labelledby="contact-h">
     <div class="wrap">
       <div class="section-head reveal">
@@ -547,13 +434,6 @@
     </div>
   </section>
 
-  <!-- ===================== Outside work =====================
-       After Contact on purpose: the work, who made it and how to reach her
-       come first, and the galleries and the shelf are for whoever stays.
-       One row, two columns from 900px: Hobbies on the left, an icon per
-       gallery on a bracket shelf (js/hobbies.js, from js/hobby-data.js);
-       Readings on the right, a shelf of spines to scale (js/readings-data.js);
-       picking one turns it face out. -->
   <section class="section outside" id="outside" aria-labelledby="outside-h">
     <div class="wrap">
       <div class="section-head reveal">
@@ -604,10 +484,33 @@
         <li><a href="https://linkedin.com/in/akshayaa-kashyap" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-linkedin"></use></svg><span>LinkedIn</span></a></li>
         <li><a href="mailto:akshayaakashyap5@gmail.com"><svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-mail"></use></svg><span>Email</span></a></li>
       </ul>
+      <div class="gum" data-gum>
+        <svg class="gum__machine" viewBox="0 0 120 170" aria-hidden="true" focusable="false">
+          <circle cx="60" cy="56" r="44" class="gum__glass"/>
+          <g class="gum__balls"></g>
+          <circle cx="60" cy="56" r="44" class="gum__rim"/>
+          <path d="M44 10q16-10 32 0l3 5H41z" class="gum__body"/>
+          <path d="M30 98h60l6 64H24z" class="gum__body"/>
+          <circle cx="60" cy="122" r="11" class="gum__plate"/>
+          <g class="gum__knob"><rect x="51" y="119" width="18" height="6" rx="3"/></g>
+          <rect x="50" y="140" width="20" height="14" rx="3" class="gum__chute"/>
+          <circle cx="60" cy="147" r="5.5" class="gum__out"/>
+        </svg>
+        <div class="gum__side">
+          <p class="gum__label">Vibe machine</p>
+          <p class="gum__hint">One ball changes the whole site until you leave. Its colour is one of today’s.</p>
+          <p class="gum__acts"><button class="gum__turn" type="button">Turn the handle</button><button class="gum__reset" type="button" hidden>Back to normal</button></p>
+          <p class="gum__msg" role="status"></p>
+          <p class="gum__read" data-gum-read></p>
+        </div>
+      </div>
     </div>
     <div class="site-footer__base">
       <p>© <span data-year>2026</span> Akshayaa Kashyap. Plain HTML, CSS and JavaScript, on GitHub Pages.</p>
-      <a class="site-footer__up" href="#">Back to top <svg class="plane" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.5 2.5 2.5 10l7 2.6 2.6 7.4 9.4-17.5ZM9.5 12.6 21.5 2.5"/></svg></a>
+      <p class="site-footer__keys">Press <kbd>g</kbd> then <kbd>h</kbd> home, <kbd>p</kbd> projects, <kbd>a</kbd> about, <kbd>c</kbd> contact, <kbd>r</kbd> plain version.</p>
+      <p class="site-footer__credit">Paper plane photos: <a href="https://unsplash.com/photos/paper-airplane-and-crumpled-paper-ball-Lyl8RL7imrw" target="_blank" rel="noopener noreferrer">Matt Ridley</a>, <a href="https://unsplash.com/photos/white-paper-on-white-background-lRhedSIgeo0" target="_blank" rel="noopener noreferrer">Joshua Dixon</a> and <a href="https://www.flickr.com/photos/10054785@N04/4147988156" target="_blank" rel="noopener noreferrer">Kryziz Bonny</a> (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>), backgrounds removed.</p>
+      <p class="site-footer__credit">Records: Flight of the Bumblebee by the US Army Band (public domain); Goldberg Variation 1 by <a href="https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_02_-_Variatio_1_a_1_Clav.ogg" target="_blank" rel="noopener noreferrer">Kimiko Ishizaka</a> (CC0); Gymnopédie No. 1 by Robin Alciatore, via Musopen.</p>
+      <a class="site-footer__up" href="#">Back to top <span class="plane" aria-hidden="true"></span></a>
     </div>
   </div>
 </footer>
@@ -616,29 +519,19 @@
 <script src="js/project-data.js" defer></script>
 <script src="js/theme.js" defer></script>
 <script src="js/nav.js" defer></script>
+<script src="js/vibe.js" defer></script>
 <script src="js/hero-hover.js" defer></script>
-<!-- ?v= forces a fresh copy after a change; bump it when desk-wall.js or
-     its video changes, or browsers keep showing the old wall. -->
 <script src="js/desk-wall.js?v=10" defer></script>
-<!-- Must load before script.js: it injects .reveal elements, and script.js
-     registers the reveal observer over whatever is in the DOM at that point. -->
 <script src="js/hobby-data.js" defer></script>
 <script src="js/hobby-dims.js" defer></script>
 <script src="js/readings-data.js" defer></script>
 <script src="js/hobbies.js" defer></script>
-<!-- Desk mode's objects: after project-, hobby- and readings-data.js, which
-     they read, and after hero-hover.js, whose drag they hook into. -->
 <script src="js/desk-data.js" defer></script>
 <script src="js/qr-tree.js" defer></script>
 <script src="js/desk-objects.js" defer></script>
 <script src="js/cursor.js" defer></script>
-<!-- The photo popover, for the Hobbies cards. -->
 <script src="js/lightbox.js" defer></script>
-<!-- After every data file (it reads hobbies, projects and readings) and
-     before script.js, whose reveal observer must see its .reveal elements. -->
 <script src="js/info.js" defer></script>
-<!-- Hover cards on every GitHub/LinkedIn link (About, Contact, footer, the
-     business card); data copied by tools/fetch-github-card.js. -->
 <script src="js/link-card-data.js" defer></script>
 <script src="js/link-cards.js" defer></script>
 <script src="js/script.js" defer></script>

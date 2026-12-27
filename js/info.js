@@ -1,23 +1,6 @@
-/* The Skills section's bracelet, written into [data-info-pieces]
-   in index.html.
-
-   THE BRACELET IS THE SKILLS (2026-10-30). SKILLS below is the résumé's
-   Technical Skills section, its six groups in its order and words, plus
-   "Beyond code": what its bullets show rather than list. Change
-   public/assets/resume.pdf and this together.
-
-   Loads before script.js, whose reveal observer has to see the .reveal
-   elements written here. */
 (function () {
   'use strict';
 
-  /* ======================= COPY: edit here ======================= */
-
-  /* Each group: its hue (saturation and lightness are measured, below), and
-     its skills as [full name, charm icon]. An icon is a key of ICONS below,
-     or failing that a short glyph stamped on the charm (TS, BI). None is on
-     at first: the chain stays empty, with a hint, until a group is picked
-     (owner's request, 2026-12-10). */
   var SKILLS = [
     { name: 'Languages', hue: 212, items: [['Python', 'snake'], ['SQL', 'db'], ['TypeScript', 'TS'], ['JavaScript', '{ }']] },
     { name: 'AI / LLM', hue: 275, items: [
@@ -36,24 +19,11 @@
       ['REST APIs', 'plug'], ['OAuth 2.0', 'lock']] },
     { name: 'Automation & Outreach', hue: 186, items: [
       ['Google Places API', 'pin'], ['BeautifulSoup', 'soup'], ['Email deliverability (SPF, DKIM, DMARC)', 'mail']] },
-    // Not on the résumé's list; each is something one of its bullets did.
     { name: 'Beyond code', hue: 48, items: [
       ['Technical writing', 'pen'], ['Client delivery', 'gift'],
       ['Reporting for a sales team', 'clip'], ['Trade-offs on evidence', 'scales']] }
   ];
-  /* ===================== end of COPY ===================== */
 
-  /* ---------- the bracelet: skills ----------
-     The group toggles, then the chain: one charm per skill in the selected
-     groups, as a real list (css/info.css draws the links, the bails and the
-     medals), so every name is text and is read out. Each charm is a medal
-     in one of four shapes, taken in turn, with an icon for its skill cut out
-     of it, and the skill's full name under it.
-
-     A group's colour is its hue at a fixed saturation, stepped by
-     js/palette.js's meet() until it measures 4.5:1 against the page ground,
-     and walked again whenever the ground changes. The icon is drawn in the
-     ground colour, so it reads at the same 4.5:1. */
   var ICONS = {
     snake: 'M6 19c0-3 3-3.5 6-3.5s6-.5 6-3.5-3-3.5-6-3.5-6-.5-6-3.5S9 2 12 2h3M16 2.5h.01',
     db: 'M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3zM5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3',
@@ -118,7 +88,7 @@
         '<p class="bz__hint">The chain is bare. Pick a group above to hang its charms on it.</p>' +
       '</div>';
     var chain = el.querySelector('.bz__chain'), hint = el.querySelector('.bz__hint');
-    var hung = {};          // skill name -> already on the chain, so only new ones swing in
+    var hung = {};
 
     function draw() {
       var html = '', now = {}, fresh = 0, n = 0;

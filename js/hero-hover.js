@@ -1,34 +1,14 @@
-/* Desk mode's desk:
-     1. Every [data-drag] object can be picked up and moved around the desk;
-        "Tidy up" puts everything back. Nothing is saved, so a reload does too.
-     2. The lamp is a theme switch: lit lamp = dark room.
-     3. The record player plays a track when pressed and stops when pressed
-        again. Nothing else starts it, ever: no hover, no autoplay.
-   Everything else on the desk (the laptop's screen and terminal, the window,
-   the phone, the drink...) is js/desk-objects.js, which reaches the dragging
-   through window.portfolioDesk below: `on('drop' | 'tidy', fn)` and
-   `moved()`. Nothing moves unless it is dragged.
-
-   Hover lift is CSS: the individual `scale`/`translate`/`rotate` properties
-   compose with each object's authored `transform: rotate()` rather than
-   replacing it, so nothing here has to rebuild a transform.
-
-   Tilt and the slide home are gated on prefers-reduced-motion. */
 (function () {
   'use strict';
 
-  /* A press is a click until the pointer has moved this far, so the lamp,
-     the record player and the phone still work on objects that drag. */
   var DRAG_PX = 4;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root = document.documentElement;
 
-  /* The desk's hooks for js/desk-objects.js. `drop` gets (element, the rect
-     it was picked up from); `tidy` gets nothing. Replaced by initDrag. */
   var heard = { drop: [], tidy: [] };
   function emit(type, a, b) {
     for (var i = 0; i < heard[type].length; i++) {
-      try { heard[type][i](a, b); } catch (err) { /* one bad listener is not fatal */ }
+      try { heard[type][i](a, b); } catch (err) { }
     }
   }
   window.portfolioDesk = {
@@ -46,8 +26,6 @@
       lamp.setAttribute('aria-label', dark
         ? 'Turn off the lamp (light theme)'
         : 'Turn on the lamp (dark theme)');
-      // The hover label speaks for the room: lights on in a light period,
-      // so the lamp offers to turn them off, and the other way round.
       lamp.setAttribute('data-cue', dark ? 'Turn the lights on!' : 'Turn the lights off!');
     }
 
@@ -56,27 +34,17 @@
     sync();
   }
 
-  /* Pick up, move, put down. The object follows the pointer through the
-     `translate` property, comes to the top of the pile and stays there,
-     tilts a little with the motion, and cannot leave the desk. The lockup is
-     above the desk's whole stacking context (css/desk.css), so nothing can
-     be dropped over the name. */
   function initDrag() {
     var desk = document.querySelector('.desk');
     if (!desk) return;
     var tidy = desk.querySelector('.desk__tidy');
     var lamp = desk.querySelector('.prop--lamp-btn');
     var fig = lamp && lamp.querySelector('.lamp__fig');
-    var top = 10;   // above every authored --z
+    var top = 10;
     var resets = [];
 
-    // A native image or link drag would steal the gesture.
     desk.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
-    // Where the lamp's light falls, as percentages of the desk, on <html>:
-    // the tabletop's night highlight reads --lamp-x (css/desk.css), and the
-    // night's pool of light (js/desk-objects.js) both. The pool is centred a
-    // little under the bulb (27% down the lamp image), where the light lands.
     function lampLight() {
       if (!fig) return;
       var d = desk.getBoundingClientRect(), r = fig.getBoundingClientRect();
@@ -88,11 +56,9 @@
 
     function swallow(e) { e.preventDefault(); e.stopPropagation(); }
 
-    // Moved, by hand or by the desk getting messier: show "Tidy up".
     function moved() { tidy.hidden = false; }
 
     Array.prototype.forEach.call(desk.querySelectorAll('[data-drag]'), function (el) {
-      // Where it has been moved to, in px.
       var st = el.__desk = { tx: 0, ty: 0 };
 
       el.addEventListener('pointerdown', function (e) {
@@ -104,11 +70,6 @@
           var dx = ev.clientX - x0, dy = ev.clientY - y0;
           if (!box) {
             if (Math.hypot(dx, dy) < DRAG_PX) return;
-            // Measured once, at pickup: how far it may go each way and stay
-            // on the desk. Something already over an edge may stay there,
-            // but not go further.
-            // `pad` leaves room for the lift (scale 1.07), which is still
-            // growing when this is measured.
             var d = desk.getBoundingClientRect(), r = el.getBoundingClientRect();
             var pad = 0.04 * Math.max(r.width, r.height);
             box = [Math.min(0, d.left - r.left + pad), Math.max(0, d.right - r.right - pad),
@@ -135,8 +96,6 @@
           el.classList.remove('is-held');
           el.style.rotate = '';
           if (el === lamp) window.setTimeout(lampLight, reduce ? 0 : 340);
-          // A drag is not a click: swallow the one this release fires, so
-          // dropping the lamp does not switch the theme.
           window.addEventListener('click', swallow, true);
           window.setTimeout(function () { window.removeEventListener('click', swallow, true); }, 0);
           emit('drop', el, from);
@@ -162,15 +121,11 @@
       top = 10;
       tidy.hidden = true;
       emit('tidy');
-      // Measured once the lamp has slid home.
       window.setTimeout(lampLight, reduce ? 0 : 600);
     });
     lampLight();
   }
 
-  /* The record player: press to play (fading in), press again to stop
-     (fading out). aria-pressed and the spinning record follow the audio
-     element itself, so they cannot disagree with what is heard. */
   function initAudio() {
     var tt = document.querySelector('[data-turntable]');
     var audio = document.getElementById('hero-audio');
@@ -199,6 +154,29 @@
     audio.addEventListener('play', sync);
     audio.addEventListener('pause', sync);
 
+    var label = tt.querySelector('.tt__label');
+    var home = { src: audio.getAttribute('src'), html: label ? label.innerHTML : '', aria: tt.getAttribute('aria-label') };
+    function record() {
+      var R = (window.deskData && deskData.records) || {};
+      var v = document.documentElement.getAttribute('data-vibe');
+      var r = R.hasOwnProperty(v) ? R[v] : null;
+      var src = r ? r.src : home.src;
+      if (audio.getAttribute('src') === src) return;
+      on = false;
+      audio.pause();
+      audio.setAttribute('src', src);
+      if (r && label) {
+        label.innerHTML = '<span>' + esc(r.title) + '</span> ' + esc(r.by);
+        tt.setAttribute('aria-label', 'Record player: ' + r.title + ', ' + r.by);
+      } else if (label) {
+        label.innerHTML = home.html;
+        tt.setAttribute('aria-label', home.aria);
+      }
+    }
+    if (document.readyState === 'loading' || !window.deskData) document.addEventListener('DOMContentLoaded', record);
+    else record();
+    window.addEventListener('vibechange', record);
+
     tt.addEventListener('click', function () {
       on = !on;
       if (on) {
@@ -214,8 +192,6 @@
 
   window.onReady(function () {
     initLampSwitch();
-    // Under ?edit=1 js/desk-editor.js owns the pointer on the desk: no
-    // visitor drag, and no track starting every time an object is moved.
     if (window.isEditing()) return;
     initDrag();
     initAudio();

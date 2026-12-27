@@ -1,45 +1,3 @@
-/* ==========================================================================
-   Desk editor — dev-only. Loaded solely with ?edit=1 (see index.html), in
-   desk mode, to place the desk's objects by hand instead of by guessing
-   percentages.
-
-     click an object        select it
-     drag it                move it (--x / --y)
-     drag the corner        resize it, keeping its proportions (--w, and --h
-                            where it has one)
-     drag the top knob      rotate it (--r); hold Shift to snap to 15deg
-     ,  /  .                rotate 1deg (Shift: 15deg)
-     [  /  ]                send backward / bring forward (--z)
-     arrows                 nudge 0.1% (Shift: 1%)
-     Esc                    deselect
-     O                      open (or close) what the selected object shows
-                            on click; its text is then editable in place
-     Shift-drag a popup     select and move it: the AirDrop card, the drink's
-                            card, the business card or the palette card
-     [  /  ]  on a popup    lower / raise the open popup's prop (--pop-z);
-                            the laptop's screen stays above the whole desk
-     D                      copy every object's style="", every moved
-                            popup's style="" and every text edit (old ->
-                            new) to the clipboard
-
-   The drink and its card are placed per day: ?edit=1&day=mon (tue, wed...)
-   shows that day's, and both lines go on its row in js/desk-data.js.
-
-   Text edits go back by hand: the AirDrop card's into index.html, the
-   drink's ingredients and the business card's lines into js/desk-data.js
-   (an ingredient renamed also needs its picture renamed), the palette
-   card's into js/desk-objects.js initChip.
-
-   The laptop moves and resizes too, but does not rotate: the list on its
-   screen (.hero__work) is placed separately, as stage percentages, and follows it only through the
-   shared --lap-dx/--lap-dy/--lap-s on .stage. Its dump line is the stage's
-   style="".
-
-   It edits the same inline custom properties index.html authors, as
-   percentages of the desk, so what it copies pastes straight back into the
-   markup. Nothing is persisted: a reload restores the file. While it runs,
-   the visitor drag in js/hero-hover.js stands down (isEditing()).
-   ========================================================================== */
 (function () {
   'use strict';
 
@@ -87,8 +45,6 @@
     var HELP = 'click select · drag move · corner resize · knob rotate\n[ ] layer · , . rotate · arrows nudge · Esc\n' +
       'O open popup (edit its text) · Shift-drag popup move · [ ] popup layer · D copy';
 
-    // Popups the editor can open, edit and move. Text edits are kept as
-    // element -> original text; moved popups as a set.
     var POPS = '.airdrop, .ings, .bizcard__card';
     var popSel = null;
     var OPEN = '.desk .airdrop:not([hidden]), .desk .mug.is-open .ings, dialog.bizcard[open]';
@@ -110,9 +66,6 @@
         });
       });
     }
-    // One dump line per popup: a desk popup's style="" for its element in
-    // index.html (plus its prop's --pop-z if layered); a dialog card's offset
-    // as a CSS rule for css/desk.css.
     function popLine(p) {
       if (p.tagName === 'DIALOG') {
         return (p.classList.contains('wada') ? '.bizcard.wada' : '.bizcard:not(.wada)') +
@@ -122,13 +75,10 @@
       return '.' + p.classList[0] + '  style="' + (p.getAttribute('style') || '') + '"' +
         (z ? '   (.' + prop.classList[0] + ' add --pop-z:' + z + ';)' : '');
     }
-    // Links and buttons inside editable text must not fire while editing.
     document.addEventListener('click', function (e) {
       if (e.target.closest('[data-dk-text]')) e.preventDefault();
     }, true);
 
-    // Shift-drag a popup: its left/top, as percentages of the object it
-    // belongs to, so the line pastes straight onto the element in index.html.
     document.addEventListener('pointerdown', function (e) {
       var pop = e.shiftKey && e.button === 0 && e.target.closest(POPS);
       if (!pop) return;
@@ -138,7 +88,6 @@
       var x0 = e.clientX, y0 = e.clientY;
       var dlg = pop.closest('dialog');
       if (dlg) {
-        // A centred dialog card: offset in viewport units, so it scales.
         var dx0 = parseFloat(dlg.style.getPropertyValue('--pop-dx')) || 0;
         var dy0 = parseFloat(dlg.style.getPropertyValue('--pop-dy')) || 0;
         var dmove = function (ev) {
@@ -210,7 +159,6 @@
     }
     function select(el) { sel = el; if (el) popSel = null; draw(); }
 
-    // Pointer drags, for both moving an object and resizing it from the grip.
     function track(e, onMove) {
       var x0 = e.clientX, y0 = e.clientY;
       var d = desk.getBoundingClientRect();
@@ -240,8 +188,6 @@
       }, true);
     });
 
-    // The laptop: its offset lives on .stage, in viewport units, because the
-    // screen it carries is placed against the stage, not the desk.
     function nudgeLaptop(dvw, dsvh) {
       set(stage, '--lap-dx', (get(stage, '--lap-dx') || 0) + dvw, 'vw');
       set(stage, '--lap-dy', (get(stage, '--lap-dy') || 0) + dsvh, 'svh');
@@ -286,8 +232,6 @@
       });
     });
 
-    // Rotate about the object's centre: the knob's angle round it, relative
-    // to where the drag started, added to the authored --r.
     spin.addEventListener('pointerdown', function (e) {
       if (!sel || sel === laptop || e.button !== 0) return;
       e.preventDefault();
@@ -309,12 +253,10 @@
       window.addEventListener('pointerup', up);
     });
 
-    // Editing must not switch the theme, play the track or follow a link.
     desk.addEventListener('click', function (e) {
       if (passing) return;
       if (e.target.closest('[data-drag]')) { e.preventDefault(); e.stopPropagation(); }
     }, true);
-    // A click on the empty desk deselects.
     document.addEventListener('pointerdown', function (e) {
       if (!e.target.closest('.desk [data-drag], .desk .laptop, .dk-grip, .dk-spin, dialog')) select(null);
     });
@@ -330,7 +272,6 @@
             return now === kv[1] ? null : 'text  "' + kv[1] + '"  ->  "' + now + '"';
           }).filter(Boolean))
           .join('\n');
-        // Also logged, for when the clipboard is refused (non-HTTPS, no focus).
         if (navigator.clipboard) navigator.clipboard.writeText(text).catch(function () {});
         console.log(text);
         hud.textContent = 'Copied ' + all.length + ' objects, ' + moved.size + ' popups, ' + edits.size +

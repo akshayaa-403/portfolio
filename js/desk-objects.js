@@ -1,20 +1,3 @@
-/* Desk mode's objects, beyond the lamp and the record player
-   (js/hero-hover.js, which also owns the dragging):
-
-     the laptop's screen   the case studies, as links (.hero__work)
-     the terminal          over the screen; prints only the site's own data
-     the window            curtains that draw; the daylight and the leaf
-                           shadows (js/desk-wall.js) dim behind them
-     the paint chip        today's Wada combination; opens a card about it
-     the drink             a drink a weekday; steam by the clock; rings;
-                           press it and what is in it floats out
-     the phone             AirDrop offers the résumé
-     the card holder       take a card, see it on the page
-     the night             only the lamp and the screen light the desk
-
-   Reads js/desk-data.js, project-data.js, hobby-data.js, readings-data.js
-   and window.portfolioPalette; every fact on the desk comes from those, so
-   it cannot claim more than the site holds. */
 (function () {
   'use strict';
 
@@ -30,9 +13,6 @@
   var H = typeof hobbies !== 'undefined' ? hobbies : {};
   var live = P.filter(function (p) { return !p.archived; });
 
-  /* A card shown full size on the page (the business card, the palette
-     card): a native <dialog>, so Escape, focus trapping and the backdrop
-     come free. Closed by its x or a press on the backdrop. */
   function card(label, html, onClose) {
     var dlg = document.createElement('dialog');
     dlg.className = 'bizcard';
@@ -46,18 +26,12 @@
     return dlg;
   }
   function show(dlg) {
-    // The card's paper is pale by day and dark at night (css/desk.css), and
-    // --accent-deep is tuned to the page; measure the day's colour against
-    // the card's own paper instead.
     var pal = window.portfolioPalette;
     var paper = getComputedStyle(dlg).getPropertyValue('--paper').trim();
     if (pal && pal.against && paper) dlg.style.setProperty('--biz-accent', pal.against(1, 3, paper));
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   }
 
-  /* Something opened on the desk (the AirDrop card, the drink's
-     ingredients) closes on Escape or a press anywhere else; Escape hands
-     focus back to whatever opened it. */
   function dismiss(box, isOpen, close) {
     document.addEventListener('click', function (e) { if (isOpen() && !box.contains(e.target)) close(false); });
     document.addEventListener('keydown', function (e) {
@@ -65,16 +39,10 @@
     });
   }
 
-  /* ---------- the laptop's screen ----------
-     Every case study that is not archived, as a link to its share page.
-     The markup ships the same list for no JS; this keeps it in step with
-     js/project-data.js. */
   var TOKENS = ['var(--graph-projects)', 'var(--graph-hobbies)', 'var(--graph-name)'];
   function initScreen() {
     var ul = document.querySelector('[data-screen-list]');
     if (!ul || !live.length) return;
-    // Desktop shortcuts: an icon over the name. The description is for the
-    // phone's list, where there is room for it.
     ul.innerHTML = live.map(function (p, i) {
       var glyph = D.icons[p.id] || D.icons.fallback;
       return '<li><a class="shortcut" href="' + safeUrl('work/' + encodeURIComponent(p.id) + '.html') + '">' +
@@ -86,13 +54,6 @@
     initProjectWindow(ul);
   }
 
-  /* ---------- a window on the laptop ----------
-     On the desk (900px and up), a shortcut opens a small window on the
-     screen instead of leaving the page: the project's demo loop (or its
-     screenshot when it has none), its line and result, and the way on to
-     the case study (owner's pick, 2026-12-10). Below 900px the shortcuts are
-     app icons and stay plain links. The loop is muted and does not play
-     under reduced motion. */
   var wide = window.matchMedia('(min-width: 900px)');
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
   function initProjectWindow(ul) {
@@ -116,13 +77,12 @@
       var id = encodeURIComponent(p.id);
       win.querySelector('.lwin__t').textContent = p.title;
       var media = win.querySelector('.lwin__media');
-      // The demo loop where there is one (js/desk-data.js demos), else the screenshot.
       media.innerHTML = (D.demos || []).indexOf(p.id) >= 0
         ? '<video muted loop playsinline' + (still.matches ? '' : ' autoplay') +
           ' poster="public/assets/demos/' + id + '.webp" src="public/assets/demos/' + id + '.mp4"></video>'
         : shot ? '<img src="' + safeUrl(shot) + '" alt="">' : '';
       win.querySelector('.lwin__text').innerHTML =
-        '<p class="lwin__tag">' + esc(p.tagline || '') + '</p>' +
+        '<p class="lwin__tag">' + esc(p.headline || p.tagline || '') + '</p>' +
         (p.metric ? '<p class="lwin__metric">' + esc(p.metric) + '</p>' : '') +
         '<p class="lwin__acts"><a class="lwin__go" href="' + safeUrl(a.getAttribute('href')) + '">Open case study →</a>' +
         (p.demo ? '<a href="' + safeUrl(p.demo) + '" target="_blank" rel="noopener noreferrer">Live demo ↗</a>' : '') + '</p>';
@@ -157,10 +117,6 @@
     wide.addEventListener('change', function () { close(false); });
   }
 
-  /* ---------- the terminal ----------
-     A real form with a labelled input, over the screen. Every line it
-     prints is read from the site's own data; nothing is typed in by hand
-     except the command names. */
   var openTerm = function () {}, closeTerm = function () {};
   function initTerm() {
     var form = document.querySelector('[data-term]');
@@ -309,15 +265,10 @@
         e.preventDefault(); back = Math.min(history.length, back + 1); input.value = history[back] || '';
       }
     });
-    // A click anywhere on the terminal (not a link) goes to the prompt.
     form.addEventListener('click', function (e) { if (!e.target.closest('a')) input.focus({ preventScroll: true }); });
     if (door) door.addEventListener('click', function () { openTerm(''); });
   }
 
-  /* ---------- the window and its curtains ----------
-     Session only: nothing is saved. Drawing them dims the daylight beam and
-     the wall's leaf shadows (desk-wall.js listens for curtainchange); the
-     theme stays on the clock, and the lamp is still the only switch. */
   function initWindow() {
     var btn = desk.querySelector('[data-curtains]');
     if (!btn) return;
@@ -335,9 +286,6 @@
     sync();
   }
 
-  /* ---------- today's palette ----------
-     The chip shows the day's three colours; pressed, it opens a card about
-     where they come from. */
   function initChip() {
     var chip = desk.querySelector('[data-chip]');
     var pal = window.portfolioPalette;
@@ -370,11 +318,7 @@
     });
   }
 
-  /* ---------- the mug ---------- */
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  /* The drink is the owner's photograph of it, cut out
-     (public/assets/drinks/<id>.webp), with steam or condensation laid over it
-     by CSS. */
   var STEAM = function (x, y) {
     return '<g class="mug__steam" fill="none" stroke-width="2.2" stroke-linecap="round" transform="translate(' + x + ' ' + y + ')">' +
       '<path d="M-10 14c-4-5 4-8 0-14"/><path d="M0 12c-4-5 4-8 0-14"/><path d="M10 14c-4-5 4-8 0-14"/></g>';
@@ -388,14 +332,12 @@
     'zen-garden': { dew: [0.1, 0.22, 0.92, 0.96] },
     'diet-coke': { dew: [0.08, 0.15, 0.6, 0.97] }
   };
-  var OLD_MUG_CM = 9;   // what the old drawn mug stood for
+  var OLD_MUG_CM = 9;
 
   function steamFx(at) {
     return '<span class="drink__steam" style="left:' + at[0] * 100 + '%;top:' + at[1] * 100 + '%;width:' + at[2] * 100 + '%">' +
       '<svg viewBox="-20 -2 40 22" aria-hidden="true" focusable="false">' + STEAM(0, 0) + '</svg></span>';
   }
-  // Beads scattered over the glass at random each load, each on its own
-  // slow loop: it forms, swells, slides a little way down and is gone.
   function dewFx(box) {
     var beads = '';
     for (var i = 0; i < 12; i++) {
@@ -407,25 +349,18 @@
       'width:' + (box[2] - box[0]) * 100 + '%;height:' + (box[3] - box[1]) * 100 + '%">' + beads + '</span>';
   }
 
-
   function initMug() {
     var mug = desk.querySelector('[data-mug]');
     var btn = mug && mug.querySelector('.mug__btn');
     var list = mug && mug.querySelector('.ings');
     if (!btn || !list) return;
     var d = new Date().getDay();
-    // ?edit=1&day=tue shows another day's drink, to place it.
     var ask = window.isEditing() && /[?&]day=(sun|mon|tue|wed|thu|fri|sat)/.exec(location.search);
     if (ask) d = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(ask[1]);
     var drink = D.drinks[d] || D.drinks[0];
-    // Each day's drink and card have their own places (js/desk-data.js).
     mug.style.cssText += drink[5] || '';
     list.style.cssText += drink[6] || '';
     var id = drink[0], fx = FX[id] || {};
-    // Real sizes: the inline --w is the old 9 cm mug's width, its height
-    // 70/64 of that; this drink is scaled by its own height in cm, and lifted
-    // by the difference so it stands where the mug stood.
-    // Multiples of --w, so resizing in the desk editor shows at once.
     var refH = 70 / 64, h = refH * (drink[3] || OLD_MUG_CM) / OLD_MUG_CM;
     var img = new Image();
     img.className = 'drink__img';
@@ -442,8 +377,6 @@
     mug.setAttribute('data-drink', id);
     mug.classList.toggle('is-iced', !drink[2]);
 
-    // What is in it: a ruled card beside the glass, shown when the drink is
-    // pressed (css/desk.css).
     list.innerHTML = (drink[4] || []).map(function (x) {
       var src = 'public/assets/drinks/ingredients/' + encodeURIComponent(x.replace(/\s+/g, '-')) + '.webp';
       return '<li><img src="' + src + '" alt="" decoding="async">' + esc(x) + '</li>';
@@ -469,9 +402,6 @@
     sync();
   }
 
-  /* ---------- the phone ----------
-     Lying on the desk; pressed, AirDrop offers the résumé. Accept opens the
-     PDF, Decline puts the card away. */
   function initPhone() {
     var btn = desk.querySelector('.phone__btn');
     var box = btn && btn.parentNode;
@@ -489,9 +419,6 @@
     dismiss(box, open, function (refocus) { set(false, refocus); });
   }
 
-  /* ---------- the card holder ----------
-     Taking a card shows it, full size, on the page. Nothing is downloaded
-     (owner's request, 2026-10-24). Every field is already on the page. */
   function ico(id) {
     return id ? '<svg class="bizcard__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-' + id + '"></use></svg>' : '';
   }
@@ -515,9 +442,6 @@
             }).join('') +
             '<li><a href="' + safeUrl(c.resume) + '" target="_blank" rel="noopener noreferrer">' + ico('resume') + 'Résumé (PDF)</a></li>' +
           '</ul></div>' +
-          // The QR is a link: scanning it on a phone or pressing it here opens
-          // the résumé. It stands as a tree (js/qr-tree.js) and lies flat into
-          // the code on hover; the buttons under it change the season.
           '<div class="bizcard__tree">' +
           '<a class="bizcard__qr" href="' + safeUrl(c.resume) + '" target="_blank" rel="noopener noreferrer" ' +
             'aria-label="Résumé (PDF), opens in a new tab"><canvas class="qt" aria-hidden="true"></canvas>' +
@@ -554,7 +478,6 @@
     });
   }
 
-  /* ---------- rings where the mug stood ---------- */
   var rings = desk.querySelector('.desk__rings');
   function ring(r) {
     if (!rings || !r || !r.width) return;
@@ -567,8 +490,6 @@
     while (rings.children.length > 8) rings.removeChild(rings.firstChild);
   }
 
-  /* ---------- the night ----------
-     The screen's glow, for css/desk.css's .desk__night, in px of the desk. */
   function initNight() {
     var glass = desk.querySelector('.laptop__screen');
     if (!glass) return;
@@ -584,9 +505,6 @@
     place();
   }
 
-  /* ---------- drops and tidying ----------
-     Nothing on the desk moves unless it is dragged (owner's request,
-     2026-11-12: the drift every 45 s was removed). */
   api.on('drop', function (el, from) {
     if (el.matches('[data-mug]')) ring(from);
   });
@@ -607,10 +525,6 @@
     initNight();
   });
 
-  /* Dev-only: js/annotate.js and js/desk-editor.js are fetched solely under
-     ?edit=1, so real visitors never download or run them; both self-gate on
-     the same param too. Lives here, not inline in index.html, so the CSP
-     needs no 'unsafe-inline' for scripts. */
   if (window.isEditing()) {
     ['js/annotate.js', 'js/desk-editor.js'].forEach(function (src) {
       var el = document.createElement('script');

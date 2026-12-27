@@ -39,7 +39,6 @@
   if (!gl) return;
   desk.insertBefore(canvas, desk.firstChild);
 
-  // [lit wall, full shadow] per period.
   var MODES = {
     morning: ['#f9f7f6', '#f0ebea'],
     day:     ['#f9d4b8', '#d6bda7'],
@@ -87,7 +86,6 @@
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-  // A bare wall until the first frame arrives.
   var tex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
@@ -97,8 +95,6 @@
   gl.uniform1i(u.tLeaves, 0);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
 
-  // Made on first sight of the desk, so graph and mosaic never fetch it.
-  // Muted with no audio track: nothing on the site may start a sound.
   var video = null;
   function film() {
     if (video) return;
@@ -120,17 +116,22 @@
     return [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16) / 255; });
   }
   function target() {
-    var m = MODES[document.documentElement.getAttribute('data-time')] || MODES.day;
+    var r = document.documentElement;
+    if (r.hasAttribute('data-vibe')) {
+      var lit = getComputedStyle(r).getPropertyValue('--v-bg').trim();
+      if (/^#[0-9a-f]{6}$/i.test(lit)) {
+        var c = rgb(lit), dark = c[0] + c[1] + c[2] < 1.2;
+        return [c, c.map(function (v) { return dark ? v * 0.55 : v * 0.8; })];
+      }
+    }
+    var m = MODES[r.getAttribute('data-time')] || MODES.day;
     return [rgb(m[0]), rgb(m[1])];
   }
   var col = target();
-  // 0 open, 1 curtains drawn; eased toward shutTarget() like the colours,
-  // so the shadows go in about a second and fade back in over about two.
   function shutTarget() { return desk.classList.contains('is-shut') ? 1 : 0; }
   function isNight() { return document.documentElement.getAttribute('data-time') === 'night'; }
   var shut = shutTarget();
 
-  // Size to the desk; cover-fit the video, centred.
   var W = 0, H = 0;
   function resize() {
     W = desk.clientWidth; H = desk.clientHeight;
@@ -156,7 +157,6 @@
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
 
-  // A period change eases the colours over about a second and a half.
   function ease(a, b) { for (var i = 0; i < 3; i++) a[i] += (b[i] - a[i]) * 0.03; }
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
   var raf = 0, onScreen = true;
@@ -188,6 +188,7 @@
   new ResizeObserver(wake).observe(desk);
   document.addEventListener('visibilitychange', wake);
   window.addEventListener('themechange', wake);
+  window.addEventListener('vibechange', function () { window.setTimeout(wake, 60); });
   window.addEventListener('curtainchange', wake);
   if (still.addEventListener) still.addEventListener('change', wake);
   wake();

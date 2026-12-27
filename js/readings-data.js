@@ -1,37 +1,3 @@
-/* Reading list. A bare global, like js/hobby-data.js, so the Node tools can
-   evaluate this file directly.
-
-   Rendered as a shelf (renderReadings in js/script.js): each book stands as a
-   spine and turns in place to show its cover. The spine is drawn rather than
-   photographed, in `spine`: the cover's own dominant colour, written here by
-   tools/spine-colours.py (re-run it after adding a cover). The ink on it is
-   chosen at run time from that colour's measured luminance, so a pale spine
-   gets dark type. The back of the book is the spine's colour too. A book
-   with no `cover` is black, with its title on the front, until one is
-   supplied. The cover is the only image.
-
-   Every book is drawn at its real size, on one scale, so the shelf has the
-   unevenness a real shelf has. `heightMm` and `widthMm` are the trim of the
-   edition whose cover is shown; `pages` drives the thickness of the spine.
-   Trims and page counts are from the retail listing the cover was taken
-   from where it states them, else Open Library, else the standard trim for
-   the edition's format. Set `hardback: true` on a book bound in boards; it
-   only thickens the spine.
-
-   Covers live in public/assets/readings/ (Amazon scans, or a seller's
-   photographs straightened to the book's outline).
-
-   Shape: { groups: [{ topic, books: [{ title, author, cover?, spine?,
-                              heightMm, widthMm, pages, hardback?,
-                              current?, note? }] }] }
-
-   `current: true` marks the book being read now: it stands last on the
-   shelf, face out, under "Currently reading".
-
-   `note` is one line, shown under the shelf.
-
-   Groups are genres, and within each the books stand tallest first, so the
-   shelf steps down genre by genre (owner's request, 2026-10-23). */
 var readings = {
   groups: [
     {

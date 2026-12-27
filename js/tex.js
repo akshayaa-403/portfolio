@@ -1,16 +1,3 @@
-/* Minimal TeX renderer — just the subset the case studies actually use.
-
-   MathJax and KaTeX are both a CDN request and a build step away from a site
-   that is deliberately buildless and offline-safe, and they are ~300KB to
-   typeset eight short formulas. This handles what those eight need — fractions,
-   sums with limits, sub/superscripts, Greek, \text, \sqrt, delimiters — and
-   nothing else. Anything unrecognised falls through as literal text rather
-   than breaking, so an unsupported macro degrades to readable source.
-
-   Exposes window.renderTex(texString) -> HTML string.
-
-   ponytail: hand-rolled subset, swap for KaTeX if the notation ever needs
-   matrices, integrals or alignment. */
 (function () {
   'use strict';
 
@@ -36,7 +23,6 @@
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  /* Read one argument: a {...} group, a \macro, or a single character. */
   function arg(src, i) {
     while (src[i] === ' ') i++;
     if (src[i] === '{') {
@@ -87,13 +73,13 @@
           out += '<span class="tex-' + name + '">' + walk(g.body) + '</span>';
           i = g.next; continue;
         }
-        if (name === 'left' || name === 'right') {           // sizing hints: drop
+        if (name === 'left' || name === 'right') {
           i += 1 + name.length; continue;
         }
         if (name === 'big' || name === 'Big' || name === 'bigg' || name === 'Bigg') {
           i += 1 + name.length; continue;
         }
-        if (name === 'arg') {                                 // \arg\max
+        if (name === 'arg') {
           out += '<span class="tex-op">arg</span>'; i += 4; continue;
         }
         if (name === 'max' || name === 'min' || name === 'log' || name === 'exp' ||
@@ -114,14 +100,11 @@
           out += '<span' + cls + '>' + SYM[name] + '</span>';
           i += 1 + name.length; continue;
         }
-        // unknown macro: emit the name so it stays readable
         out += esc(name || ''); i += m ? m[0].length : 1; continue;
       }
 
       if (ch === '^' || ch === '_') {
         var s = arg(src, i + 1);
-        // A sum/prod immediately before takes limits under/over rather than
-        // as a script, which is what makes \sum_{f} read correctly.
         var isBig = /class="tex-bigop"[^<]*>[∑∏∫]<\/span>$/.test(out);
         if (isBig && ch === '_') {
           out = out.replace(/(<span class="tex-bigop">[\s\S]*?<\/span>)$/,
@@ -142,6 +125,6 @@
 
   window.renderTex = function (tex) {
     try { return walk(String(tex)); }
-    catch (e) { return esc(tex); }   // never let a bad formula break the page
+    catch (e) { return esc(tex); }
   };
 })();

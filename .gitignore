@@ -39,3 +39,6 @@ sygnius work/
 # Python bytecode caches.
 __pycache__/
 new_images/
+
+# Plane options the owner chose from; the site uses public/assets/plane/.
+plane-img/

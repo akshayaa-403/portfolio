@@ -1,30 +1,3 @@
-/* --------------------------------------------------------------------------
-   Experience (index.html #experience): a tape measure with the roles'
-   badges hanging from it on lanyards.
-
-   The tape runs oldest first, one tick a month from Jan 2025 to Sep 2026,
-   one segment per role with its span in its colour under it. Each badge is
-   a tall ID card whose lanyard (a stitched ribbon, the badge's ::after)
-   drops straight from its role's span to a clip through the card's slot.
-
-   A badge shows company, role and dates. Pressing it opens its description
-   to its right (js/script.js initExperience). The cards never change size;
-   the tape rescales instead: the open role's months spread out to make
-   room, the others close up, and each lanyard slides along the tape with
-   its span like a curtain ring on a rod. The script swings each card like
-   a pendulum as it moves. Below 900px the badges are a swipe row, the lanyards go and a
-   description opens under its badge.
-
-   Each role wears one of the day's three --graph-* colours, which
-   js/palette.js measures to 4.5:1 against the page ground, so --bg text on
-   them clears 4.5:1 too.
-   -------------------------------------------------------------------------- */
-
-/* Shared by the tape and the badges. --xp-drop: tape to card top, the
-   lanyard's length. --xp-min: the least a role's column may be, a card and
-   its margin. The panel is what is left once two closed columns and the
-   open card are placed. cqw is the section's width, so that is known before
-   the panel has finished opening and its text never reflows on the way. */
 .xp > .wrap {
   --xp-drop: 84px;
   --xp-w: clamp(190px, 21cqw, 236px);
@@ -35,21 +8,12 @@
   container-type: inline-size;
 }
 
-/* The tape and the row of badges are the same three columns: flex-grow is
-   the role's months (--m), so at rest the tape is to scale, except that no
-   column is narrower than a card. Opening a role gives its column the room
-   it needs (--g: 60), on the tape and under it alike, so its months spread
-   out, the others close up, and every lanyard still hangs straight down
-   from its own role's span. */
 .xp__seg,
 .xp__item { --g: var(--m); flex: var(--g) 1 0; min-width: var(--xp-min); }
 .xp__seg.is-open,
 .xp__item.is-open { --g: 60; }
 
 .xp__tape { display: flex; margin: 8px 0 0; padding-bottom: 9px; }
-/* One role's stretch of tape: a tick a month along the top edge, a long one
-   every quarter (--q: months to the first quarter after the role starts).
-   The outline is box-shadow so it takes no width from the columns. */
 .xp__seg {
   position: relative;
   height: 30px;
@@ -64,7 +28,6 @@
 }
 .xp__seg:first-child { border-radius: 3px 0 0 3px; box-shadow: inset 1px 1px var(--line-strong), inset 0 -1px var(--line-strong); }
 .xp__seg:last-child { border-radius: 0 3px 3px 0; box-shadow: inset -1px 1px var(--line-strong), inset 0 -1px var(--line-strong); }
-/* The role's span, in its colour, under its stretch of tape. */
 .xp__seg::after {
   content: '';
   position: absolute;
@@ -88,7 +51,6 @@
   font-style: normal;
   letter-spacing: 0.08em;
 }
-/* The year line inside a role's stretch. */
 .xp__seg + .xp__seg .xp__year { border-left: 2px solid var(--ink); }
 
 .xp__roles {
@@ -99,7 +61,6 @@
 }
 .xp__item { position: relative; display: flex; justify-content: center; align-items: flex-start; gap: 14px; }
 
-/* The card: a tall ID badge, with a faint barcode at its foot. */
 .xp__badge {
   position: relative;
   flex: none;
@@ -116,7 +77,6 @@
     var(--surface);
   box-shadow: var(--shadow-card);
 }
-/* The punched slot the clip goes through. */
 .xp__badge::before {
   content: '';
   align-self: center;
@@ -127,8 +87,6 @@
   background: var(--bg-sunken);
   box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.3);
 }
-/* The lanyard: a stitched ribbon from the role's span straight down to the
-   clip. Its column is its span's width, so it never needs to slant. */
 .xp__badge::after {
   content: '';
   position: absolute;
@@ -142,7 +100,6 @@
     linear-gradient(90deg, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 2.5px, rgb(255 255 255 / 0.28) 2.5px 3.5px, transparent 3.5px calc(100% - 3.5px), rgb(255 255 255 / 0.28) calc(100% - 3.5px) calc(100% - 2.5px), transparent calc(100% - 2.5px) calc(100% - 1px), rgb(0 0 0 / 0.22) calc(100% - 1px)),
     var(--c);
 }
-/* The clip: from the ribbon's end down through the slot. */
 .xp__co::before {
   content: '';
   position: absolute;
@@ -165,7 +122,6 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-/* The company's name is the button; its ::after covers the whole card. */
 .xp__open {
   padding: 0;
   border: 0;
@@ -183,7 +139,6 @@
 .xp__role { margin: 0; color: var(--ink); font: 400 25px/1.15 var(--font-serif); }
 .xp__when { margin: 10px 0 0; color: var(--ink-muted); font: 400 12px/1.45 var(--font-mono); }
 
-/* --- the description --- */
 .xp__lines {
   margin: 0;
   padding-left: 1em;
@@ -205,11 +160,6 @@
 .xp__case::after { content: ' \2192'; white-space: pre; }
 .xp__case:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* With the script, a description is hidden until its card is pressed. The
-   outer box grows to the panel's width while the inner one is already that
-   wide, so the text is uncovered rather than reflowed, and the inner one
-   slides out from behind the card. The 14px of padding is room for the
-   bubble's point and the note's tilt and shadow. */
 .js .xp__more {
   flex: none;
   width: 0;
@@ -226,11 +176,8 @@
 }
 .js .xp__more-in { width: var(--xp-panel); translate: -32px 0; }
 .js .xp__item.is-open .xp__more-in { translate: 0 0; }
-/* A closed panel takes no room: its padding is cancelled by its margin and
-   the gap before it closes. */
 .js .xp__item:not(.is-open) { gap: 0; }
 
-/* The description: a speech bubble pointing at its card. */
 .xp__more-in {
   position: relative;
   margin-top: 40px;
@@ -262,13 +209,9 @@
     transition: width 0.65s var(--xp-ease), opacity 0.4s ease 0.15s, visibility 0s;
   }
   .js .xp__more-in { transition: translate 0.55s var(--xp-ease) 0.1s; }
-  /* The card hangs from the top of its lanyard: the script swings it. */
   .js .xp__badge { transform-origin: 50% calc(-1 * var(--xp-drop)); }
 }
 
-/* Below 900px the badges are a row you swipe under the tape (as the
-   project tiles, css/style.css §7); the lanyards no longer line up, so go,
-   and a description opens under its badge. */
 @media (max-width: 899.98px) {
   .xp__badge::after,
   .xp__co::before { display: none; }
@@ -295,5 +238,4 @@
   .xp__more-in::before { left: 34px; top: -8px; rotate: 135deg; }
 }
 
-/* Without the script every description shows under its badge. */
 html:not(.js) .xp__item { flex-direction: column; align-items: center; gap: 14px; }

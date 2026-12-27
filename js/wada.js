@@ -1,14 +1,3 @@
-/* Sanzo Wada, *A Dictionary of Color Combinations* (1933-34).
-
-   The 105 three-colour combinations the site draws its palette from. A bare
-   global, like js/project-data.js and js/hobby-data.js, so js/palette.js and
-   the Node tools can both read it without a bundler.
-
-   These are the 120 three-wide combinations in the dictionary minus the ones
-   whose three colours stop being told apart once lightness is bent to the
-   theme. Hue and saturation are Wada's and are never altered; only lightness
-   is stepped, and only until the colour measures against the ground it has to
-   sit on. See js/palette.js. */
 var WADA = [
     ['#6c2b11','#d99e73','#405416'],
     ['#d60036','#ffb852','#00d973'],

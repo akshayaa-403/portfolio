@@ -1,18 +1,3 @@
-/* Loaded on every page: shared per-page chores (footer year) plus the
-   theme.
-
-   The theme follows the viewer's clock: js/boot.js has already written
-   data-time (morning / day / evening / night) and, for evening and night,
-   data-theme="dark", before first paint — except evening in desk mode, which
-   is light (emilycampbell.co's periods; css/style.css). This file keeps that true while the
-   page stays open — a period boundary passing turns the page with it — and
-   owns the override.
-
-   The override, for the rest of this tab's session, comes from two places:
-   the greeting's time-of-day menu, which picks any period or hands back to
-   the clock ("Auto"), and the lamps (the nav lamp, and the desk lamp in desk
-   mode), which flip between light and dark. It lives in sessionStorage, so
-   the next visit starts from the clock again. */
 (function () {
   'use strict';
 
@@ -30,6 +15,8 @@
   }
 
   function isDark(period) {
+    var v = root.getAttribute('data-vibe');
+    if (v && window.vibeDark) return window.vibeDark(v);
     return period === 'night' ||
       (period === 'evening' && root.getAttribute('data-mode') !== 'desk');
   }
@@ -45,7 +32,6 @@
     if (isDark(period)) root.setAttribute('data-theme', 'dark');
     else root.removeAttribute('data-theme');
     if (changed || current() !== was) {
-      // Let the rest of the page react (the lamp, the figures, the switch).
       window.dispatchEvent(new CustomEvent('themechange', {
         detail: { theme: current(), time: period }
       }));
@@ -54,38 +40,29 @@
 
   function settle() { apply(override() || natural()); }
 
-  // A period, or null / 'auto' to follow the clock again.
   function choose(period) {
     try {
       if (PERIODS.indexOf(period) >= 0) sessionStorage.setItem(KEY, period);
       else sessionStorage.removeItem(KEY);
     } catch (e) {
-      // No storage: change this page only.
       apply(PERIODS.indexOf(period) >= 0 ? period : natural());
       return;
     }
     settle();
   }
 
-  // Exposed so anything else on the page can drive the theme.
   window.portfolioTheme = {
     get: current,
     time: function () { return root.getAttribute('data-time'); },
     natural: natural,
     choice: override,
     set: choose,
-    // Light to dark or back. Landing on the clock's own side of the line
-    // hands control back to it rather than pinning a period.
     toggle: function () {
       var target = current() === 'dark' ? 'day' : 'night';
       choose(isDark(natural()) === (target === 'night') ? null : target);
     }
   };
 
-  /* Publish the real header height as --header-h. The hero pulls itself up by
-     this amount to sit under the sticky bar; a hardcoded fallback is wrong at
-     every breakpoint where the bar grows (the mobile toggle is taller than the
-     desktop nav row). Measured rather than guessed. */
   function initHeaderHeight() {
     var header = document.querySelector('.site-header');
     if (!header) return;
@@ -97,10 +74,6 @@
     new ResizeObserver(set).observe(header);
   }
 
-  /* The lamp in the header, on every page (hidden in desk mode at 900px and
-     up, where the desk's own lamp is the switch). Its glow is drawn in CSS
-     from data-time, so nothing here writes into the button, which would
-     throw the drawing away. */
   function initToggle() {
     var btn = document.querySelector('[data-theme-toggle]');
     if (!btn) return;
@@ -119,9 +92,6 @@
     sync();
   }
 
-  /* The time-of-day menu under the greeting. A native popover (light dismiss
-     and Escape come with it); placed under its button when it opens, since
-     the top layer does not know where the button is. */
   var NAMES = { morning: 'Morning', day: 'Afternoon', evening: 'Evening', night: 'Night' };
   function initPicker() {
     var btn = document.querySelector('[data-time-btn]');
@@ -167,10 +137,8 @@
   }
 
   function init() {
-    // js/boot.js has normally set data-time already; settle() is a no-op then,
-    // and the reconcile if it did not run.
     settle();
-    // Check the clock once a minute, so evening arrives on an open page.
+    window.addEventListener('vibechange', settle);
     setInterval(function () { if (!override()) settle(); }, 60000);
     initHeaderHeight();
     initToggle();

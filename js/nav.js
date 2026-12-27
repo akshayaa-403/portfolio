@@ -1,14 +1,3 @@
-/* The header, shared by every page. Three jobs, all of them the bar's own,
-   and a fourth for the footer (4, the paper plane):
-
-   1. the narrow-screen panel. The links leave the bar below 899.98px, which is
-      the same breakpoint the CSS moves them at. Without this the panel has
-      nothing to set [hidden] and floats permanently over the page on phones.
-   2. hide on the way down, show on the way up. After emilycampbell.co: the bar
-      is fixed and transparent, so it would otherwise sit on top of the reading
-      for the whole page. It leaves on a downward scroll and comes back the
-      moment the reader turns round, which is when a nav is wanted.
-   3. the clock and the greeting on the right, from the reader's own clock. */
 (function () {
   'use strict';
 
@@ -26,8 +15,6 @@
     function open() {
       nav.hidden = false;
       btn.setAttribute('aria-expanded', 'true');
-      // Move focus into the panel so keyboard and screen-reader users land
-      // where the menu opened rather than being left behind on the button.
       var first = nav.querySelector('a');
       if (first) first.focus();
     }
@@ -35,9 +22,6 @@
       if (mq.matches) {
         close();
       } else {
-        // Wide layout: the nav is a plain visible row, not a disclosure, so
-        // the button's expanded state is meaningless — drop it entirely
-        // rather than claiming "collapsed" about something on screen.
         nav.hidden = false;
         btn.removeAttribute('aria-expanded');
       }
@@ -48,7 +32,6 @@
     });
 
     nav.addEventListener('click', function (e) {
-      // closest(), not tagName: a click can land on a child <span> or <svg>.
       if (mq.matches && e.target.closest && e.target.closest('a')) close();
     });
 
@@ -63,11 +46,6 @@
     sync();
   }
 
-  /* ---------- hide on the way down, show on the way up ----------
-     Three states, the reference's own: `top` while the page is at the top,
-     `hidden` once the reader has gone down past the bar's own height, and
-     `revealed` the moment they come back up. The panel being open pins it
-     open — a menu that slides away under the reader's finger is a bug. */
   function initReveal() {
     var header = document.getElementById('site-header');
     if (!header) return;
@@ -81,11 +59,8 @@
 
       if (y <= 8) header.setAttribute('data-nav-state', 'top');
       else if (open) header.setAttribute('data-nav-state', 'revealed');
-      // The 6px of slop is what stops a trackpad's jitter flickering the bar.
       else if (y > last + 6 && y > header.offsetHeight) {
         header.setAttribute('data-nav-state', 'hidden');
-        // The time-of-day menu is in the top layer, so it does not travel
-        // with the bar: left open, it stayed stranded over the page.
         var menu = document.getElementById('timepick-menu');
         if (menu && menu.hidePopover && menu.matches(':popover-open')) menu.hidePopover();
       } else if (y < last - 6) {
@@ -102,20 +77,11 @@
     update();
   }
 
-  /* ---------- the clock ----------
-     The reader's own local time and the greeting that goes with it, in the
-     right-hand slot. Ticks on the minute rather than the second: nothing here
-     needs a second hand, and a repaint every second for decoration is rude to
-     a battery. */
   function initClock() {
     var t = document.querySelector('[data-clock-time]');
     var g = document.querySelector('[data-clock-greeting]');
     if (!t && !g) return;
 
-    // Named from the period the page is SHOWING (data-time), not the clock,
-    // so a chosen "Night" at noon says "Good night" and the page never says
-    // "Good evening" in daylight colours. It is also the time-of-day menu's
-    // button (js/theme.js).
     var GREETING = { morning: 'Good morning', day: 'Good afternoon',
                      evening: 'Good evening', night: 'Good night' };
     function greet() {
@@ -133,15 +99,11 @@
           (h < 12 ? ' AM' : ' PM');
       }
       greet();
-      // Line up with the wall clock rather than drifting a second per minute.
       window.setTimeout(tick, 60000 - (d.getSeconds() * 1000 + d.getMilliseconds()));
     }
     tick();
   }
 
-  /* 4. Back to top: the footer's paper plane flies up the page ahead of the
-     scroll (owner's pick, 2026-12-10). A copy flies; the one in the footer
-     hides until it lands. Under reduced motion it is a plain jump. */
   function initPlane() {
     document.addEventListener('click', function (e) {
       var a = e.target.closest('.site-footer__up');
@@ -154,6 +116,8 @@
         fly.classList.add('plane--fly');
         fly.style.left = r.left + 'px';
         fly.style.top = r.top + 'px';
+        var rx = Math.max(120, (r.left + r.width / 2 - 48) / 2), ry = Math.max(80, Math.min(window.innerHeight * 0.6, r.top - 48));
+        fly.style.offsetPath = 'path("M 0 0 A ' + rx.toFixed(0) + ' ' + ry.toFixed(0) + ' 0 0 0 ' + (-2 * rx).toFixed(0) + ' 0")';
         document.body.appendChild(fly);
         plane.style.visibility = 'hidden';
         fly.addEventListener('animationend', function () {
@@ -167,10 +131,25 @@
     });
   }
 
+  function initKeys() {
+    var armed = 0;
+    document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing) return;
+      if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+      if (document.querySelector('dialog[open]')) return;
+      var k = e.key.toLowerCase(), was = armed;
+      armed = k === 'g' ? Date.now() : 0;
+      if (k === 'g' || Date.now() - was > 1500 || !/^[a-z]$/.test(k)) return;
+      var a = document.querySelector('a[data-key="' + k + '"]');
+      if (a) { e.preventDefault(); a.click(); }
+    });
+  }
+
   window.onReady(function () {
     init();
     initReveal();
     initClock();
     initPlane();
+    initKeys();
   });
 })();

@@ -1,23 +1,10 @@
-/* ==========================================================================
-   Annotate — dev-only comment layer. Enable with ?edit=1 on index.html, the
-   only page that loads it; never loaded otherwise.
-
-     Alt-click anywhere   drop a comment pin at that spot
-     click a pin          edit / delete it
-     C                    copy all comments on this page to clipboard
-
-   Comments are keyed to the nearest element (id, or a short CSS path) plus a
-   percentage offset within it, so the dump tells Claude *what* you meant even
-   after layout shifts. Nothing is persisted — reload clears the layer.
-   ========================================================================== */
 (function () {
   'use strict';
 
   if (!window.isEditing()) return;
 
-  var pins = [];   // {x, y, text, target, el}
+  var pins = [];
 
-  /* A short, human-readable locator for the element under a point. */
   function locate(el) {
     if (!el || el === document.body) return 'page';
     if (el.id) return '#' + el.id;
@@ -31,7 +18,6 @@
 
   function addPin(clientX, clientY) {
     var under = document.elementFromPoint(clientX, clientY);
-    // Ignore our own UI.
     if (under && under.closest('.annot-pin, .annot-bar, .annot-edit')) return;
     var target = locate(under);
     var r = under ? under.getBoundingClientRect() : { left: 0, top: 0, width: 1, height: 1 };

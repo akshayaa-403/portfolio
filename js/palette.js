@@ -1,50 +1,9 @@
-/* The palette — one Sanzo Wada combination, driving the whole site.
-
-   This used to live inside js/field.js and colour only the graph's dots. It
-   now sits on its own and on every page, because the three colours are the
-   site's accent family in every mode: links, buttons, chips, rules,
-   the marginalia, the gutter figures and the graph itself all come out of the
-   same three.
-
-   WHERE THE COLOURS COME FROM
-   Sanzo Wada's *A Dictionary of Color Combinations* (1933-34), the study of
-   colour harmony: 348 combinations, of which 120 are exactly three colours
-   wide. The 105 kept below are those 120 minus the ones whose three colours
-   stop being told apart once lightness is bent to the theme. Hue and
-   saturation are always Wada's — the harmony he published lives in those.
-
-   WHEN IT ROLLS
-   Once a day, by the viewer's own calendar date: everyone who visits on the
-   same day sees the same combination, it never changes underneath someone
-   navigating, and tomorrow is a new one.
-
-   WHEN IT APPLIES
-   On every page — the desk and every other page wear the day's combination.
-
-   HOW IT STAYS READABLE
-   Nothing here is used at the value Wada wrote down. Every token is stepped
-   toward the safe end until it MEASURES against the current ground: 4.5:1 for
-   anything that carries text, 3:1 for a mark, 7:1 for the deep tier. HSL
-   lightness is not luminance — a Wada yellow at L 46% is invisible on paper
-   and a deep blue at L 46% is invisible in dark mode — so the loop below
-   tests real relative luminance and stops when it passes, rather than
-   trusting a number that looks about right.
-
-   Which way to step is decided from the ground's own measured luminance, not
-   from `data-theme`, which is absent when the OS is deciding.
-
-   Loaded on every page, straight after js/boot.js. */
 (function () {
   'use strict';
 
   var WADA = window.__WADA__ || [];
 
   var root = document.documentElement;
-
-  /* ---------- colour maths ----------
-     Small, exact, and shared: the case-study widgets (js/article.js) read these
-     off window.portfolioPalette rather than keeping a second copy that can
-     drift. */
 
   function toHsl(css) {
     var m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(String(css || '').trim());
@@ -92,10 +51,6 @@
     return 'hsl(' + hsl.h.toFixed(0) + ',' + hsl.s.toFixed(0) + '%,' + hsl.l.toFixed(0) + '%)';
   }
 
-  /* Step `base` toward the readable end until it clears `need` against the
-     ground, then return it. Hue and saturation are never touched. `startLo`
-     and `startHi` clamp where the walk begins, so a colour that is already
-     far too pale does not have to walk the whole scale. */
   function meet(base, need, dark, gl, startLo, startHi) {
     if (!base) return null;
     var s = Math.min(92, base.s);
@@ -108,10 +63,6 @@
     return { h: base.h, s: s, l: l };
   }
 
-  /* The other direction: pull a colour toward the ground until it is only
-     just visible. Used for the decorative pale tier, which must NOT meet a
-     text bar — it is a wash behind something else, and a wash that passes
-     4.5:1 is not a wash. */
   function soften(base, cap, dark, gl) {
     if (!base) return null;
     var s = Math.min(70, base.s);
@@ -131,10 +82,6 @@
     return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + alpha + ')';
   }
 
-  /* ---------- which combination ---------- */
-
-  /* One combination per calendar day, counted in the viewer's own time zone
-     (the offset is subtracted so the day turns at local midnight, not UTC). */
   function pick() {
     if (!WADA.length) return 0;
     var d = new Date();
@@ -145,32 +92,48 @@
   var INDEX = pick();
   var TRIO = WADA[INDEX] || ['#094e94', '#00317a', '#80b1d7'];
 
-  /* ---------- the tokens ----------
-     Every accent in css/style.css is re-derived from the three, in apply()
-     below. Grounds (--bg*) and inks (--ink*) are deliberately NOT touched:
-     they are the paper and the writing, they carry all the body text, and
-     rebuilding them out of an arbitrary 1933 colour is how a page becomes
-     unreadable. The palette is the accent, not the paper.
-
-     What was written last time is remembered rather than listed twice — a
-     hand-kept list of token names beside the object that sets them is two
-     lists to keep in step, and one of them always rots. */
   var written = [];
+
+  var BASE = TRIO;
+  var SLOT = { outage: 0, terminal: 1, synth: 2 };
+  var LEVELS = {
+    outage: { dark: false, sat: 70, l: [93, 96, 89, 97, 85], ink: [15, 11, 8, 5.2], inkSat: 45 },
+    terminal: { dark: true, sat: 30, l: [5, 9, 3, 10, 16], ink: [14, 10, 7, 5.2], inkSat: 80 },
+    synth: { dark: true, sat: 55, l: [11, 16, 8, 18, 26], ink: [14, 11, 8, 5.2], inkSat: 30 }
+  };
+  var GROUND = ['bg', 'bg-raised', 'bg-sunken', 'surface', 'surface-muted'];
+  var INK = ['ink', 'ink-body', 'ink-soft', 'ink-muted'];
+  function hex(hsl) {
+    return '#' + hslRgb(hsl.h, hsl.s, hsl.l).map(function (v) {
+      return ('0' + Math.round(v * 255).toString(16)).slice(-2);
+    }).join('');
+  }
+  function vibeTrio(v) {
+    if (v === 'gold') return ['#b8860b', '#7a5a0a', '#e3c565'];
+    if (!SLOT.hasOwnProperty(v)) return BASE;
+    var i = SLOT[v];
+    return [BASE[i], BASE[(i + 1) % 3], BASE[(i + 2) % 3]];
+  }
+  function vibeGround(v) {
+    var L = LEVELS.hasOwnProperty(v) ? LEVELS[v] : null;
+    var names = GROUND.concat(INK, ['header-bg']);
+    if (!L) {
+      names.forEach(function (t) { root.style.removeProperty('--v-' + t); });
+      return;
+    }
+    var c = toHsl(TRIO[0]) || { h: 210, s: 60, l: 50 };
+    var s = Math.min(L.sat, c.s);
+    GROUND.forEach(function (t, k) { root.style.setProperty('--v-' + t, hex({ h: c.h, s: s, l: L.l[k] })); });
+    var bg = { h: c.h, s: s, l: L.l[0] }, gl = lum(hslRgb(bg.h, bg.s, bg.l));
+    INK.forEach(function (t, k) {
+      var start = L.dark ? 70 : 30;
+      root.style.setProperty('--v-' + t, hex(meet({ h: c.h, s: L.inkSat, l: start }, L.ink[k], L.dark, gl, start, start)));
+    });
+    root.style.setProperty('--v-header-bg', rgbaOf(bg, 0.94));
+  }
 
   var state = { index: INDEX, trio: TRIO, on: false, colours: {} };
 
-  /* `gl` is the page ground. `worst` is the hardest of the grounds text
-     actually sits on — the lightest of --bg, --bg-raised, --surface and
-     --bg-sunken on a dark page, the darkest on a light one. Accent text is
-     set on cards and pills as well as on the page, and measured against
-     --bg alone it came out at 4.2:1 on a raised card at night, and 2.5:1 on
-     desk mode's slate surfaces.
-
-     On the home page the desk's grounds are scoped to the hero (css/style.css,
-     "Time of day, desk mode") and the plain ones run below it, so both sets
-     count: a probe .hero, which this script can make before <body> exists,
-     reads the hero's. `page` is the harder of the two --bg values, for the
-     tokens measured against the page ground rather than a card. */
   function ground() {
     var cs = getComputedStyle(root);
     var bg = (cs.getPropertyValue('--bg') || '').trim() || '#f4f7fa';
@@ -201,31 +164,23 @@
   }
 
   function apply() {
+    var v = root.getAttribute('data-vibe');
+    TRIO = vibeTrio(v);
+    state.trio = TRIO;
+    vibeGround(v);
     var g = ground();
     var a = toHsl(TRIO[0]), b = toHsl(TRIO[1]), c = toHsl(TRIO[2]);
 
-    // Text tier: anything a sentence is set in has to clear 4.5:1, on the
-    // hardest ground it is set on (see ground()).
     var accent = meet(a, 4.5, g.dark, g.worst, g.dark ? 50 : 26, g.dark ? 70 : 46);
-    // Deep tier: a solid ground for a filled button, held to 7:1 so the
-    // label on it has room whichever way --on-accent-deep lands.
     var deep = meet(b, 7, g.dark, g.worst, g.dark ? 56 : 16, g.dark ? 76 : 36);
-    // Mark tier: borders, chips, rules. 3:1 is the non-text bar.
     var mid = meet(c, 3, g.dark, g.worst, g.dark ? 44 : 34, g.dark ? 64 : 54);
-    // Wash tier: deliberately under the bar. It sits behind things, so it is
-    // measured against the page ground itself.
     var pale = soften(c, 1.9, g.dark, g.gl);
     var hover = meet(a, 7, g.dark, g.worst, g.dark ? 58 : 20, g.dark ? 78 : 40);
 
-    // The label on a filled --accent-deep button, chosen by measuring the
-    // button rather than by assuming white works. Same test the reading
-    // shelf's spines use.
     var dl = lum(hslRgb(deep.h, deep.s, deep.l));
     var onDeep = ratio(dl, lum([1, 1, 1])) >= ratio(dl, lum([0.04, 0.06, 0.09]))
       ? '#fbfcfd' : '#0a1420';
 
-    // Text over a photograph's dark gradient, never over the page ground, so
-    // it is measured against that gradient instead.
     var onPhoto = meet(a, 4.5, true, lum([0.05, 0.07, 0.1]), 56, 76);
 
     var out = {
@@ -240,13 +195,6 @@
       '--accent-tint-strong': rgbaOf(accent, 0.18),
       '--on-accent-deep': onDeep,
       '--on-photo-accent': css(onPhoto),
-      // Named for the graph that first used them (it is gone): two map
-      // colours and the name's. 4.5:1 is the bar, so each reads as text too.
-      // Bands swapped, as the old graph's shade() did: these wear the
-      // dark theme's lightness band on paper and the light theme's on a dark
-      // ground. `meet` still walks each one until it measures 4.5:1 against
-      // the ground it is actually on, so the swap changes the colour and
-      // never the contrast.
       '--graph-projects': css(meet(a, 4.5, g.dark, g.page, g.dark ? 26 : 46, g.dark ? 46 : 66)),
       '--graph-hobbies': css(meet(b, 4.5, g.dark, g.page, g.dark ? 26 : 46, g.dark ? 46 : 66)),
       '--graph-name': css(meet(c, 4.5, g.dark, g.page, g.dark ? 26 : 46, g.dark ? 46 : 66))
@@ -265,14 +213,13 @@
   var listeners = [];
   function emit() {
     for (var i = 0; i < listeners.length; i++) {
-      try { listeners[i](state); } catch (err) { /* a bad listener is not fatal */ }
+      try { listeners[i](state); } catch (err) { }
     }
   }
 
-  /* The public surface. js/article.js uses `shade` to ramp a category's
-     colour by size or depth. */
   window.portfolioPalette = {
     trio: function () { return TRIO.slice(); },
+    base: function () { return BASE.slice(); },
     index: function () { return INDEX; },
     toHsl: toHsl,
     hslRgb: hslRgb,
@@ -281,8 +228,6 @@
     css: css,
     meet: meet,
 
-    /* One colour of the trio, stepped to `need` against the current ground.
-       `t` in 0..1 lightens it toward the pale end as it gets smaller. */
     shade: function (i, need, t) {
       var g = ground();
       var base = toHsl(TRIO[i % TRIO.length]);
@@ -294,11 +239,6 @@
       return css(meet(base, need == null ? 3 : need, g.dark, g.gl, start.lo, start.hi));
     },
 
-    /* One colour of the trio, stepped until it clears `need` against a
-       ground that is NOT the page's — a figure that draws its own dark field
-       (a micrograph is dark in any theme) has to measure against that field,
-       or it hands back a colour that was correct for the paper it is not
-       sitting on. */
     against: function (i, need, groundHex) {
       var g = toHsl(groundHex);
       if (!g) return '#ffffff';
@@ -310,9 +250,6 @@
                       dark ? 46 : 26, dark ? 78 : 46));
     },
 
-    /* Called whenever the palette is re-applied — a theme flip or a change
-       of period. Fires immediately with the current state so a caller never has
-       to handle "not yet". */
     on: function (fn) {
       listeners.push(fn);
       try { fn(state); } catch (err) {}
@@ -321,9 +258,7 @@
 
   apply();
 
-  // The ground moves when the theme flips or the time of day changes, so
-  // every measured step is walked again.
   new MutationObserver(apply).observe(root, {
-    attributes: true, attributeFilter: ['data-theme', 'data-time']
+    attributes: true, attributeFilter: ['data-theme', 'data-time', 'data-vibe']
   });
 })();

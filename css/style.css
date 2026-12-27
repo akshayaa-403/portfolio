@@ -1,71 +1,23 @@
-/* ==========================================================================
-   Akshayaa Kashyap — portfolio
-   Mono-first type with one script display face, decorative trailing glyphs
-   on section headings, soft shadows.
-
-   Grounds and inks are tokens here, per time of day (light and dark, plus
-   desk mode's own four). The accent family is rebuilt at run time from the
-   day's Sanzo Wada combination by js/palette.js; the navy values below are
-   only the fallback.
-
-   The home page is the desk: index.html carries data-mode="desk" on <html>,
-   and the desk's rules are css/desk.css. The other pages have no data-mode.
-   ========================================================================== */
-
-/* --------------------------------------------------------------------------
-   1. Tokens
-   -------------------------------------------------------------------------- */
-/* --------------------------------------------------------------------------
-   Stacking order (z-index)
-
-   Values are grouped rather than sequential; new layers should slot into a
-   band rather than inventing a number between two existing ones.
-
-     0        hero stage background (the desk's tabletop)
-     1-8      hero props, ordered back-to-front (--z on each element)
-     20       hero name lockup, above every prop
-     40       dragged / hovered element lifted out of its band
-     60       hero mode switcher, above everything drawn in the hero
-     100      fixed site header
-     200      skip link, above everything
-   -------------------------------------------------------------------------- */
-
 :root {
-  /* Ground — cool paper, never pure white */
   --bg: #f4f7fa;
   --bg-raised: #fbfcfe;
   --bg-sunken: #e9eff6;
   --surface: #ffffff;
   --surface-muted: #dbe4ee;
 
-  /* Ink — all navy-derived */
   --ink: #16283d;
   --ink-body: #1e3a5f;
   --ink-soft: #3c5a7a;
-  --ink-muted: #4e6880;   /* 5.40:1 on paper */
+  --ink-muted: #4e6880;
 
-  /* Accent — sampled from public/assets/favicon.png.
-     --accent is the mid blue from the mark's petals; it already clears AA for
-     text (7.72:1), so unlike the previous orange there is no separate ink
-     tier. --accent-deep is the near-black navy at the mark's centre. */
   --accent: #094e94;
   --accent-ink: #094e94;
   --accent-deep: #00317a;
   --accent-hover: #002d6b;
-  --accent-pale: #b2d5e7;   /* pale highlight from the mark — decorative */
+  --accent-pale: #b2d5e7;
   --accent-mid: #80b1d7;
-  /* The photograph popover's veil. It does not flip with the theme on
-     purpose: it is a darkened room around a lit picture, and a light room
-     would be a different idea, not a light-mode version of this one. The
-     caption sits on it in white in both themes. */
   --veil-centre: rgba(6, 12, 20, 0.62);
   --veil-edge:   rgba(4, 8, 14, 0.95);
-  /* The day's three Wada colours, named for what they first coloured (the
-     graph's Projects and Hobbies maps, and the name between them). The graph
-     is gone; they now colour the bracelet's beads, the desk's paint chip and
-     the About pieces. These values are only the fallback: js/palette.js
-     rebuilds all three from the day's combination, stepped until each
-     measures against the ground. */
   --graph-projects:  #00317a;
   --graph-hobbies:   #2f7ab5;
   --graph-name:      #1e4f7a;
@@ -73,39 +25,26 @@
   --accent-tint: rgba(9, 78, 148, 0.09);
   --accent-tint-strong: rgba(9, 78, 148, 0.18);
   --link: #094e94;
-  /* Text over a photograph or a light photographic prop, never over a page
-     ground — so it stays light in both themes and is NOT flipped in the dark
-     block below. Used by the hobby card labels. */
   --on-photo: #f2f6fa;
-  /* Hover colour for a title sitting on a photo. Like --on-photo it has
-     no dark counterpart on purpose: the hobby card's text sits on its own
-     dark gradient, not on the theme ground, so it must not flip. Light
-     mode used to inherit --accent-ink (#094e94) here, which put dark navy
-     on a near-black overlay and all but erased the title. 9.5:1 on the
-     gradient. */
   --on-photo-accent: #8fb8e8;
 
-  /* Lines */
   --line: rgba(22, 40, 61, 0.14);
   --line-strong: rgba(22, 40, 61, 0.28);
 
-  /* Shadows — cool and soft, never harsh black */
   --shadow-card: 0 2px 10px 1px rgba(28, 55, 90, 0.14);
   --shadow-card-hover: 0 10px 28px 2px rgba(28, 55, 90, 0.22);
 
-  /* Type */
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --font-script: 'Caveat', 'Segoe Script', 'Bradley Hand', cursive;
   --font-serif: 'Libre Caslon Text', Georgia, 'Times New Roman', serif;
+  --font-name: 'La Belle Aurore', var(--font-script);
+  --name-scale: 1;
 
-  /* --pill-bg: the time-of-day menu's highlighted row. --term-*: the
-     laptop's terminal (css/desk.css), near-black in both themes. */
   --pill-bg: rgba(22, 40, 61, 0.1);
   --term-bg: #0a0a0a;
   --term-ink: #e5e5e5;
   --term-dim: rgba(229, 229, 229, 0.55);
 
-  /* Rhythm — the reference leans hard on a 10px beat */
   --gap: 10px;
   --gap-lg: 24px;
   --section-gap: 56px;
@@ -114,12 +53,6 @@
   --radius: 16px;
   --radius-pill: 100px;
 
-  /* The nav's three tiers, after emilycampbell.co, which carries the same
-     three as --nav-color / -hover / -active on its header. The reference is
-     dark-only and can use white at 50%; this site has a light theme too, and
-     an ink at 50% on paper measures 3.0:1, which is below the bar for text.
-     So the light theme uses the measured ink ramp and the dark theme uses the
-     reference's own rgba whites, which come out at 4.8:1 on this ground. */
   --nav-color: var(--ink-muted);
   --nav-color-hover: var(--ink-body);
   --nav-color-active: var(--ink);
@@ -128,47 +61,28 @@
   --measure-narrow: 720px;
 
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
-  /* Interaction feedback only — every use of --dur is a hover/focus
-     transition. 0.45s read as lag on a link; reveals set their own 0.6s. */
   --dur: 0.16s;
 
   color-scheme: light;
 }
 
-/* --------------------------------------------------------------------------
-   1a. Dark theme
-
-   Set as data-theme="dark" on <html> by js/boot.js and js/theme.js for the
-   evening and night periods of the viewer's clock (evening stays light in
-   desk mode), or when a lamp or the time-of-day menu overrides the clock for
-   the tab's session.
-
-   Same navy family as the light theme, inverted: the deep navy that was ink
-   becomes the ground, and the pale blues that were decorative become text.
-   Every value here is checked against its background for WCAG AA — the ratios
-   in the comments are measured, not estimated.
-   -------------------------------------------------------------------------- */
 :root[data-theme='dark'] {
-  /* Ground — deep navy, never pure black */
   --bg: #0c1620;
   --bg-raised: #16232f;
   --bg-sunken: #091220;
   --surface: #16232f;
   --surface-muted: #22323f;
 
-  /* Ink — pale blues on navy */
-  --ink: #eaf1f8;         /* 15.8:1 on --bg */
-  --ink-body: #d5e2ee;    /* 12.8:1 */
-  --ink-soft: #b3c6d8;    /*  8.9:1 */
-  --ink-muted: #93a9bd;   /*  6.3:1 */
+  --ink: #eaf1f8;
+  --ink-body: #d5e2ee;
+  --ink-soft: #b3c6d8;
+  --ink-muted: #93a9bd;
 
-  /* Accent — the light theme's blues are far too dark to read on navy, so the
-     pale end of the same ramp carries the accent role here. */
   --accent: #7db8e8;
-  --accent-ink: #9ccbf2;      /* 8.4:1 on --bg — safe for text */
+  --accent-ink: #9ccbf2;
   --accent-deep: #b2d5e7;
   --accent-hover: #cfe6f5;
-  --accent-pale: #1d3a52;     /* decorative fills flip dark */
+  --accent-pale: #1d3a52;
   --accent-mid: #2d5878;
   --graph-projects:  #bcd9f5;
   --graph-hobbies:   #5f9fd4;
@@ -178,15 +92,12 @@
   --accent-tint-strong: rgba(125, 184, 232, 0.24);
   --link: #9ccbf2;
 
-  /* Lines — light on dark, slightly stronger to survive the darker ground */
   --line: rgba(210, 228, 245, 0.16);
   --line-strong: rgba(210, 228, 245, 0.32);
 
-  /* Shadows read as depth only if they are darker than the ground */
   --shadow-card: 0 2px 10px 1px rgba(0, 0, 0, 0.44);
   --shadow-card-hover: 0 10px 28px 2px rgba(0, 0, 0, 0.55);
 
-  /* The menu's highlight inverts; the terminal stays black. */
   --pill-bg: rgba(234, 241, 248, 0.12);
   --term-bg: #04070b;
   --term-ink: #e5e5e5;
@@ -196,36 +107,11 @@
   --nav-color: rgba(255, 255, 255, 0.5);
   --nav-color-hover: rgba(255, 255, 255, 0.9);
   --nav-color-active: rgba(255, 255, 255, 0.95);
-  /* Text drawn ON --accent-deep, which is a pale blue here — so it must be
-     dark, not the white the light theme uses. 11.4:1 on #b2d5e7. */
   --on-accent-deep: #0c1620;
 
   color-scheme: dark;
 }
 
-/* --------------------------------------------------------------------------
-   Time of day
-   js/boot.js writes data-time from the viewer's clock (or the visitor's pick
-   from the greeting's menu): morning 5-10, day 10-17, evening 17-20, night
-   20-5. The pages other than the home page show only two of them: a light
-   theme for morning and day, a dark one for evening and night
-   (data-theme="dark"). Both are near-neutral greys with the mildest cool
-   tint, no gradients, and do not follow the desk's palette (the block after
-   this one). The accent family
-   is the day's Wada palette (js/palette.js), re-measured against whichever
-   ground is showing. The base :root and [data-theme='dark'] values above
-   remain the fallback when data-time is missing.
-
-   The home page wears these too, everywhere below the hero (2026-11-04):
-   its evening is light (the desk's rule), so evening joins the light block
-   there. Only the hero, and the header while it sits over the hero, wear
-   the desk's grounds (the block after this one).
-
-   Contrast, measured for ink / body / soft / muted against the WORST of
-   --bg, --bg-raised, --bg-sunken and --surface:
-     light 15.4 / 12.4 / 7.7 / 5.4      dark 14.4 / 11.8 / 8.4 / 5.8
-   The dark theme's nav text (white at 50%) measures 4.8 on --bg-raised.
-   -------------------------------------------------------------------------- */
 :root { --lamp-glow: #ffbf5e; }
 :root[data-theme='dark'] { --lamp-glow: #ffb347; }
 
@@ -265,30 +151,6 @@
   --lamp-glow: #ffb347;
 }
 
-/* --------------------------------------------------------------------------
-   Time of day, desk mode
-   The desk (the home page) wears the colours of emilycampbell.co at the same
-   time of day; the other pages keep the plain light and dark above. That site multiplies
-   a shader's light and shadow onto one ground per period (morning #f9dcc3,
-   midday #f9f7f6, golden #fbcbbc, moonlight #66718f); --bg here is what it
-   actually RENDERS on lit wall, mix(bg, bg * output, blendLight), checked
-   against a screenshot (night excepted, below). js/desk-wall.js draws the leaf shadows from the same
-   numbers. Evening is a light period here, as it is there: js/theme.js sets
-   data-theme="dark" for evening only outside desk mode.
-
-   Inks are hers, black (white at night) at 90 / 78 / 68 % over the ground,
-   the last tier raised until it passes. Contrast for ink / body / soft /
-   muted against the WORST of --bg, --bg-raised, --bg-sunken and --surface:
-     day     12.0 / 8.7 / 6.3 / 4.6    morning 15.1 / 10.3 / 7.0 / 4.6
-     evening 11.2 / 8.3 / 6.0 / 4.6    night  8.0 /  7.1 / 6.3 / 5.3
-   Night is the owner's own pair, not hers: the background #1a1e2c (--bg),
-   darker than the leaves #485374, the slate surfaces between them.
-
-   Scoped to the hero and to the header while it is over the hero (any
-   state but 'revealed', which js/nav.js sets mid-page): the desk's grounds
-   stop where the desk does (2026-11-04). js/palette.js measures the accents
-   against both these grounds and the plain ones, so they pass on either.
-   -------------------------------------------------------------------------- */
 [data-mode='desk'] .hero { background-color: var(--bg); color: var(--ink-body); }
 [data-mode='desk'][data-time='day'] :is(.hero, .site-header:not([data-nav-state='revealed'])) {
   --bg: #f9d4b8;
@@ -352,16 +214,12 @@
   --line-strong: rgba(255, 255, 255, 0.18);
   --pill-bg: rgba(255, 255, 255, 0.1);
   --header-bg: rgba(26, 30, 44, 0.92);
-  /* The dark theme's white-at-50% nav measures 3.2 on this ground. */
   --nav-color: var(--ink-muted);
   --nav-color-hover: var(--ink-body);
   --nav-color-active: var(--ink);
   --lamp-glow: #7fd6ff;
 }
 
-/* --------------------------------------------------------------------------
-   2. Reset & base
-   -------------------------------------------------------------------------- */
 *,
 
 *::before,
@@ -370,16 +228,9 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  /* The horizontal clip lives here, not on <body>. overflow-x on body makes
-     body a scroll container, which silently breaks `position: sticky` on
-     anything inside it. On <html> the guard works and sticky keeps working. */
   overflow-x: hidden;
 }
 
-/* Smooth scrolling is opt-in. Applied globally and ungated it also animates
-   the skip link's jump, which is the single most-cited reduced-motion
-   failure: a motion-sensitive user activating "skip to content" gets the
-   whole page swept past them instead of an instant jump. */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
@@ -396,11 +247,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Three families, no more: Libre Caslon for anything read as a sentence,
-   IBM Plex Mono for labels, data and code (the body default, since most of
-   what is not a sentence here is one of those), and Caveat for the name and
-   the handwriting. Prose that would otherwise inherit the mono is listed
-   here. */
 .tile__desc,
 .hobbies__intro,
 .readings__intro,
@@ -459,15 +305,10 @@ button { font: inherit; }
   outline-offset: 3px;
 }
 
-/* The focus ring follows whatever radius the element already has. This used
-   to force border-radius: 4px on every focused element, which squared off
-   pill buttons the moment they were focused. */
 :focus-visible:not([class*="btn"]):not(.nav a):not(.nav-burger) {
   border-radius: 4px;
 }
 
-/* <main> carries tabindex="-1" purely so the skip link can move focus to it.
-   It is not an interactive control, so it should not paint a focus ring. */
 main:focus,
 
 main:focus-visible { outline: none; }
@@ -499,9 +340,6 @@ main:focus-visible { outline: none; }
   border: 0;
 }
 
-/* --------------------------------------------------------------------------
-   3. Layout helpers
-   -------------------------------------------------------------------------- */
 .wrap {
   width: 100%;
   max-width: var(--measure);
@@ -513,7 +351,6 @@ main:focus-visible { outline: none; }
   padding: var(--section-gap) 0;
 }
 
-/* Section headings */
 .section-head {
   display: flex;
   align-items: baseline;
@@ -527,21 +364,10 @@ main:focus-visible { outline: none; }
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
-/* After khy.com: rows of tiles are left-aligned, the bands between them
-   (About, Skills, Contact) are centred. */
 .info .section-head,
 #skills .section-head,
 .contact .section-head { justify-content: center; }
 
-/* --------------------------------------------------------------------------
-   4. Header / nav
-
-   Rebuilt after emilycampbell.co: a fixed, completely transparent bar, kept
-   compact at 56px tall (the reference's is 80px), the mark and the links pushed left, the clock and the lamp pushed
-   right, and the whole thing sliding up out of the way on a downward scroll
-   and back on an upward one. No ground, no blur, no rule under it — the page
-   simply runs beneath it.
-   -------------------------------------------------------------------------- */
 .site-header {
   position: fixed;
   top: 0;
@@ -549,17 +375,11 @@ main:focus-visible { outline: none; }
   right: 0;
   z-index: 100;
   background: none;
-  /* A stacking context of its own, so the links never blend with whatever the
-     hero is drawing underneath them. */
   isolation: isolate;
   transform: translateY(0);
   transition: transform 0.4s var(--ease), background-color 0.2s var(--ease);
 }
-/* Out of the way on the way down, back on the way up. Driven by js/nav.js. */
 .site-header[data-nav-state='hidden'] { transform: translateY(-100%); }
-/* Transparent only at the top, over the hero it was drawn for. Coming back
-   down mid-page it is over body text, and without a ground its links printed
-   straight on top of the paragraph underneath. */
 .site-header[data-nav-state='revealed'] {
   background-color: var(--header-bg, rgba(246, 247, 248, 0.96));
   -webkit-backdrop-filter: blur(10px);
@@ -567,8 +387,6 @@ main:focus-visible { outline: none; }
   box-shadow: 0 1px 0 var(--line);
 }
 
-/* The bar is a row of controls over a page that scrolls under it, so its own
-   empty middle must not swallow clicks meant for the page. */
 .site-header { pointer-events: none; }
 .site-header a,
 .site-header button { pointer-events: auto; }
@@ -578,8 +396,6 @@ main:focus-visible { outline: none; }
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  /* A fixed height, not --header-h: js/theme.js measures --header-h off this
-     very bar, so reading it back here could never let the bar shrink. */
   min-height: 56px;
   max-width: var(--measure);
   margin: 0 auto;
@@ -594,8 +410,6 @@ main:focus-visible { outline: none; }
 }
 .site-header__end { gap: 14px; }
 
-/* The mark alone, no wordmark — the reference carries only its logo, and the
-   name is the first thing the page itself says. */
 .brand {
   display: inline-flex;
   align-items: center;
@@ -614,9 +428,6 @@ main:focus-visible { outline: none; }
   gap: 12px;
 }
 
-/* 12px, 1px of tracking, uppercase, and only the colour changes — over
-   0.6s, which is slow enough to read as a fade rather than a flick. In the
-   body's mono: the reference's system UI face was a fourth family. */
 .nav a {
   display: grid;
   color: var(--nav-color);
@@ -633,9 +444,6 @@ main:focus-visible { outline: none; }
   font-weight: 600;
 }
 
-/* Both labels sit in the same grid cell. The second is the bold state, kept
-   in the layout but never painted, so the link is already as wide as it will
-   ever be and going active cannot shove the rest of the row sideways. */
 .nav__label {
   grid-area: 1 / 1;
 }
@@ -645,7 +453,26 @@ main:focus-visible { outline: none; }
   height: 0;
 }
 
-/* --- the clock --- */
+.viewswitch {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+}
+.viewswitch a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  color: var(--nav-color, var(--ink-soft));
+  font-size: 12px;
+  text-decoration: none;
+}
+.viewswitch a:hover { color: var(--nav-color-hover, var(--ink)); }
+.viewswitch a[aria-current] { background: var(--ink); color: var(--bg); }
+.viewswitch a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 .nav-clock {
   display: inline-flex;
   align-items: center;
@@ -657,13 +484,8 @@ main:focus-visible { outline: none; }
   text-transform: uppercase;
   white-space: nowrap;
 }
-/* Tabular, so the minute ticking over does not shuffle the greeting beside it. */
 .nav-clock__time { font-variant-numeric: tabular-nums; }
 
-/* --- the time-of-day picker ---
-   The greeting is a button that opens a small menu (js/theme.js): Auto, or
-   one of the four periods. Set like the clock beside it; the menu is a
-   native popover in the top layer, placed under the button by script. */
 .timepick__btn {
   display: inline-flex;
   align-items: center;
@@ -723,22 +545,13 @@ main:focus-visible { outline: none; }
 }
 .timepick__menu button:hover,
 .timepick__menu button:focus-visible { background: var(--pill-bg); outline: none; }
-/* The chosen one carries a tick; the others keep its room so nothing shifts. */
 .timepick__menu button::before { content: ''; width: 12px; flex: none; }
 .timepick__menu button[aria-pressed='true'] { font-weight: 600; }
 .timepick__menu button[aria-pressed='true']::before { content: '\2713'; }
 .timepick__now { color: var(--ink-muted); font-weight: 400; }
 
-/* --- the lamp ---
-   A line drawing of desk mode's lamp. Its glow (--lamp-glow, behind the
-   shade, coloured per period under "Time of day") behaves differently at each time of day: the morning warms on
-   slowly, the afternoon holds steady, the evening flickers as it dims, the
-   night pulses. With reduced motion each simply holds its own brightness.
-   Hidden in desk mode, where the desk's own lamp is the switch. */
 .lightpull {
   display: inline-flex;
-  /* A 22px drawing in a 38px hit area; the negative margin keeps the bar's
-     layout exactly where the bare drawing had it. */
   padding: 8px;
   margin: -8px;
   border: 0;
@@ -766,17 +579,14 @@ main:focus-visible { outline: none; }
   .js:root[data-time='evening'] .lightpull__glow { animation: lamp-flicker 3.4s linear infinite; }
   .js:root[data-time='night'] .lightpull__glow { animation: lamp-pulse 2.8s ease-in-out infinite; }
 }
-/* Morning: the light warming on, slowly, from almost nothing. */
 @keyframes lamp-warm {
   from { opacity: 0.08; scale: 0.8; }
   to { opacity: 0.7; scale: 1; }
 }
-/* Afternoon: on and steady; the faintest drift, so it reads as lit, not drawn. */
 @keyframes lamp-steady {
   from { opacity: 0.38; }
   to { opacity: 0.5; }
 }
-/* Evening: a lamp on its way down, catching and dimming. */
 @keyframes lamp-flicker {
   0%, 18%, 22%, 54%, 100% { opacity: 0.62; }
   20% { opacity: 0.25; }
@@ -785,13 +595,11 @@ main:focus-visible { outline: none; }
   76% { opacity: 0.2; }
   79% { opacity: 0.55; }
 }
-/* Night: the room's one light, breathing. */
 @keyframes lamp-pulse {
   0%, 100% { opacity: 0.55; scale: 0.92; }
   50% { opacity: 1; scale: 1.08; }
 }
 
-/* --- the burger, for the narrow layout --- */
 .nav-burger {
   display: none;
   flex-direction: column;
@@ -819,22 +627,11 @@ main:focus-visible { outline: none; }
 .nav-burger[aria-expanded='true'] span:nth-child(2) { opacity: 0; }
 .nav-burger[aria-expanded='true'] span:nth-child(3) { transform: translateY(-5.4px) rotate(-45deg); }
 
-/* The bar is out of the flow, so every page needs the height back. The hero
-   cancels it again below, which is what puts the desk under the bar. */
 body { padding-top: var(--header-h, 80px); }
 
-/* --------------------------------------------------------------------------
-   5. Hero — a full-viewport stage
-   The desk (css/desk.css): the name and the line under it on the wall, the
-   case studies on the laptop's screen (.hero__work, also css/desk.css).
-   Below 900px there is no desk and the three stack in the flow.
-   -------------------------------------------------------------------------- */
 .hero {
   position: relative;
   overflow: hidden;
-  /* The fixed header sits over this section. Pulling the hero up under it by
-     the header's height gives a true full-viewport stage anchored at y=0,
-     which is what the desk is laid out against. */
   margin-top: calc(-1 * var(--header-h, 80px));
 }
 
@@ -845,22 +642,20 @@ body { padding-top: var(--header-h, 80px); }
   overflow: hidden;
 }
 
-/* --- The name, on the wall above the desk ------------------------------- */
 .hero__lockup {
   position: absolute;
   left: 50%;
   top: calc(var(--header-h, 80px) + 8.5svh);
-  z-index: 20;   /* above everything on the desk, however high it is stacked */
+  z-index: 20;
   width: min(600px, 44vw);
   translate: -50% 0;
   text-align: center;
-  /* Things can be dragged under it, so its empty space must not eat presses. */
   pointer-events: none;
 }
 .hero__name {
   margin: 0 0 16px;
-  font-family: var(--font-script);
-  font-size: clamp(3rem, 5.4vw, 80px);
+  font-family: var(--font-name);
+  font-size: calc(clamp(3rem, 5.4vw, 80px) * var(--name-scale));
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -876,13 +671,6 @@ body { padding-top: var(--header-h, 80px); }
   text-wrap: balance;
 }
 
-/* --- Below 900px: a phone on the desk -----------------------------------
-   The desk shows only its wall and tabletop (css/desk.css), and a phone
-   (.handset) stands on the tabletop in place of the laptop. Its screen is a
-   home screen: the name as a widget with today's date (js/script.js), the
-   case studies (.hero__work) and the sections (.apps) as app icons
-   (css/desk.css), and contact as the dock at the foot of the screen.
-   At 900px and up the two wrappers are display: contents. */
 .handset, .handset__screen { display: contents; }
 .hero__today, .apps, .dock { display: none; }
 @media (max-width: 899.98px) {
@@ -891,7 +679,7 @@ body { padding-top: var(--header-h, 80px); }
     display: flex;
     justify-content: center;
     min-height: calc(100svh - var(--header-h, 64px));
-    padding: 22px var(--gap-lg) 7svh;   /* the phone's foot lands on the tabletop */
+    padding: 22px var(--gap-lg) 7svh;
   }
   .handset {
     display: block;
@@ -904,7 +692,6 @@ body { padding-top: var(--header-h, 80px); }
     background: var(--device);
     box-shadow: 0 0 0 1px var(--line-strong), 0 22px 26px -14px var(--prop-shadow);
   }
-  /* The camera island. */
   .handset::before {
     content: '';
     position: absolute;
@@ -973,14 +760,7 @@ body { padding-top: var(--header-h, 80px); }
   .dock a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 13px; }
 }
 
-/* --------------------------------------------------------------------------
-   6. Outside work
-   Hobbies and Readings, after Contact, as two parts of one section. The
-   skills are the bracelet in About (css/info.css).
-   -------------------------------------------------------------------------- */
 .outside__part + .outside__part { margin-top: var(--section-gap); }
-/* Hobbies left, Readings right. The shelf keeps its caption under it here:
-   beside it there is no room in half a row. */
 @media (min-width: 900px) {
   .outside__parts {
     display: grid;
@@ -1000,15 +780,6 @@ body { padding-top: var(--header-h, 80px); }
   text-transform: uppercase;
 }
 
-/* --------------------------------------------------------------------------
-   7. Work: one row of tiles, then "View more projects"
-   -------------------------------------------------------------------------- */
-
-/* --- Tiles ---------------------------------------------------------
-   One row of four, after khy.com's product rows: picture, kicker, title,
-   one line, then the meta in small caps.
-   Pictures are `contain` on a sunken ground: a phone render is a shape, and
-   cropping it crops the device. */
 .tiles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1065,9 +836,6 @@ body { padding-top: var(--header-h, 80px); }
   .js .tile__img img { transition: transform 0.5s var(--ease); }
   .js .tile:hover .tile__img img { transform: scale(1.03); }
 }
-/* Below 900px the row becomes one you swipe, the next card peeking in.
-   The experience badges (css/experience.css) and the bracelet (css/info.css)
-   do the same. */
 @media (max-width: 899.98px) {
   .tiles {
     display: flex;
@@ -1090,9 +858,6 @@ body { padding-top: var(--header-h, 80px); }
   .tile__title { font-size: 17px; }
 }
 
-/* projects.html filter: four line-drawn buttons, equal gaps, stuck under
-   the header. They are checkboxes, so nothing ticked shows everything and
-   ticking any shows only those groups; :has() does it without JS. */
 .pfilter {
   position: sticky;
   top: var(--header-h, 80px);
@@ -1108,8 +873,6 @@ body { padding-top: var(--header-h, 80px); }
   background: var(--bg);
   transition: top 0.4s var(--ease);
 }
-/* The header slides away on the way down (js/nav.js); the bar takes its
-   place at the very top instead of leaving a gap the tiles show through. */
 body:has(.site-header[data-nav-state='hidden']) .pfilter { top: 0; }
 .pfilter label { position: relative; cursor: pointer; }
 .pfilter input {
@@ -1140,8 +903,6 @@ body:has(.site-header[data-nav-state='hidden']) .pfilter { top: 0; }
   color: var(--accent-ink);
 }
 .pfilter input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
-/* Four on one row on a phone; an even two-by-two, not three and one, on the
-   narrowest. */
 @media (max-width: 559.98px) {
   .pfilter { gap: 8px 6px; }
   .pfilter span { padding: 7px 10px; font-size: 11px; letter-spacing: 0.04em; }
@@ -1155,9 +916,6 @@ main:has(#f-research:checked) .pcard[data-group='research'],
 main:has(#f-experiments:checked) .pcard[data-group='experiments'],
 main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
 
-/* projects.html: two cards a row, each in two halves,
-   picture | title and description. One card a row below 900px, and below 560px the
-   halves stack. Overrides the home row's swipe (.tiles below 900px). */
 .tiles--all {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1179,8 +937,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
 }
 .pcard__img img,
 .pcard__img video { width: 100%; height: 100%; object-fit: contain; }
-/* The picture lifts and grows a little when its card is pointed at or its
-   title has focus. The wrapper moves, not the image, so nothing is cropped. */
 @media (prefers-reduced-motion: no-preference) {
   .pcard__img { transition: transform 0.35s var(--ease); }
   .pcard:hover .pcard__img,
@@ -1189,7 +945,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
 .pcard__title { margin: -4px 0 0; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.35; }
 .pcard__title a { color: var(--ink); text-decoration: none; }
 .pcard__title a:hover { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
-/* The line between the halves: the "|" in picture | description. */
 .pcard__desc {
   display: flex;
   flex-direction: column;
@@ -1215,29 +970,8 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   .pcard__desc { padding-left: 0; padding-top: 12px; border-left: 0; border-top: 1px solid var(--line-strong); }
 }
 
-/* --- "View more projects" ------------------------------------------
-   Plain text under the row, no arrow. */
 .rm-more { margin: 24px 0 0; }
 
-/* --- Readings ------------------------------------------------------
-   A shelf of books that turn. Each one stands as a spine and, when it is the
-   chosen one, rotates a quarter turn in place to face you — the spine going
-   edge-on as the cover comes round. There is no separate preview panel: the
-   cover appears where the book already was, and the shelf opens a gap for it.
-
-   The geometry: .book is a 3D box hinged on its left edge. The spine fills it
-   and faces the viewer; the cover sits at the same left edge pre-rotated 90deg,
-   so it is edge-on and invisible at rest. Turning the box -90deg swaps them,
-   and because the cover was hinged at the same edge it lands exactly in the
-   space the slot has grown into.
-
-   Sizes are real. One scale (PX_PER_MM in js/script.js) turns each edition's
-   trim into pixels and its page count into spine thickness, so the shelf is
-   uneven for the reason a real shelf is.
-
-   The books are <button>s, not links: they change what this page shows, which
-   is what a button is for, and it means the shelf works by tap as well as by
-   hover. */
 .readings__intro {
   max-width: 60ch;
   margin-bottom: 14px;
@@ -1250,26 +984,15 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
 .shelf__books {
   display: flex;
   align-items: flex-end;
-  gap: 2px; /* GAP in js/script.js */
+  gap: 2px;
   list-style: none;
   margin: 0;
-  /* 6px on top is headroom for a spine's 5px lift (the scroller clips it);
-     6px at the ends keeps the end books' focus rings (PAD in js/script.js). */
   padding: 6px 6px 10px;
-  position: relative; /* offsetParent for reveal() in js/script.js */
-  /* The vanishing point the books turn against. Without it the rotation is a
-     flat squash rather than a book turning. */
+  position: relative;
   perspective: 1500px;
   perspective-origin: 50% 60%;
-  /* The board is as long as the books need: every spine, plus room for one
-     cover to open (--shelf-w, measured in js/script.js). Run the full width
-     of the column, it was a long empty plank with four books at one end.
-     The shadow sits under the board only; a blurrier one bled up both ends
-     and drew the plank as an empty box. */
   width: var(--shelf-w, fit-content);
   max-width: 100%;
-  /* Longer than a phone is wide: the shelf scrolls inside itself rather
-     than widening the page (it made a 390px screen 537px wide). */
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
@@ -1277,21 +1000,12 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   box-shadow: 0 8px 6px -6px rgb(0 0 0 / 0.45);
 }
 
-/* The slot is the gap on the shelf. It is as wide as the spine until the book
-   turns, then as wide as the cover — so the neighbours slide aside rather than
-   being covered up. */
 .book-slot {
   flex: none;
   width: var(--bt, 22px);
-  /* easeInOutCubic: a slow start and a slow landing, as cali.so's shelf. */
   transition: width 0.65s cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* The button fills whatever the slot currently is, and does NOT turn. Putting
-   the rotation on the button made its own box edge-on at 90 degrees, so the
-   pointer left the element it was hovering, the slot closed, the pointer was
-   back over it, and the book flickered instead of staying open long enough to
-   be clicked. The box inside it turns; the hit target never moves. */
 .book {
   position: relative;
   display: block;
@@ -1311,15 +1025,11 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   height: 100%;
   transform-style: preserve-3d;
   transform-origin: left center;
-  /* The lift is `translate`, separate from the turn's `transform`, so the two
-     compose and keep their own timings. */
   transition:
     transform 0.65s cubic-bezier(0.65, 0, 0.35, 1),
     translate 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Both faces are hinged on the same left edge. backface-visibility keeps each
-   from showing through the other as they pass. */
 .book__spine,
 .book__cover {
   position: absolute;
@@ -1341,10 +1051,7 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   padding: 12px 0;
   background: var(--spine-bg, #d9dde2);
   color: var(--spine-ink, #10161d);
-  /* renderReadings() fits each title by mono advance widths. */
   font-family: var(--font-mono);
-  /* The head-band and the shadow in the gutter, as two gradients rather than
-     two more elements. */
   box-shadow:
     inset -5px 0 0 -3px rgb(255 255 255 / 0.22),
     inset 5px 0 8px -5px rgb(0 0 0 / 0.5),
@@ -1363,11 +1070,8 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   height: 100%;
   object-fit: cover;
 }
-/* A book whose cover has not been supplied yet: the spine's colour (black,
-   js/script.js) with the title set on it. */
 .book__cover {
   background: var(--spine-bg, #111);
-  /* A hairline, so a black cover still has an edge on the dark theme. */
   outline: 1px solid rgb(255 255 255 / 0.08);
   outline-offset: -1px;
 }
@@ -1387,7 +1091,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
 }
 .book__cover .cover-blank { font-size: 15px; }
 
-/* Vertical type, reading bottom-to-top as a spine on a shelf does. */
 .spine__title,
 .spine__author {
   writing-mode: vertical-rl;
@@ -1397,8 +1100,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   text-overflow: ellipsis;
   min-height: 0;
 }
-/* The title takes whatever the author leaves; min-height:0 is what lets a flex
-   item shrink below its content at all. */
 .spine__title {
   flex: 0 1 auto;
   font-size: var(--spine-fs, 12px);
@@ -1413,14 +1114,11 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   opacity: 0.74;
 }
 
-/* The turn is the whole gesture, so under `reduce` it is dropped rather than
-   shortened — the cover swaps in without sweeping, and the slot still opens. */
 @media (prefers-reduced-motion: reduce) {
   .book__turn,
   .book-slot { transition: none; }
 }
 
-/* The caption sits under the shelf and names the open book only. */
 .shelf__caption {
   margin: 12px 0 0;
   min-height: 3em;
@@ -1435,14 +1133,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   .shelf__caption { font-size: 13.5px; }
 }
 
-/* --------------------------------------------------------------------------
-   10. Info
-   The intro, after cali.so: quiet left-aligned serif prose, signed in
-   Caveat, with a halftone portrait on the right (on top on phones). The row
-   is centred under the heading; with no portrait yet the text stands alone.
-   No decoration inside sentences. The portrait is a mask over --ink, so it
-   follows the theme; tools/halftone.py writes both masks and its markup.
-   -------------------------------------------------------------------------- */
 .info__intro {
   display: flex;
   justify-content: center;
@@ -1475,7 +1165,7 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   display: inline-block;
   margin: 0;
   color: var(--ink);
-  font-family: var(--font-script);
+  font-family: var(--font-name);
   font-size: 2.1em;
   line-height: 1;
   transform: rotate(-4deg);
@@ -1501,9 +1191,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   .info__portrait { width: 150px; }
 }
 
-/* Hover cards on GitHub/LinkedIn links (js/link-cards.js): a manual
-   popover, so it is fixed in the top layer and placed by script. Grows out
-   of its link (transform-origin set by script); 200ms in, 130ms out. */
 .lcard {
   position: fixed;
   inset: auto;
@@ -1556,8 +1243,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   font-variant-numeric: tabular-nums;
 }
 
-/* 26 columns of 7 consecutive days, oldest left: 26 x 9 - 2 = 232px, the
-   card's inner width. Levels are --ink at rising strength. */
 .lcard__grid {
   display: grid;
   grid-template-rows: repeat(7, 7px);
@@ -1582,9 +1267,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   .lcard__grid.is-in i { animation: none; }
 }
 
-/* --------------------------------------------------------------------------
-   10b. Contact
-   -------------------------------------------------------------------------- */
 .contact { text-align: center; }
 .contact p {
   max-width: 520px;
@@ -1600,8 +1282,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   gap: var(--gap);
 }
 
-/* --- Buttons --------------------------------------------------------------
-   Used by the contact row here and by the project detail pages. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -1660,8 +1340,8 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
 .site-footer__name {
   margin: 0;
   color: var(--ink);
-  font-family: var(--font-script);
-  font-size: 36px;
+  font-family: var(--font-name);
+  font-size: calc(36px * var(--name-scale));
   line-height: 1;
 }
 .site-footer__role {
@@ -1715,30 +1395,44 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   border-top: 1px solid var(--line);
 }
 .site-footer__base p { margin: 0; }
+.site-footer__keys { display: none; }
+@media (hover: hover) and (min-width: 900px) { .site-footer__keys { display: block; order: 3; flex-basis: 100%; } }
+kbd {
+  color: var(--ink);
+  font-family: 'Libertinus Keyboard', var(--font-mono);
+  font-size: 1.6em;
+  line-height: 1;
+  vertical-align: -0.18em;
+}
 .site-footer__up { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); }
-/* Back to top is a paper plane: pressed, it flies up the page ahead of the
-   scroll (js/nav.js). It tilts toward its flight on hover. */
 .plane {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-  stroke-linecap: round;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  background: url(../public/assets/plane/unfold.webp) 0 0 / 500% 100% no-repeat;
 }
-.plane--fly { position: fixed; z-index: 200; color: var(--accent-ink); pointer-events: none; }
+.plane--fly { position: fixed; z-index: 200; pointer-events: none; background: none; offset-anchor: center; offset-rotate: auto 145deg; transform: scaleX(-1); }
+.plane--fly::before,
+.plane--fly::after { content: ''; position: absolute; inset: -8px; background: url(../public/assets/plane/white.webp) center / contain no-repeat; }
+.plane--fly::after { background-image: url(../public/assets/plane/pink.webp); opacity: 0; }
+.site-footer__credit { flex-basis: 100%; order: 4; color: var(--ink-muted); font-size: 11px; }
+.site-footer__credit a { color: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  .plane { background-position: 100% 0; }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .site-footer__up .plane { transition: translate 0.3s var(--ease), rotate 0.3s var(--ease); }
-  .site-footer__up:hover .plane { translate: 2px -3px; rotate: -8deg; }
-  .plane--fly { animation: plane-fly 1.5s cubic-bezier(0.45, 0, 0.6, 1) forwards; }
+  .site-footer__up:is(:hover, :focus-visible) .plane { animation: plane-unfold 0.5s steps(4) forwards; }
+  .plane--fly { animation: plane-fly 2.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards; }
+  .plane--fly::after { animation: plane-tint 2.2s linear forwards; }
 }
+@keyframes plane-unfold { to { background-position: 100% 0; } }
 @keyframes plane-fly {
-  0%   { translate: 0 0; rotate: 0deg; scale: 1; }
-  18%  { translate: -14px 10px; rotate: -6deg; scale: 1.1; }
-  55%  { translate: 40px -45vh; rotate: 8deg; scale: 1.5; opacity: 1; }
-  100% { translate: 110px -110vh; rotate: 18deg; scale: 1.8; opacity: 0; }
+  0%   { offset-distance: 0%; transform: scale(-1, 1); opacity: 1; }
+  20%  { transform: scale(-1.5, 1.5); }
+  80%  { opacity: 1; }
+  100% { offset-distance: 100%; transform: scale(-1.2, 1.2); opacity: 0; }
 }
+@keyframes plane-tint { 0%, 35% { opacity: 0; } 70%, 100% { opacity: 1; } }
 
 @media (max-width: 599.98px) {
   .site-footer__top { grid-template-columns: minmax(0, 1fr); }
@@ -1749,9 +1443,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   .site-footer__inner { font-size: 13px; }
 }
 
-/* --------------------------------------------------------------------------
-   12. Reveal animation — gated on .js AND reduced-motion
-   -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
   .js .reveal {
     opacity: 0.001;
@@ -1764,11 +1455,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   }
 }
 
-/* --------------------------------------------------------------------------
-   12a. Page-load choreography
-   The hero's pieces fade in on mount: the name, the line under it, then
-   the list on the laptop. Only opacity animates.
-   -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
   .js :is(.hero__name, .hero__sub, .hero__work) { animation: appear 0.62s var(--ease) backwards; }
   .js .hero__name { animation-delay: 0.05s; }
@@ -1781,19 +1467,9 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   to { opacity: 1; }
 }
 
-/* --------------------------------------------------------------------------
-   13. Small screens
-
-   The nav collapses at the same 899.98px the hero stage does, so there is
-   no band where the desktop stage and the mobile dropdown coexist.
-   js/nav.js matches this value.
-   -------------------------------------------------------------------------- */
 @media (max-width: 899.98px) {
   :root { --section-gap: 44px; }
 
-  /* Below the reference's own breakpoint the links leave the bar and become a
-     panel under it. The bar keeps the mark, the burger, the clock and the
-     lamp — which is what the reference keeps too. */
   .nav-burger { display: flex; }
   .nav {
     position: absolute;
@@ -1825,10 +1501,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   body { background: #fff; color: #000; background-image: none; padding-top: 0; }
 }
 
-/* --------------------------------------------------------------------------
-   15. Hobbies — a camera and a brush on a wall shelf, each gallery's
-   photographs in orbit round its icon on hover/focus (js/hobbies.js)
-   -------------------------------------------------------------------------- */
 .hobbies__intro {
   max-width: var(--measure-narrow);
   margin: 0 0 14px;
@@ -1837,9 +1509,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   line-height: 1.6;
 }
 
-/* The rack: a wall shelf (a plank with two brackets, shadowed like the
-   bookshelf's board) and the two icons standing on it. The space above is
-   for the orbit to open into. */
 .hob-rack {
   position: relative;
   max-width: 460px;
@@ -1855,8 +1524,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   list-style: none;
 }
 .hob-item { position: relative; }
-/* Fixed over the icon, inside the ring's empty middle: the ring is sized
-   (--r in js/hobbies.js) so no photograph reaches it. */
 .hob-label {
   position: absolute;
   bottom: calc(100% - 4px);
@@ -1898,10 +1565,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
 }
 .hob-board i + i { left: auto; right: 14%; clip-path: polygon(0 0, 100% 0, 100% 100%); }
 
-/* The orbit: a zero-size ring on the icon's centre, the photographs placed
-   round it at --a and pushed out to --r when the item is pointed at or
-   focused. The item's ::before is a disc under the icon and the ring, so the
-   pointer can cross from the icon to a photograph without the ring closing. */
 .hob-ring {
   position: absolute;
   left: 50%;
@@ -1957,8 +1620,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   text-align: center;
 }
 
-/* The slow turn, only while open, held while a photograph is pointed at;
-   each image turns back the other way so it stays upright. */
 @media (prefers-reduced-motion: no-preference) {
   .js .hob-icon { transition: color 0.25s var(--ease); }
   .js .hob-orb { transition: transform 0.45s var(--ease), opacity 0.3s var(--ease); }
@@ -1971,15 +1632,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   .js .hob-ring:has(.hob-orb:hover) .hob-orb img { animation-play-state: paused; }
 }
 @keyframes hob-spin { to { transform: rotate(360deg); } }
-/* --------------------------------------------------------------------------
-   15b. Gallery pages (hobby.html) — every picture a paper print pinned to
-   the wall, swaying on its pin (js/hobby-page.js; mechanics and numbers from
-   .claude/research/urja-project-animation.md). The home page keeps the orbit
-   above (owner's request, 2026-12-11).
-   -------------------------------------------------------------------------- */
-/* The print's paper is a dimmed off-white at night so it reads as paper
-   without glaring; not the business card's card-scoped --paper* tokens.
-   The pin is decorative (no contrast requirement). */
 :root {
   --print: #ffffff;
   --pin-hi: #ffffff;
@@ -1995,7 +1647,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   --print-shadow: 0 2px 3px rgb(0 0 0 / 0.25), 0 20px 18px -10px rgb(0 0 0 / 0.55);
 }
 
-
 .pin-group + .pin-group { margin-top: 40px; }
 .pin-group__h {
   margin: 0 0 22px;
@@ -2007,8 +1658,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
 .pin-group__h a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .pin-group__h a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 
-/* A loose row, centred, so a short last row sits half a step over, like
-   prints pinned by hand. */
 .pin-row {
   display: flex;
   flex-wrap: wrap;
@@ -2025,9 +1674,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
 .pin-card__link { display: block; color: inherit; text-decoration: none; }
 .pin-card__link:focus-visible { outline: none; }
 
-/* The sheet: square paper, the picture whole inside it (no crop), more
-   margin at the top for the pin. It pivots at its top edge, so a scale
-   grows downward and the pin stays put. */
 .pin-card__sheet {
   position: relative;
   display: block;
@@ -2054,7 +1700,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   background: radial-gradient(circle at 35% 30%, var(--pin-hi) 0 18%, var(--pin) 55%, var(--pin-lo) 100%);
   box-shadow: 1px 2px 2px rgb(0 0 0 / 0.35);
 }
-/* One tab stop per print, and a ring that follows the tilted paper. */
 .pin-card__link:focus-visible .pin-card__sheet { outline: 2px solid var(--accent); outline-offset: 4px; }
 .pin-card__link:is(:hover, :focus-visible) .pin-card__cap { color: var(--ink); }
 
@@ -2070,10 +1715,6 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   text-align: center;
 }
 
-/* The sway: [-a, a, -0.6a, 0.8a, -a], eased in and out on every segment,
-   each print its own amplitude, cycle and start (set in js/hobbies.js);
-   it holds -a during the delay. rotate and scale are separate properties,
-   so the hover scale never interrupts it. */
 @media (prefers-reduced-motion: no-preference) {
   .js .pin-card__sheet {
     animation: pin-sway var(--t, 5s) cubic-bezier(0.42, 0, 0.58, 1) var(--d, 0s) infinite backwards;
@@ -2089,13 +1730,10 @@ main:has(#f-industry:checked) .pcard[data-group='industry'] { display: grid; }
   75%  { rotate: calc(0.8 * var(--a)); }
   100% { rotate: calc(-1 * var(--a)); }
 }
-/* Reduced motion: still hand-pinned, just not moving. */
 @media (prefers-reduced-motion: reduce) {
   .pin-card__sheet { rotate: calc(0.5 * var(--a, 2deg)); }
 }
 
-/* The gallery page: prints about 300px wide, three to a row; each print is
-   a <button> that opens the lightbox, so it drops the button's own look. */
 .pin-row--gallery { gap: 56px 64px; margin-top: 8px; }
 .pin-row--gallery .pin-card { flex-basis: 300px; }
 button.pin-card__link {
@@ -2108,8 +1746,6 @@ button.pin-card__link {
 }
 .pin-row--gallery .pin-card__cap { font-size: 12px; }
 
-/* Below 900px each row of prints is a sideways swipe row, the next print
-   peeking in, like the project tiles and the experience badges. */
 @media (max-width: 899.98px) {
   .pin-row {
     flex-wrap: nowrap;
@@ -2125,7 +1761,6 @@ button.pin-card__link {
   }
   .pin-card { flex: 0 0 min(62vw, 240px); scroll-snap-align: start; }
   .pin-card__cap { font-size: 13px; }
-  /* On the gallery page the prints wrap instead, one or two to a row. */
   .pin-row--gallery {
     flex-wrap: wrap;
     justify-content: center;
@@ -2137,26 +1772,7 @@ button.pin-card__link {
   .pin-row--gallery .pin-card { flex: 0 0 min(78vw, 300px); }
   .pin-row--gallery .pin-card__cap { font-size: 13px; }
 }
-/* --------------------------------------------------------------------------
-   16. Phone (<=599px)
-
-   The existing breakpoints stop at 600px, so nothing below that was tuned for
-   a phone. Findings this block addresses, from an audit across six device
-   widths x both themes x five pages:
-
-     - tap targets under the 44px minimum (WCAG 2.5.5): footer links, mode
-       toggle buttons, nav toggle, player button, detail back-links
-     - body text under 13px: share-card copy, palette meta, table cells
-     - the marquee deliberately overflows; everything else that did has been
-       contained rather than clipped
-
-   Horizontal overflow measured 0px on every combination before and after.
-   -------------------------------------------------------------------------- */
 @media (max-width: 599.98px) {
-  /* --- tap targets ---------------------------------------------------- */
-  /* Padding rather than min-height: these are inline links inside flowing
-     text, so growing the box keeps them in the layout instead of stretching
-     their line. */
   .detail__back {
     display: inline-flex;
     align-items: center;
@@ -2166,19 +1782,11 @@ button.pin-card__link {
   .brand { padding: 11px 0; }
   .timepick__btn { min-height: 44px; }
 
-  /* --- legibility ------------------------------------------------------ */
-  /* Nothing below 13px: iOS also zooms the page when tapped text is smaller. */
-
-  /* --- spacing ---------------------------------------------------------- */
-  /* A phone has no room for desktop section rhythm. */
   .section { padding: 34px 0; }
   :root { --gap-lg: 18px; --section-gap: 34px; }
 
 }
 
-/* Remaining mobile tap targets: several sat at 41-42px, just under the 44px
-   minimum. Raising the shared paddings clears them all rather than patching
-   each selector. */
 @media (max-width: 599.98px) {
   .nav a { padding: 12px; min-height: 44px; display: flex; align-items: center; }
   .contact__links .btn,
@@ -2189,15 +1797,6 @@ button.pin-card__link {
   .hob-shot figcaption { font-size: 12.5px; }
 }
 
-/* --------------------------------------------------------------------------
-   404 page
-
-   Lives here rather than in project.css: these few rules were the only thing
-   404.html used out of that file, so the page was downloading an entire
-   stylesheet to render six lines of text.
-   -------------------------------------------------------------------------- */
-/* The page is one short block; without this the footer floated mid-window
-   with an empty band under it. */
 body:has(.notfound) {
   display: flex;
   flex-direction: column;
@@ -2214,17 +1813,13 @@ body:has(.notfound) main { flex: 1; }
   text-align: center;
 }
 .notfound__code {
-  font-family: var(--font-script);
+  font-family: 'Monofett', var(--font-mono);
   font-size: clamp(4rem, 16vw, 8rem);
   line-height: 1;
-  color: var(--accent); /* decorative at this size; aria-hidden in the markup */
+  color: var(--accent);
 }
 .notfound h1 { font-size: clamp(1.4rem, 4vw, 2rem); }
-/* :not() so the numeral, also a <p>, keeps its accent. */
 .notfound p:not(.notfound__code) { color: var(--ink-soft); max-width: 420px; }
-/* Its own row under the copy. It used to borrow .hero__actions, which is
-   absolutely placed under the header, so the buttons floated 260px above
-   the text they answer, touching each other. */
 .notfound__actions {
   display: flex;
   flex-wrap: wrap;
@@ -2233,14 +1828,6 @@ body:has(.notfound) main { flex: 1; }
   margin-top: 10px;
 }
 
-/* ==========================================================================
-   The popover — a native <dialog>, built by js/lightbox.js
-
-   showModal() carries focus trapping, page inertness, Escape-to-close and
-   ::backdrop, so none of that is reimplemented here. What is left is the one
-   photograph at its own size, floated over a darkened, blurred, vignetted
-   version of the page it came from.
-   ========================================================================== */
 .lightbox {
   inset: 0;
   margin: auto;
@@ -2254,10 +1841,6 @@ body:has(.notfound) main { flex: 1; }
   overflow: visible;
 }
 
-/* Dark, blurred and vignetted: the page is still there behind the photograph,
-   but only as a texture. ::backdrop does not inherit from the page in every
-   engine, so each token carries its literal as a var() fallback rather than
-   silently resolving to nothing and leaving a transparent veil. */
 .lightbox::backdrop {
   background:
     radial-gradient(ellipse 80% 80% at 50% 50%,
@@ -2277,8 +1860,6 @@ body:has(.notfound) main { flex: 1; }
   min-width: 0;
   line-height: 0;
 }
-/* Its own pixels, never scaled up — only scaled down when the photograph is
-   bigger than the room the viewport has for it. */
 .lightbox__fig img {
   display: block;
   width: auto;
@@ -2287,9 +1868,6 @@ body:has(.notfound) main { flex: 1; }
   max-height: 92vh;
 }
 
-/* The caption is on the photograph and only while the pointer is on it, so
-   the resting state is the photograph alone. It stays in the accessibility
-   tree throughout, and the alt text says the same thing. */
 .lightbox__fig figcaption {
   position: absolute;
   left: 0;
@@ -2306,7 +1884,6 @@ body:has(.notfound) main { flex: 1; }
 }
 .lightbox__fig:hover figcaption,
 .lightbox__fig:focus-within figcaption { opacity: 1; }
-/* Nothing hovers on a touch screen. */
 @media (hover: none) {
   .lightbox__fig figcaption { opacity: 1; }
 }
@@ -2329,19 +1906,12 @@ body:has(.notfound) main { flex: 1; }
 }
 .lightbox__close:hover { background: var(--accent-deep); color: var(--on-accent-deep, #fff); }
 
-/* On a phone the gutter is worth more as picture than as margin, so the
-   button comes inside the frame's top-right corner. */
 @media (max-width: 599.98px) {
   .lightbox { max-width: 100vw; }
   .lightbox__frame { position: relative; }
   .lightbox__close { position: absolute; top: 8px; right: 8px; }
 }
 
-/* --------------------------------------------------------------------------
-   Cursor cue (js/cursor.js)
-   A label that follows the pointer and names what is under it. The system
-   cursor is left alone; this sits beside it.
-   -------------------------------------------------------------------------- */
 .cue {
   position: fixed;
   left: 0;
@@ -2355,28 +1925,12 @@ body:has(.notfound) main { flex: 1; }
   letter-spacing: 0.04em;
   white-space: nowrap;
   opacity: 0;
-  pointer-events: none;   /* never intercepts the click it is describing */
+  pointer-events: none;
 }
 .cue.is-on { opacity: 1; }
-/* Only the fade eases. The position is written every frame from the pointer,
-   so easing it as well would leave the label trailing behind the thing it
-   names. */
 .cue--eased { transition: opacity 120ms var(--ease); }
-/* Nothing behind a modal is reachable, so its cue is a label for something
-   that cannot be clicked. */
 body:has(dialog[open]) .cue { display: none; }
 
-
-/* ==========================================================================
-   17. The project grid, the screen, and the shelf overlay
-   ========================================================================== */
-
-
-/* --- The shelf --------------------------------------------------------
-   One book faces out at a time (after cali.so, 2026-12-11): the open one
-   (.is-open, set with aria-pressed by js/script.js) has a cover-wide slot and
-   is turned. Picking another turns the two together. Pointing at a spine only
-   lifts it 5px; so does keyboard focus. The open book never lifts. */
 .book-slot.is-open { width: var(--bw, 160px); }
 .book-slot.is-open .book__turn { transform: rotateY(-90deg); }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -2386,10 +1940,6 @@ body:has(dialog[open]) .cue { display: none; }
   .book[aria-pressed="false"]:focus-visible .book__turn { translate: 0 -5px; }
 }
 
-/* The book being read now stands last, open at rest. "Now reading" stays
-   over it whether it is open or a spine: the slot runs the full height of
-   the shelf, so the label sits in the board's top padding, clear of any
-   taller neighbour, and it is right-aligned so it never runs past the end. */
 .shelf__books.has-current { padding-top: 30px; }
 .book-slot--current {
   position: relative;
@@ -2401,20 +1951,13 @@ body:has(dialog[open]) .cue { display: none; }
   position: absolute;
   bottom: calc(100% + 6px);
   right: 0;
-  color: var(--accent-ink); /* the "Readings" heading's colour */
+  color: var(--accent-ink);
   font-family: var(--font-serif, serif);
   font-size: 14px;
   font-style: italic;
   white-space: nowrap;
 }
 
-/* --- Taking one off the shelf ----------------------------------------
-   The overlay is not a panel. The dialog fills the viewport, has no ground of
-   its own, and the whole site is vignetted behind it through ::backdrop — so
-   the only thing on screen is the book. --veil-centre / --veil-edge are the lightbox's own two values and do
-   not flip with the theme: a dark room around a lit object is dark in both.
-   ::backdrop does not inherit custom properties in every engine, so each is
-   used with its literal as a var() fallback. */
 .bookview {
   width: 100vw;
   max-width: 100vw;
@@ -2458,8 +2001,6 @@ body:has(dialog[open]) .cue { display: none; }
   cursor: pointer;
 }
 .bookview__close:hover { background: rgb(255 255 255 / 0.18); }
-/* Previous / next along the shelf. Same glass as the close button, centred
-   on each side, clear of the book at any size the book is drawn. */
 .bookview__step {
   position: absolute;
   top: 50%;
@@ -2481,11 +2022,6 @@ body:has(dialog[open]) .cue { display: none; }
 .bookview__step:focus-visible,
 .bookview__close:focus-visible { outline: 2px solid #fbfcfd; outline-offset: 3px; }
 
-/* --- The book, as a box ---
-   Six faces on one shared 3-D transform. --rx / --ry are written by
-   js/script.js as the book is dragged; everything else about how it is put
-   together lives here. The faces are hinged off the centre, so the box is
-   W x H x T and turning it needs no per-face maths. */
 .book3d {
   flex: none;
   width: var(--w);
@@ -2493,14 +2029,9 @@ body:has(dialog[open]) .cue { display: none; }
   perspective: 1400px;
   cursor: grab;
   touch-action: none;
-  /* A book you turn, not a file you drag off the page. */
   user-select: none;
   -webkit-user-select: none;
   animation: book-lift 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-  /* The shadow lives HERE and not on the box below. A filter on an element
-     forces its transform-style to flat, which collapses the six faces into
-     paint order and leaves the back cover sitting on top of the front one.
-     This element is only the perspective, so it can carry a filter safely. */
   filter: drop-shadow(0 26px 40px rgb(0 0 0 / 0.55));
 }
 .book3d.is-turning { cursor: grabbing; }
@@ -2522,7 +2053,6 @@ body:has(dialog[open]) .cue { display: none; }
   background: #efe9df;
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
 }
-/* The two big faces. */
 .book3d__face--front,
 .book3d__face--back {
   width: var(--w);
@@ -2539,12 +2069,9 @@ body:has(dialog[open]) .cue { display: none; }
   pointer-events: none;
 }
 .book3d__face--back { transform: rotateY(180deg) translateZ(calc(var(--t) / 2)); }
-/* No back covers: the back, and a front still waiting for its cover, are the
-   spine's own colour. */
 .book3d__face--front,
 .book3d__face--back { background: var(--spine-bg, #111); }
 
-/* The spine and the fore-edge, hinged on the left and right edges. */
 .book3d__face--spine,
 .book3d__face--fore {
   width: var(--t);
@@ -2569,13 +2096,11 @@ body:has(dialog[open]) .cue { display: none; }
 .book3d__face--fore {
   left: calc(var(--w) / 2 - var(--t) / 2);
   transform: rotateY(90deg) translateZ(calc(var(--w) / 2));
-  /* The block of pages, as a ruling rather than a texture. */
   background:
     repeating-linear-gradient(to right,
       #f2ede4 0 1px, #d8d1c4 1px 2px);
 }
 
-/* Head and tail: the same block of pages seen end-on. */
 .book3d__face--head,
 .book3d__face--tail {
   width: var(--w);
@@ -2598,4 +2123,137 @@ body:has(dialog[open]) .cue { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .book3d { animation: none; }
+}
+
+:root[data-vibe][data-vibe][data-vibe],
+:root[data-vibe][data-vibe] :is(.hero, .site-header:not([data-nav-state='revealed'])) {
+  --bg: var(--v-bg);
+  --bg-raised: var(--v-bg-raised);
+  --bg-sunken: var(--v-bg-sunken);
+  --surface: var(--v-surface);
+  --surface-muted: var(--v-surface-muted);
+  --ink: var(--v-ink);
+  --ink-body: var(--v-ink-body);
+  --ink-soft: var(--v-ink-soft);
+  --ink-muted: var(--v-ink-muted);
+  --line: var(--v-line);
+  --line-strong: var(--v-line-strong);
+  --pill-bg: var(--v-pill);
+  --header-bg: var(--v-header-bg);
+  --nav-color: var(--v-ink-soft);
+  --nav-color-hover: var(--v-ink-body);
+  --nav-color-active: var(--v-ink);
+}
+:root[data-vibe] { --v-line: rgba(0, 0, 0, 0.1); --v-line-strong: rgba(0, 0, 0, 0.18); --v-pill: rgba(0, 0, 0, 0.08); }
+:root[data-vibe='terminal'],
+:root[data-vibe='synth'] { --v-line: rgba(255, 255, 255, 0.13); --v-line-strong: rgba(255, 255, 255, 0.22); --v-pill: rgba(255, 255, 255, 0.1); }
+:root[data-vibe='gold'] {
+  --v-bg: #f7ecd0;
+  --v-bg-raised: #faf2dd;
+  --v-bg-sunken: #efe1bd;
+  --v-surface: #fbf5e6;
+  --v-surface-muted: #e6d3a6;
+  --v-ink: #241a05;
+  --v-ink-body: #3a2b0b;
+  --v-ink-soft: #533f13;
+  --v-ink-muted: #63501f;
+  --v-header-bg: rgba(247, 236, 208, 0.95);
+}
+
+:root[data-vibe='outage'] { --font-name: 'Bungee', var(--font-mono); --name-scale: 0.6; }
+:root[data-vibe='terminal'] { --font-name: 'Bitcount Grid Double Ink', var(--font-mono); --font-serif: var(--font-mono); --font-script: var(--font-mono); --name-scale: 0.66; }
+:root[data-vibe='synth'] { --font-name: 'Monoton', var(--font-script); --name-scale: 0.56; }
+:root[data-vibe='gold'] { --font-name: 'Mrs Saint Delafield', var(--font-script); --name-scale: 1.2; }
+:root[data-vibe='outage'][data-vibe][data-vibe] :is(.hero, .site-header) { --lamp-glow: var(--accent); }
+:root[data-vibe='gold'][data-vibe][data-vibe] :is(.hero, .site-header) { --lamp-glow: #ffcf4a; }
+
+@media (max-width: 899.98px) {
+  :root:not([data-vibe]) .hero__name { font-family: 'Figtree', var(--font-mono); font-weight: 600; font-size: clamp(1.6rem, 7.6vw, 2rem); letter-spacing: -0.02em; }
+}
+
+:root[data-vibe='outage'] .site-header { border-bottom: 5px solid transparent; border-image: repeating-linear-gradient(-45deg, var(--accent) 0 10px, var(--ink) 10px 20px) 5; }
+:root[data-vibe='outage'] .site-footer { border-top: 6px solid transparent; border-image: repeating-linear-gradient(-45deg, var(--accent) 0 10px, var(--ink) 10px 20px) 6; }
+:root[data-vibe='terminal'] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.22) 2px 3px);
+}
+:root[data-vibe='terminal'] :is(h1, h2, h3, .hero__name) { text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 55%, transparent); }
+:root[data-vibe='synth'] body { background-image: linear-gradient(to bottom, var(--bg), color-mix(in srgb, var(--accent) 14%, var(--bg))); }
+:root[data-vibe='synth'] .hero { background-image: linear-gradient(to bottom, transparent 30%, color-mix(in srgb, var(--accent) 32%, transparent) 72%, transparent); }
+:root[data-vibe='synth'] :is(.hero__name, h1, h2) { text-shadow: 0 0 6px color-mix(in srgb, var(--accent) 80%, transparent), 0 0 22px color-mix(in srgb, var(--accent) 60%, transparent); }
+:root[data-vibe='gold'] .hero__name {
+  background: linear-gradient(100deg, #5e410a 20%, #9a7419 45%, #5e410a 70%) 0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root[data-vibe='gold'] :is(.plane, .plane--fly) { filter: sepia(1) saturate(3.5) hue-rotate(-8deg) brightness(0.92); }
+
+.vibe-note {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font: 12px/1.4 var(--font-mono);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+}
+.vibe-note i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.vibe-note button,
+.gum button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink);
+  font: 12px/1 var(--font-mono);
+  cursor: pointer;
+}
+.vibe-note button:hover,
+.gum button:hover { border-color: var(--accent); color: var(--accent-ink); }
+:is(.vibe-note, .gum) button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.gum { display: flex; gap: 18px; align-items: center; justify-self: end; max-width: 380px; }
+html:not(.js) .gum { display: none; }
+.gum__machine { flex: none; width: 92px; height: auto; overflow: visible; }
+.gum__glass { fill: color-mix(in srgb, var(--bg) 70%, #fff); }
+.gum__rim { fill: none; stroke: var(--ink-muted); stroke-width: 2; }
+.gum__body { fill: var(--accent-deep); }
+.gum__plate { fill: var(--surface); }
+.gum__knob { transform-box: fill-box; transform-origin: center; fill: var(--ink-muted); transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.3, 1); }
+.gum__knob rect { transform-box: fill-box; }
+.gum__chute { fill: rgba(0, 0, 0, 0.55); }
+.gum__out { opacity: 0; }
+.gum__out.is-out { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .gum__out.is-out { animation: gum-drop 0.7s cubic-bezier(0.5, 0, 0.7, 1.4) both; }
+  :root[data-vibe='outage'] .vibe-note i { animation: vibe-blink 1s steps(2) infinite; }
+  :root[data-vibe='terminal'] .hero__name::after { content: '_'; animation: vibe-blink 1s steps(2) infinite; }
+  :root[data-vibe='gold'] .hero__name { animation: vibe-shine 4s linear infinite; }
+}
+@keyframes gum-drop { from { translate: 0 -22px; opacity: 0; } 40% { opacity: 1; } to { translate: 0 0; opacity: 1; } }
+@keyframes vibe-blink { 50% { opacity: 0; } }
+@keyframes vibe-shine { to { background-position: -200% 0; } }
+.gum__side p { margin: 0; }
+.gum__label { color: var(--ink); font: 22px/1 'Bagel Fat One', var(--font-mono); }
+.gum__hint, .gum__read { margin-top: 6px !important; color: var(--ink-soft); font: 12px/1.5 var(--font-mono); }
+.gum__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px !important; }
+.gum__msg { margin-top: 8px !important; color: var(--ink); font: 12px/1.5 var(--font-mono); }
+.gum__msg:empty { display: none; }
+@media (max-width: 599.98px) {
+  .gum { justify-self: start; }
+  .vibe-note { left: 8px; right: 8px; bottom: 8px; }
 }
