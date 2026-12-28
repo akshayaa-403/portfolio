@@ -16,7 +16,8 @@
    Each pixel is a straight mix from the period's lit wall to its shadow by
    how deep the video's shadow is there. The day colours are what
    emilycampbell.co renders at each time of day; night is the owner's pair,
-   slate #485374 lit and #1a1e2c in shadow (the "option B" she picked).
+   slate #5d6a90 lit (lightened from #485374 on 2026-12-28 so the leaves
+   show) and #1a1e2c in shadow.
    css/style.css ("Time of day, desk mode") keeps --bg in step.
 
    Drawing the window's curtains (js/desk-objects.js, `is-shut` on .desk)
@@ -37,12 +38,30 @@
   canvas.setAttribute('aria-hidden', 'true');
   var gl = canvas.getContext('webgl', { antialias: false, alpha: false });
   function plain() {
-    var img = document.createElement('img');
-    img.className = 'desk__wall desk__wall--css';
-    img.alt = '';
-    img.setAttribute('aria-hidden', 'true');
-    img.src = 'public/assets/desk/leaves-shadow.webp';
-    desk.insertBefore(img, desk.firstChild);
+    var box = document.createElement('div');
+    box.className = 'desk__wall desk__wall--css';
+    box.setAttribute('aria-hidden', 'true');
+    var v = document.createElement('video');
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.setAttribute('muted', '');
+    v.preload = 'auto';
+    v.poster = 'public/assets/desk/leaves.webp';
+    v.src = v.canPlayType('video/webm; codecs="vp9"') ? 'public/assets/desk/leaves.webm' : 'public/assets/desk/leaves.mp4?v=7';
+    box.appendChild(v);
+    desk.insertBefore(box, desk.firstChild);
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function go() {
+      if (calm.matches || document.hidden) { v.pause(); return; }
+      var pr = v.play();
+      if (pr && pr.catch) pr.catch(function () { box.classList.add('is-still'); });
+    }
+    ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) {
+      window.addEventListener(ev, function () { if (v.paused) { box.classList.remove('is-still'); go(); } }, { passive: true });
+    });
+    document.addEventListener('visibilitychange', go);
+    go();
   }
   if (!gl) { plain(); return; }
   desk.insertBefore(canvas, desk.firstChild);
@@ -51,7 +70,7 @@
     morning: ['#f9f7f6', '#f0ebea'],
     day:     ['#f9d4b8', '#d6bda7'],
     evening: ['#8e5068', '#4a2a4c'],
-    night:   ['#485374', '#1a1e2c']
+    night:   ['#5d6a90', '#1a1e2c']
   };
   var VIDEO_ASPECT = 1280 / 728;
 

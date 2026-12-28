@@ -11,18 +11,28 @@
     var pen = shelf.querySelector('.oshelf__pen');
     var book = shelf.querySelector('.oshelf__book');
     var tree = document.getElementById('writing-tree');
-    function set(open, keyboard) {
-      shelf.classList.toggle('is-writing', open);
-      pen.setAttribute('aria-expanded', String(open));
-      tree.hidden = !open;
-      book.hidden = !open;
-      if (keyboard) (open ? tree.querySelector('a') : pen).focus({ preventScroll: true });
+    var books = document.getElementById('readings-list');
+    var state = '';
+    function set(next, keyboard) {
+      var from = state;
+      state = next;
+      shelf.classList.toggle('is-writing', state === 'writing');
+      shelf.classList.toggle('is-reading', state === 'reading');
+      pen.setAttribute('aria-expanded', String(state === 'writing'));
+      book.setAttribute('aria-expanded', String(state === 'reading'));
+      tree.hidden = state !== 'writing';
+      books.hidden = state !== 'reading';
+      if (!keyboard) return;
+      if (state === 'writing') tree.querySelector('a').focus({ preventScroll: true });
+      else if (state === 'reading') { var b = books.querySelector('.book[tabindex="0"]'); if (b) b.focus({ preventScroll: true }); }
+      else (from === 'reading' ? book : pen).focus({ preventScroll: true });
     }
-    pen.addEventListener('click', function (e) { set(pen.getAttribute('aria-expanded') !== 'true', e.detail === 0); });
-    book.addEventListener('click', function (e) { set(false, e.detail === 0); });
+    pen.addEventListener('click', function (e) { set(state === 'writing' ? '' : 'writing', e.detail === 0); });
+    book.addEventListener('click', function (e) { set(state === 'reading' ? '' : 'reading', e.detail === 0); });
     shelf.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && shelf.classList.contains('is-writing')) set(false, true);
+      if (e.key === 'Escape' && state && !document.querySelector('dialog[open]')) set('', true);
     });
+    set('');
   }
 
   function initPage() {

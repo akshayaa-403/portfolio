@@ -2154,16 +2154,20 @@ body:has(dialog[open]) .cue { display: none; }
 .oshelf__hob, .oshelf__read, .oshelf__write { position: relative; }
 .oshelf__read { flex: 1 1 360px; min-width: 0; }
 @media (min-width: 900px) {
-  .oshelf__read::before { content: ''; position: absolute; left: -16px; top: 24px; bottom: 0; border-left: 1px solid var(--line-strong); }
+  .oshelf__read::before { content: ''; position: absolute; left: 0; top: 24px; bottom: 0; border-left: 1px solid var(--line-strong); }
 }
 .oshelf .hob-rack { max-width: none; padding-bottom: 0; }
 .oshelf .hob-shelf { gap: 28px; padding: 0; }
 .oshelf .hob-board { display: none; }
+.oshelf .hob-label, .oshelf__label { bottom: calc(100% - 4px); font: 11px/1.2 var(--font-mono); letter-spacing: 0.12em; }
 .oshelf .readings { margin-top: 0; }
 .oshelf .shelf__books { border-bottom: 0; box-shadow: none; padding-bottom: 0; }
 .oshelf :is(.shelf__caption, .hob-cap) { position: absolute; left: 0; top: calc(100% + 22px); width: max-content; max-width: min(62ch, 80vw); margin: 0; }
-.oshelf.is-writing .readings { display: none; }
-.oshelf.is-writing .oshelf__read { flex: 0 0 auto; }
+.oshelf__read { flex: 0 0 auto; }
+.oshelf.is-reading .oshelf__read { display: flex; align-items: flex-end; gap: 24px; flex: 1 1 360px; }
+.oshelf.is-reading .oshelf__book,
+.oshelf__book[aria-expanded='true'] { color: var(--accent-ink); }
+.readings[hidden] { display: none; }
 .oshelf__icon {
   position: relative;
   display: block;
@@ -2208,6 +2212,10 @@ body:has(dialog[open]) .cue { display: none; }
 @keyframes wtree-in { from { opacity: 0; translate: -8px 0; } }
 @media (max-width: 899.98px) {
   .oshelf { gap: 0 20px; }
+  .oshelf.is-reading .oshelf__read { flex-wrap: wrap; flex: 1 1 100%; min-width: 0; }
+  .oshelf.is-reading .readings { flex: 1 1 100%; min-width: 0; max-width: 100%; }
+  .oshelf :is(.shelf__caption, .hob-cap) { position: static; width: auto; max-width: none; margin-top: 10px; }
+  .oshelf .hob-cap:empty { display: none; }
   .wtree { flex-basis: 100%; padding: 12px 0 18px 22px; }
   .wtree::before { display: none; }
 }
@@ -2219,3 +2227,15 @@ body:has(dialog[open]) .cue { display: none; }
 .draft__note { margin: 0 0 28px; color: var(--ink-soft); font: 18px/1.6 var(--font-serif); }
 .draft .detail__back { display: inline-flex; gap: 6px; color: var(--ink-soft); font: 13px/1.4 var(--font-mono); }
 .draft .detail__back:hover { color: var(--accent-ink); }
+
+@media (min-width: 900px) {
+  .oshelf { column-gap: 0; }
+  .oshelf .hob-shelf { gap: 0; }
+  .oshelf .hob-item, .oshelf__icon { width: 108px; display: flex; justify-content: center; }
+  .oshelf .hob-icon { padding: 8px; }
+  .oshelf.is-reading .oshelf__read { gap: 8px; }
+}
+
+.oshelf:not(.is-reading, .is-writing) { display: grid; grid-template-columns: 2fr 1fr 1fr; align-items: end; column-gap: 0; }
+.oshelf:not(.is-reading, .is-writing) .hob-shelf { justify-content: space-around; gap: 0; }
+.oshelf:not(.is-reading, .is-writing) :is(.oshelf__read, .oshelf__write) { display: flex; justify-content: center; }

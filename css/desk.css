@@ -52,19 +52,31 @@
 }
 
 .desk__wall--css {
-  inset: 0;
-  width: 100%;
-  height: var(--desk-top-h, 100%);
-  object-fit: cover;
-  opacity: 0.4;
-  pointer-events: none;
+  isolation: isolate;
+  background: var(--bg);
+  transition: background-color 0.8s ease;
+  overflow: hidden;
 }
+:root[data-time='evening'] .desk__wall--css { background: #8e5068; }
+:root[data-time='night'] .desk__wall--css { background: #5d6a90; }
+:root[data-time='night'] .desk.is-shut .desk__wall--css { background: #1a1e2c; }
+.desk.is-shut .desk__wall--css video { opacity: 0; }
+.desk__wall--css video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: invert(1) grayscale(1) contrast(0.9);
+  mix-blend-mode: multiply;
+  opacity: 0.45;
+  transition: opacity 0.8s ease;
+}
+:root[data-time='night'] .desk__wall--css video { opacity: 0.68; }
 @media (prefers-reduced-motion: no-preference) {
-  .desk__wall--css { animation: leaves-sway 9s ease-in-out infinite alternate; }
+  .desk__wall--css.is-still video { animation: leaves-sway 4s ease-in-out infinite alternate; }
 }
 @keyframes leaves-sway {
-  from { transform: translate(-6px, 0) scale(1.02) rotate(-0.4deg); }
-  to { transform: translate(6px, -4px) scale(1.03) rotate(0.4deg); }
+  from { transform: translate(-10px, 0) scale(1.03) rotate(-0.6deg); }
+  to { transform: translate(10px, -6px) scale(1.05) rotate(0.6deg); }
 }
 .desk__wall {
   position: absolute;
@@ -654,9 +666,25 @@
   border-radius: 2px;
   background: var(--win-frame);
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08), 0 3px 10px var(--prop-shadow);
+  isolation: isolate;
+}
+.window__glass::before,
+.window__glass::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+}
+.window__glass::before { background: var(--win-sky); }
+.window__glass::after {
+  z-index: 2;
+  background:
+    linear-gradient(var(--win-frame), var(--win-frame)) center / 5px 100% no-repeat,
+    linear-gradient(var(--win-frame), var(--win-frame)) center / 100% 5px no-repeat;
 }
 .window__glass span {
-  background: var(--win-sky);
+  position: relative;
+  z-index: 1;
   box-shadow: inset 0 0 14px rgb(0 0 0 / 0.08);
 }
 .window__sill {
