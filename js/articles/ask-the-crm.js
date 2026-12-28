@@ -19,9 +19,6 @@
         line: 'Every query is checked before it runs, every number before it shows.',
         blocks: [
           { p: 'You ask in plain English and the model writes a query. A guard lets it through only if it is a single, read-only SELECT.' },
-          { diagram: 'public/assets/diagrams/sketches/ask-the-crm.svg', sketch: true,
-            alt: 'Coins stamped with numbers roll down a rail. Under the rail are three trapdoors, one for each number in the data, and each coin has dropped through its own door into a tube. The last coin, stamped 41, has no door. It rolled past every one and is stopped at the end of the rail.',
-            caption: 'A number with no door in the data does not get through.' },
           { p: 'That is scored on 155 questions. 22 of them ask for things the data doesn’t hold, where the right move is to decline. A third were set aside as a **test** split before any prompt ran.' },
           { p: 'For the Monday summary, the figures come from SQL and the model only writes the sentences. A checker then looks up every number, and the live version asks for one rewrite when any is missing.' },
           { more: 'The data and the scoring rules', blocks: [
@@ -67,6 +64,9 @@
         id: 'results', title: 'Results',
         line: 'The checker caught all 84 wrong numbers and missed all 34 misplaced ones.',
         blocks: [
+          { diagram: 'public/assets/diagrams/sketches/ask-the-crm-2.svg', sketch: true,
+            alt: 'A summary slip reads “we won 34”. On the wall, tags hang on labelled hooks; the hook labelled won holds a different tag, and the tag reading 34 hangs on another hook. A magnifying glass has found that 34 and a coloured tick on the slip says it passes.',
+            caption: 'The checker finds a real 34 and lets “we won 34” pass, without asking what that 34 counts.' },
           { table: {
               head: ['Planted error', 'Caught'],
               rows: [

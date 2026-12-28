@@ -156,7 +156,7 @@
   Article.register('arteza', {
     form: 'rooms',
     dek: 'A shop for a painter’s 107 one-of-one works, where the checkout takes no money and ends in a WhatsApp chat. The home page’s largest image now downloads once per load instead of four times.',
-    demo: { src: 'public/assets/demos/arteza.mp4', poster: 'public/assets/demos/arteza.webp',
+    demo: { src: 'public/assets/demos/arteza.mp4?v=2', poster: 'public/assets/demos/arteza.webp?v=2',
       alt: 'On arteza.site, the home page’s four empty gilt frames fill with paintings under the headline “Made by hand. Made once. Made Yours”, then the page scrolls down to the artist’s section and on to the shop’s shelf of framed works.',
       caption: 'Recorded from arteza.site, at 1.35x speed.' },
 

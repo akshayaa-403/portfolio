@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const PAGES = ['index.html', 'project.html', 'hobby.html', 'projects.html', '404.html', 'resume.html'];
+const PAGES = ['index.html', 'project.html', 'hobby.html', 'projects.html', '404.html', 'resume.html', 'writing.html'];
 const PLAIN = 'resume.html';
 
 let failures = 0;
@@ -259,7 +259,7 @@ for (const p of PROJECTS) {
   if (spec.demo) {
     for (const k of ['src', 'poster']) {
       checked++;
-      if (!spec.demo[k] || !fs.existsSync(path.join(ROOT, spec.demo[k]))) fail(where, 'demo.' + k + ' missing: ' + spec.demo[k]);
+      if (!spec.demo[k] || !fs.existsSync(path.join(ROOT, spec.demo[k].split('?')[0]))) fail(where, 'demo.' + k + ' missing: ' + spec.demo[k]);
     }
     checked++;
     if (!spec.demo.alt) fail(where, 'demo without alt text');

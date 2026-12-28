@@ -76,8 +76,8 @@ def ants():
     s.save()
 
 def pulse():
-    s=Sketch('pulse-map','pm','The guess is sealed before the drop falls',
-      'A sealed envelope stands on a lab bench beside a dish of beating heart tissue. A dropper hangs over the dish with one drop on its tip, not yet fallen. When the drop lands, the tissue squeezes less.',8,seed=5)
+    s=Sketch('pulse-map','pm','When the drop lands, the tissue squeezes less',
+      'A dish of beating heart tissue on a lab bench. A dropper hangs over the dish with one coloured drop on its tip, not yet fallen. When the drop lands, the tissue squeezes less.',8,seed=5)
     G=334; c=(430,296); rx,ry=124,30
     s.el('k',s.line((40,G),(650,G+1),0,.5))
     s.el('w',f"M{c[0]-rx} {c[1]}L{c[0]-rx+2} {c[1]+12}C{c[0]-rx+8} {c[1]+44} {c[0]+rx-8} {c[1]+44} {c[0]+rx-2} {c[1]+12}L{c[0]+rx} {c[1]}Z")
@@ -94,7 +94,7 @@ def pulse():
     s.bake('bm',lambda t:f"opacity:{int(k(t)>.1)}")
     x=c[0]; s.el('s',s.cr(s.pts([(x-8,92),(x-11,70),(x,56),(x+11,70),(x+8,92)],.3),True))
     s.el('k',s.line((x-6,92),(x-4,182),0,.2)+s.line((x+6,92),(x+4,182),0,.2)+s.line((x-4,182),(x-1,192),0,0)+s.line((x+4,182),(x+1,192),0,0))
-    s.g('d'); s.el('s',s.cr([(x,193),(x+5,203),(x,209),(x-5,203)],True)); s.end()
+    s.g('d'); s.el('af',s.cr([(x,193),(x+5,203),(x,209),(x-5,203)],True)); s.end()
     def drop(t):
         if t<2.4: return tr()+';opacity:1'
         if t<3.0: return tr(0,3*seg(t,2.4,3.0),0,1,1+.25*seg(t,2.4,3.0))+';opacity:1'
@@ -103,11 +103,6 @@ def pulse():
         u=seg(t,6.2,7.6,eo); return tr(0,-6*(1-u),0,u,u)+';opacity:1'
     s.bake('d',drop,'50% 0')
     s.g('r','opacity="0"'); s.el('t',s.circ((x,c[1]+2),16,4,w=.2)+s.circ((x,c[1]+2),30,8,w=.2)); s.end(); s.show('r',(3.4,3.9))
-    E=s.rect(112,G-74,112,72,-5,(168,G)); s.el('w',s.fillpoly(E)); s.el('k',s.poly(E,3,.4))
-    m=mix(mix(E[0],E[1],.5),mix(E[3],E[2],.5),.55)
-    s.el('t',s.line(E[0],m,0,.2)+s.line(E[1],m,0,.2))
-    s.el('af',s.circ(m,9,open=False,w=.3))
-    s.text(160,236,'sealed first',30,rot=-4)
     s.save()
 
 def arteza():

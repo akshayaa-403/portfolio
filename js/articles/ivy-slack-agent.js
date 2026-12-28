@@ -244,7 +244,10 @@
             { p: 'Two of the four sample tickets are about Smartsheet. “Get access to Smartsheet” and “Get a Smartsheet license for planning” share one word in four, a Jaccard of 0.25, so at 0.3 they stay apart and the card proposes 4 intents.' },
             { widget: 'loop', caption: 'The four sample tickets (SUP-1001 to 1004, synthetic), clustered with the real algorithm. Move the threshold and switch the wording of SUP-1004. A fourth cluster gets a name built from its words, as the code does when the label queue runs dry. Approve adds the proposals to the matcher above, in this page only.' },
             { p: 'Press Approve and scroll back up to the matcher. “my vpn keeps dropping” now goes to VpnDisconnecting, because that is how the person in SUP-1002 put it. The mock data is convenient on purpose, but the idea holds: a question that needed a person last week can be answered by the ladder this week.' }
-          ] }
+          ] },
+          { diagram: 'public/assets/diagrams/sketches/ivy-slack-agent-2.svg', sketch: true,
+            alt: 'A row of nails holds paper cards, the answers the bot already knows. Beside them is a spike of closed tickets on a desk. The top ticket has been ticked as approved and now hangs, coloured, on the last nail with the other answers.',
+            caption: 'A ticket a person closed is approved with a tick and hung up beside the answers the bot already knows.' }
         ]
       },
       {

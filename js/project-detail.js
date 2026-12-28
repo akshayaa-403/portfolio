@@ -183,7 +183,7 @@
     return Number(m[3]) + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + m[1];
   }
 
-  var ARTICLE_V = '12';
+  var ARTICLE_V = '13';
 
   function loadArticle(id, done) {
     var css = document.createElement('link');
@@ -233,7 +233,8 @@
       '<nav class="detail__toc" aria-label="On this page" data-toc hidden></nav>' +
       '<p class="detail__crumb"><a href="projects.html">Projects</a> / <b>' + esc(p.title) + '</b></p>' +
       '<header class="detail__head">' +
-        '<h1 class="detail__title">' + esc(p.headline || p.title) + '</h1>' +
+        '<h1 class="detail__title">' + esc(p.title) + '</h1>' +
+        (p.headline ? '<p class="detail__headline">' + esc(p.headline) + '</p>' : '') +
         '<p class="detail__dek" data-dek>' + esc(p.tagline) + '</p>' +
         facts(p) +
       '</header>' +

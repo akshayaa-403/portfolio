@@ -36,13 +36,21 @@
   canvas.className = 'desk__wall';
   canvas.setAttribute('aria-hidden', 'true');
   var gl = canvas.getContext('webgl', { antialias: false, alpha: false });
-  if (!gl) return;
+  function plain() {
+    var img = document.createElement('img');
+    img.className = 'desk__wall desk__wall--css';
+    img.alt = '';
+    img.setAttribute('aria-hidden', 'true');
+    img.src = 'public/assets/desk/leaves-shadow.webp';
+    desk.insertBefore(img, desk.firstChild);
+  }
+  if (!gl) { plain(); return; }
   desk.insertBefore(canvas, desk.firstChild);
 
   var MODES = {
     morning: ['#f9f7f6', '#f0ebea'],
     day:     ['#f9d4b8', '#d6bda7'],
-    evening: ['#fbc8a9', '#e2b5a9'],
+    evening: ['#8e5068', '#4a2a4c'],
     night:   ['#485374', '#1a1e2c']
   };
   var VIDEO_ASPECT = 1280 / 728;
@@ -58,8 +66,11 @@
     'uniform vec3 uLit, uShadow;' +
     'uniform float uShut;' +
     'uniform float uFlat;' +
+    'uniform float uTime, uSway;' +
     'void main() {' +
-    '  float a = mix(texture2D(tLeaves, vUv * uScale + uOff).r, uFlat, uShut);' +
+    '  vec2 uv = vUv * uScale + uOff;' +
+    '  uv += uSway * vec2(sin(uTime * 0.7 + uv.y * 5.0) + 0.5 * sin(uTime * 1.3 + uv.x * 9.0), cos(uTime * 0.55 + uv.x * 4.0)) * 0.006;' +
+    '  float a = mix(texture2D(tLeaves, uv).r, uFlat, uShut);' +
     '  gl_FragColor = vec4(mix(uLit, uShadow, a) * (1.0 - 0.07 * uShut * (1.0 - uFlat)), 1.0);' +
     '}';
 
@@ -74,11 +85,11 @@
   gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FRAG));
   gl.bindAttribLocation(prog, 0, 'aPos');
   gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { canvas.remove(); return; }
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { canvas.remove(); plain(); return; }
   gl.useProgram(prog);
 
   var u = {};
-  ['tLeaves', 'uScale', 'uOff', 'uLit', 'uShadow', 'uShut', 'uFlat']
+  ['tLeaves', 'uScale', 'uOff', 'uLit', 'uShadow', 'uShut', 'uFlat', 'uTime', 'uSway']
     .forEach(function (n) { u[n] = gl.getUniformLocation(prog, n); });
 
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -95,7 +106,17 @@
   gl.uniform1i(u.tLeaves, 0);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
 
-  var video = null;
+  var video = null, still0 = null;
+  function stillFrame() {
+    if (still0) return;
+    still0 = new Image();
+    still0.onload = function () {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, still0);
+      draw();
+    };
+    still0.src = 'public/assets/desk/leaves.webp';
+  }
   function film() {
     if (video) return;
     video = document.createElement('video');
@@ -103,11 +124,25 @@
     video.loop = true;
     video.playsInline = true;
     video.preload = 'auto';
+    video.setAttribute('muted', '');
     video.addEventListener('loadeddata', function () { upload(); draw(); });
-    video.src = 'public/assets/desk/leaves.mp4?v=7';
+    video.addEventListener('error', function () { video = null; stillFrame(); });
+    video.src = video.canPlayType('video/webm; codecs="vp9"')
+      ? 'public/assets/desk/leaves.webm'
+      : 'public/assets/desk/leaves.mp4?v=7';
+    stillFrame();
   }
+  var stuck = false, lastT = -1, lastCheck = 0;
+  function nudge() {
+    if (!video) return;
+    var pr = video.play();
+    if (pr && pr.then) pr.then(function () { stuck = false; lastCheck = 0; }, function () { stuck = true; });
+  }
+  ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) {
+    window.addEventListener(ev, function () { if (stuck && running()) nudge(); }, { passive: true });
+  });
   function upload() {
-    if (!video || video.readyState < 2) return;
+    if (!video || video.readyState < 2 || stuck) return;
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
   }
@@ -147,6 +182,8 @@
     gl.uniform3fv(u.uShadow, col[1]);
     gl.uniform1f(u.uShut, shut);
     gl.uniform1f(u.uFlat, isNight() ? 1 : 0);
+    gl.uniform1f(u.uSway, stuck || !video ? 1 : 0);
+    gl.uniform1f(u.uTime, performance.now() / 1000);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
 
@@ -163,6 +200,12 @@
     ease(col[0], t[0]); ease(col[1], t[1]);
     var to = shutTarget();
     shut += (to - shut) * (to > shut ? 0.06 : 0.025);
+    var now = performance.now();
+    if (video && !stuck && now - lastCheck > 1500) {
+      if (lastCheck && video.readyState >= 2 && video.currentTime === lastT) stuck = true;
+      lastT = video.currentTime;
+      lastCheck = now;
+    }
     upload();
     draw();
     raf = requestAnimationFrame(frame);
@@ -172,7 +215,7 @@
     if (desk.offsetWidth > 0) film();
     if (still.matches) { if (video) video.pause(); col = target(); shut = shutTarget(); upload(); draw(); return; }
     if (!raf && running()) {
-      if (video) video.play().catch(function () {});
+      nudge();
       raf = requestAnimationFrame(frame);
     }
   }

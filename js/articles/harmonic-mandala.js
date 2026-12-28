@@ -19,10 +19,10 @@
         id: 'built', title: 'What I built',
         line: 'Each ring grows when its part of the music is present.',
         blocks: [
+          { diagram: 'public/assets/diagrams/sketches/harmonic-mandala-2.svg', sketch: true,
+            alt: 'On the left, seven thin wavy rings sit one inside another, and the fourth is only a dotted circle. On the right, seven lanes run across, and on the middle lane lies a coloured wave: the missing ring, cut open and straightened, with the same number of peaks.',
+            caption: 'The Waves view is the same ring, cut open and laid flat.' },
           { p: 'A ring is one wave wrapped round a circle, turning the opposite way to its neighbours. It stays grey until its chakra is present, then fades into colour.' },
-          { diagram: 'public/assets/diagrams/sketches/harmonic-mandala.svg', sketch: true,
-            alt: 'Seven thin wavy rings sit one inside another. Six are quiet and grey. The fourth has swelled into a coloured wave whose peaks just touch the rings on either side of it, and go no further.',
-            caption: 'A ring may touch its neighbour but never cross it.' },
           { p: 'For tempo and key the app asks Spotify, then the public ReccoBeats API, then falls back to a fixed calculation from the track’s own details, so there is always an answer and the inspector says where it came from.' },
           { p: 'A second view, Waves, unrolls the same seven rings into lanes. Either one exports as PNG or SVG, and a link can share the exact moment.' },
           { more: 'Login with no backend', blocks: [
@@ -66,6 +66,9 @@
         id: 'results', title: 'Results',
         line: 'Anyone can run the silent demo; sound needs Spotify Premium.',
         blocks: [
+          { diagram: 'public/assets/diagrams/sketches/harmonic-mandala-4.svg', sketch: true,
+            alt: 'Two tuning forks stand on small blocks, both humming. Beside the left one, labelled 528 hz, a ring has swelled into a coloured wave. Beside the right one, labelled 600 hz, the same kind of ring stays thin and grey.',
+            caption: 'A ring answers a 528 Hz tone and stays quiet at 600 Hz.' },
           { p: 'The app is live on GitHub Pages. `?demo` runs every feature except audio on a silent clock, with no Spotify account.' },
           { p: 'In-browser audio needs Premium, a Web Playback SDK requirement; free accounts get the mandala in sync with a silent clock. While the Spotify app is in Development Mode, each tester has to be added by hand.' },
           { p: 'Three files of tests run before every build. They sample every ring across a whole song and check it never leaves its band.' },

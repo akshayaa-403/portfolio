@@ -79,7 +79,7 @@
       var media = win.querySelector('.lwin__media');
       media.innerHTML = (D.demos || []).indexOf(p.id) >= 0
         ? '<video muted loop playsinline' + (still.matches ? '' : ' autoplay') +
-          ' poster="public/assets/demos/' + id + '.webp" src="public/assets/demos/' + id + '.mp4"></video>'
+          ' poster="public/assets/demos/' + id + '.webp?v=2" src="public/assets/demos/' + id + '.mp4?v=2"></video>'
         : shot ? '<img src="' + safeUrl(shot) + '" alt="">' : '';
       win.querySelector('.lwin__text').innerHTML =
         '<p class="lwin__tag">' + esc(p.headline || p.tagline || '') + '</p>' +

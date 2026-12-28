@@ -175,7 +175,10 @@
           { more: 'What the agent says, and the email behind it', blocks: [
             { p: 'The calls ran on either Bland AI or Retell AI; the pipeline drives both. The agent waits for a greeting before it speaks. After asking how bookings come in, it follows one of three branches for the pain the owner names. It leaves no messages, because a robot leaving a robot voicemail is the worst first impression a studio could make.' },
             { p: 'Behind the calls sat cold email for follow-ups. I set up SPF, DKIM and DMARC on the sending domains and warmed them up in Instantly.ai and Woodpecker. The rebuild checks those records in pipeline/deliverability.py.' }
-          ] }
+          ] },
+          { diagram: 'public/assets/diagrams/sketches/outbound-pipeline-5.svg', sketch: true,
+            alt: 'A flip pad of three pages: the listing, the home page and the contact page. Each page gives one line to a lead card beside it: a front desk number, an email, and from the contact page a coloured direct number. The pad is open at the contact page.',
+            caption: 'The listing gives a front desk, the home page an email, and the contact page a more direct line.' }
         ]
       },
       {

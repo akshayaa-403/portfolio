@@ -15,8 +15,7 @@
   }
 
   function isDark(period) {
-    return period === 'night' ||
-      (period === 'evening' && root.getAttribute('data-mode') !== 'desk');
+    return period === 'night' || period === 'evening';
   }
 
   function current() {

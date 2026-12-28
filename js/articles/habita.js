@@ -42,7 +42,7 @@
   Article.register('habita', {
     form: 'one-task',
     dek: 'Habita turns an Eisenhower matrix into a day timeline: drag a task into a box, drop it on an hour, and it is meant to land in the phone’s own calendar. All **18 of 18** checks pass, but none covers the calendar write.',
-    demo: { src: 'public/assets/demos/habita.mp4', poster: 'public/assets/demos/habita.webp',
+    demo: { src: 'public/assets/demos/habita.mp4?v=2', poster: 'public/assets/demos/habita.webp?v=2',
       alt: 'In Habita, the plus button is dragged onto Focus to add ‘Send the invoice’, then onto Goals to add ‘Plan the sprint’; both quadrant counters go to 1, and in the Day view each task is tapped and placed as a block on today’s timeline.',
       caption: 'Recorded from the browser build, at 1.35x speed.' },
 
@@ -103,7 +103,10 @@
             { p: '`assignColumns` sorts blocks by start. A block that starts after the latest end so far closes the current [[cluster|cluster]]. Inside a cluster each block takes the first free column, and every block shares the width equally.' },
             { widget: 'pack', caption: 'Drag a block up or down, or focus it and use ↑ ↓ (move 15 minutes) and + − (resize). The layout is re-run with the app’s `assignColumns` on every change. Half scale: 32 px per hour.' },
             { p: 'Blocks that only touch keep the full width. Try *The long meeting*: three blocks fit in two columns, because the second short one reuses the column the first freed. The live [[columnEnds|cols]] show it. It’s the arrangement a calendar app’s day view uses, so a block looks roughly the way it will look over there.' }
-          ] }
+          ] },
+          { diagram: 'public/assets/diagrams/sketches/habita-4.svg', sketch: true,
+            alt: 'A day column marked in hours. At ten, two blocks share the hour, each half as wide as the column: an ink one on the left and a coloured one on the right. Lower down, a single block at noon has the column to itself.',
+            caption: 'A second block on a taken hour sits beside the first, so the clash stays in sight.' }
         ] },
 
       { id: 'hard', title: 'The hard part',

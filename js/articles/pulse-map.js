@@ -10,6 +10,9 @@
         id: 'problem', title: 'The problem',
         line: 'It is easy to find the drug effect you hoped for.',
         blocks: [
+          { diagram: 'public/assets/diagrams/sketches/pulse-map-2.svg', sketch: true,
+            alt: 'A dish of heart tissue sits above a felt pen resting on a strip of paper. The paper runs to the left under the pen. Each time the tissue squeezes, the pen rises, so the coloured line on the paper has one peak for every beat.',
+            caption: 'Each squeeze of the tissue writes one peak.' },
           { p: 'Can you see a drug weaken a human heartbeat before any animal or person takes it? Heart muscle grown from stem cells beats in a dish. Give it the drug, film it, and the squeeze should get smaller.' },
           { p: 'But with a few dozen tissues and a dozen settings, you can tune until a drug shows whatever you wanted. I wanted the settings and the predictions fixed before I saw a single drug movie, and a record that proves it.' }
         ]
@@ -20,8 +23,8 @@
         blocks: [
           { p: 'The tool turns a video into one line that rises each time the tissue squeezes. Each peak is a beat: its height is the size of the squeeze, and its timing gives the rate.' },
           { diagram: 'public/assets/diagrams/sketches/pulse-map.svg', sketch: true,
-            alt: 'A sealed envelope stands on a lab bench beside a dish of beating heart tissue. A dropper hangs over the dish with one drop on its tip, not yet fallen. When the drop lands, the tissue squeezes less.',
-            caption: 'The guess was sealed before the drop fell.' },
+            alt: 'A dish of beating heart tissue on a lab bench. A dropper hangs over the dish with one coloured drop on its tip, not yet fallen. When the drop lands, the tissue squeezes less.',
+            caption: 'When the drop lands, the tissue squeezes less.' },
           { p: 'Then I wrote down what should happen. Isoproterenol should raise the beat rate. Mavacamten should shrink the squeeze.' },
           { p: 'The predictions, every setting and the statistics plan went into one file with a SHA-256 fingerprint. It is stamped 11:55:17 UTC. The first drug archive arrived at 11:59:35.' },
           { more: 'How a video becomes a trace', blocks: [
@@ -49,6 +52,9 @@
         id: 'hard', title: 'The hard part',
         line: 'My sealed test said no. A kinder test would say yes.',
         blocks: [
+          { diagram: 'public/assets/diagrams/sketches/pulse-map-3.svg', sketch: true,
+            alt: 'A microscope slide covered in a grid of dots has slid to the right, every dot together, and a dotted outline shows where it was. Inside it one small patch of dots, coloured, has pulled in toward its centre on its own. Only that patch counts as the beat.',
+            caption: 'Drift moves everything, but the beat moves only one place.' },
           { p: 'These tissues beat slowly, about 5 times in 20 seconds, so one miscounted beat moves the rate a lot. In a few baseline movies, irregular beating or a peak counted twice inflates it: one reads 82 beats a minute, against 26 after isoproterenol.' },
           { p: 'The rate went up in 15 of 20 tissues. A few pairs like that one pull the mean change to almost nothing.' },
           { p: 'A median would show the rise. Choosing it after seeing the data is exactly what the freeze exists to stop, so the verdict stays “not detected”, with the cause written up next to it.' },
@@ -62,6 +68,9 @@
         id: 'results', title: 'Results',
         line: 'One drug weakened all 20 tissues, as predicted. One was a miss.',
         blocks: [
+          { diagram: 'public/assets/diagrams/sketches/pulse-map-4.svg', sketch: true,
+            alt: 'A slow trace with five beats in twenty seconds lies above a ruler. A reading line has swept along it, leaving a tally mark over each peak. The fourth beat has a double top, so it got two marks, and the extra one is coloured.',
+            caption: 'One beat with a double top gets counted twice.' },
           { table: {
               head: ['Drug', 'Prediction', 'Change (95% CI)', 'Verdict'],
               rows: [

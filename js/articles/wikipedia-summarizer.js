@@ -18,6 +18,9 @@
         id: 'built', title: 'What I built',
         line: 'I let Wikipedia’s editors hold the answer key.',
         blocks: [
+          { diagram: 'public/assets/diagrams/sketches/wikipedia-summarizer-4.svg', sketch: true,
+            alt: 'Sentence strips drop one by one into a tray that holds 150 words. The third strip carries the same coloured mark as the first one already inside, so it bounces off and lies outside the tray, while different sentences fill the tray instead.',
+            caption: 'A sentence that repeats one already in bounces out.' },
           { p: 'Type an article’s name. The page sets the lead aside, and four algorithms each pick whole sentences from the body until they reach **150 words**.' },
           { p: 'Then it counts how much each summary overlaps with the lead, a score called ROUGE. A score of 0.4 means little on its own, so the lead, cut to the same 150 words, is scored too. That is the human ceiling: what a person achieves writing to the same brief.' },
           { p: 'All of it runs in the browser tab, from static files on GitHub Pages.' },
@@ -47,6 +50,9 @@
         id: 'hard', title: 'The hard part',
         line: 'Different algorithms kept handing me the same summary.',
         blocks: [
+          { diagram: 'public/assets/diagrams/sketches/wikipedia-summarizer-3.svg', sketch: true,
+            alt: 'An article page lies under two stencil cards, one tabbed TextRank and one tabbed centroid. Each card has windows cut where its method picked a sentence. Laid one on the other, every window lines up, so the same four coloured sentences show through: the two methods chose the same summary.',
+            caption: 'TextRank and the centroid cut identical windows, so they picked the same summary.' },
           { p: 'My first third method was a TF-IDF centroid: closeness to the article’s average sentence. On Penguin it returned the very same summary as TextRank. I replaced it with LSA, which asks which sentences stand for the article’s separate topics.' },
           { p: 'MMR did it too. With its main setting at 0.7 or 0.9, on Roman Empire it picked exactly TextRank’s sentences. At **0.5** it starts to choose for itself.' },
           { p: 'Then the summaries had to read as summaries. India’s opened with “The sultanate was to control much of North India”, a sultanate it had never introduced. 11 of 20 opened by pointing back at something missing, so now a sentence like that can sit anywhere but first.' },

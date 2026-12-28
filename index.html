@@ -440,27 +440,41 @@
         <h2 id="outside-h">Outside work</h2>
       </div>
 
-      <div class="outside__parts">
-      <div class="outside__part" id="hobbies">
-        <h3 class="outside__h reveal" id="hobbies-h">Hobbies</h3>
-        <p class="hobbies__intro reveal">Things I make when I'm not at a terminal.</p>
-        <div id="hobby-groups">
-          <noscript>
-            <p>Two galleries: <a href="hobby.html?id=photography">photography</a>
-              and <a href="hobby.html?id=artwork">art</a>.</p>
-          </noscript>
+      <p class="outside__intro reveal">Things I make, read and write when I’m not at a terminal.</p>
+      <div class="oshelf" data-oshelf>
+        <div class="oshelf__hob" id="hobbies">
+          <h3 class="visually-hidden" id="hobbies-h">Hobbies</h3>
+          <div id="hobby-groups">
+            <noscript>
+              <p>Two galleries: <a href="hobby.html?id=photography">photography</a>
+                and <a href="hobby.html?id=artwork">art</a>.</p>
+            </noscript>
+          </div>
         </div>
-      </div>
-
-      <div class="outside__part" id="readings">
-        <h3 class="outside__h reveal" id="readings-h">Readings</h3>
-        <p class="readings__intro reveal">What I'm reading. Pick a spine to see its cover; pick it again to take it off the shelf.</p>
-        <div class="readings" id="readings-list">
-          <noscript>
-            <p>The reading list needs JavaScript to lay out.</p>
-          </noscript>
+        <div class="oshelf__read" id="readings">
+          <h3 class="visually-hidden" id="readings-h">Readings</h3>
+          <button class="oshelf__icon oshelf__book" type="button" hidden>
+            <span class="oshelf__label" aria-hidden="true">Reading</span>
+            <svg viewBox="0 0 24 24" width="56" height="56" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.6 3.5 5v13c3.5-.4 6.5 0 8.5 1.5 2-1.5 5-1.9 8.5-1.5V5C17 4.6 14 5 12 6.5Zm0 0v13"/></svg>
+            <span class="visually-hidden">Show the reading shelf</span>
+          </button>
+          <div class="readings" id="readings-list">
+            <noscript>
+              <p>The reading list needs JavaScript to lay out.</p>
+            </noscript>
+          </div>
         </div>
-      </div>
+        <div class="oshelf__write" id="writing">
+          <h3 class="visually-hidden">Writing</h3>
+          <button class="oshelf__icon oshelf__pen" type="button" aria-expanded="false" aria-controls="writing-tree">
+            <span class="oshelf__label" aria-hidden="true">Writing</span>
+            <svg viewBox="0 0 24 24" width="56" height="56" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 4.5l4 4L9 19l-5 1 1-5L15.5 4.5Z"/><path d="M13.5 6.5l4 4"/></svg>
+            <span class="visually-hidden">Writing: list of pieces</span>
+          </button>
+          <nav class="wtree" id="writing-tree" aria-label="Writing" hidden>
+            <ul id="writing-list"></ul>
+          </nav>
+        </div>
       </div>
     </div>
   </section>
@@ -497,14 +511,16 @@
 <script src="js/theme.js" defer></script>
 <script src="js/nav.js" defer></script>
 <script src="js/hero-hover.js" defer></script>
-<script src="js/desk-wall.js?v=10" defer></script>
+<script src="js/desk-wall.js?v=12" defer></script>
 <script src="js/hobby-data.js" defer></script>
 <script src="js/hobby-dims.js" defer></script>
 <script src="js/readings-data.js" defer></script>
+<script src="js/writing-data.js" defer></script>
+<script src="js/writing.js" defer></script>
 <script src="js/hobbies.js" defer></script>
 <script src="js/desk-data.js" defer></script>
 <script src="js/qr-tree.js" defer></script>
-<script src="js/desk-objects.js" defer></script>
+<script src="js/desk-objects.js?v=2" defer></script>
 <script src="js/cursor.js" defer></script>
 <script src="js/lightbox.js" defer></script>
 <script src="js/info.js" defer></script>
